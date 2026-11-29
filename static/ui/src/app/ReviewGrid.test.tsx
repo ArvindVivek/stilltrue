@@ -152,6 +152,57 @@ describe('ReviewGrid', () => {
     expect(document.body.textContent).not.toMatch(/FORBIDDEN|st_answer/);
   });
 
+  it('retries the failed save from the error line and clears it when the save goes through', async () => {
+    let fail = true;
+    const { calls } = mockBridge({
+      getGrid: () => ({ review, rows }),
+      saveAnswer: () => {
+        if (fail) throw new Error('FORBIDDEN st_answer update');
+        return { ok: true };
+      },
+    });
+    render(<ReviewGrid reviewId="r1" onBack={() => undefined} />);
+    const box = await screen.findByRole('textbox', { name: 'Answer 1' });
+    fireEvent.change(box, { target: { value: 'Edited answer' } });
+    fireEvent.blur(box);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(GRID_SAVE_ERROR);
+    fail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    const saves = calls.filter((c) => c.key === 'saveAnswer');
+    expect(saves).toHaveLength(2);
+    expect(saves[1].payload).toEqual({ answerId: 'a1', finalText: 'Edited answer' });
+  });
+
+  it('sums the review up in one sentence and counts the approved answers', async () => {
+    mockBridge({ getGrid: () => ({ review, rows }), approve: () => ({ approved: 1 }) });
+    render(<ReviewGrid reviewId="r1" onBack={() => undefined} />);
+    expect(await screen.findByText('3 answers: 1 supported · 1 policy only · 1 no evidence.')).toBeInTheDocument();
+    expect(screen.getByText('0 of 3 approved')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve answer 1' }));
+    expect(await screen.findByText('1 of 3 approved')).toBeInTheDocument();
+  });
+
+  it('keeps the frame, legend and column headers on screen while the answers load', () => {
+    mockBridge({ getGrid: () => deferred<unknown>().promise });
+    render(<ReviewGrid reviewId="r1" onBack={() => undefined} />);
+    const legend = screen.getByRole('list', { name: 'Status legend' });
+    for (const w of ['Supported', 'Policy only', 'No evidence']) expect(within(legend).getByText(w)).toBeInTheDocument();
+    for (const h of ['Question', 'Answer', 'Status', 'Sources', 'Approve']) expect(screen.getByText(h)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Back to reviews' })).toBeInTheDocument();
+  });
+
+  it('names the review and opens its issue from the empty state', async () => {
+    const nav = mockNavigator();
+    mockBridge({ getGrid: () => ({ review, rows: [] }) });
+    render(<ReviewGrid reviewId="r1" onBack={() => undefined} />);
+    expect(await screen.findByRole('heading', { name: 'Globex (DEAL-1)' })).toBeInTheDocument();
+    expect(screen.getAllByText(/No questions yet/)).toHaveLength(1); // said once, not in the title and the body
+    fireEvent.click(screen.getByRole('button', { name: 'Open DEAL-1' }));
+    expect(nav.links).toEqual(['/browse/DEAL-1']);
+  });
+
   it('goes back to the reviews list', async () => {
     const onBack = vi.fn();
     mockBridge({ getGrid: () => ({ review, rows }) });

@@ -1,18 +1,23 @@
 // Full grid for one review (design screen B): edit the final text, approve, export.
-import { useState, type JSX } from 'react';
+// Top to bottom: who the review is for and what export does, the three status words explained once, the
+// approve actions, then one row per answer. The column layout lives in styles.ts (.st-answers), where it
+// turns into one card per answer on a narrow page. The loading state renders the same frame.
+import { useState, type JSX, type ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
 import Checkbox from '@atlaskit/checkbox';
 import Textarea from '@atlaskit/textarea';
 import type { AnswerStatus, GridRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
-import { plural, saveFile } from '../shared/format';
+import { countsLine, plural, saveFile } from '../shared/format';
 import { EmptyState, ErrorState, PrimaryButton } from '../shared/kitUi';
+import { openLink } from '../shared/nav';
 import { useResource } from '../shared/useResource';
-import { ApprovedLozenge, ChipLink, GridSkeleton, LinkButton, SecondaryButton, StatusLozenge, mutedText } from '../shared/ui';
+import { ApprovedLozenge, BackLink, Banner, Bar, ChipLink, SecondaryButton, StatusLozenge, headText, mutedText } from '../shared/ui';
 
-export const GRID_TEMPLATE = '36px minmax(0,1.2fr) minmax(0,2fr) 132px minmax(0,1.2fr) 110px';
 export const GRID_LOAD_ERROR = 'Something went wrong loading this review. Try again.';
 export const GRID_SAVE_ERROR = 'Something went wrong saving. Try again.';
+/** Rows in the loading skeleton (design screen B: "skeleton rows (10) in the grid layout"). */
+const SKELETON_ROWS = 10;
 
 const LEGEND: { status: AnswerStatus; help: string }[] = [
   { status: 'supported', help: 'Backed by finished Jira work, or by policy text plus finished work.' },
@@ -25,15 +30,90 @@ function helpFor(row: GridRow): string {
   return LEGEND.find((l) => l.status === row.status)?.help ?? '';
 }
 
+const frame = { display: 'grid', gap: token('space.200') } as const;
+const boxed = {
+  display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: `${token('space.100')} ${token('space.200')}`,
+  padding: `${token('space.150')} ${token('space.200')}`, border: `1px solid ${token('color.border')}`, borderRadius: token('radius.medium'),
+} as const;
+const buttonRow = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100') } as const;
+
+/** The three status words, each explained once. The same on the loading and the loaded grid. */
+function Legend(): JSX.Element {
+  return (
+    <ul aria-label="Status legend" className="st-legend" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+      {LEGEND.map((l) => (
+        <li key={l.status} style={{ display: 'grid', gap: token('space.050'), alignContent: 'start', justifyItems: 'start' }}>
+          <StatusLozenge status={l.status} />
+          <span style={mutedText}>{l.help}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const HEADERS = ['#', 'Question', 'Answer', 'Status', 'Sources', 'Approve'];
+
+/** The grid before its data lands: the real frame, legend and column headers, with gray bars where the answers go. */
+function GridLoading(): JSX.Element {
+  return (
+    <div style={frame}>
+      {/* 24px and 20px lines, the heights of the title and the summary sentence they stand in for. */}
+      <div style={{ display: 'grid', gap: token('space.050') }}>
+        <div style={{ height: 24, display: 'flex', alignItems: 'center' }}><Bar w={220} h={20} /></div>
+        <div style={{ height: 20, display: 'flex', alignItems: 'center' }}><Bar w={340} h={14} /></div>
+      </div>
+      <div style={boxed}>
+        <Bar w={460} h={16} />
+        <div style={buttonRow}><Bar w={96} h={32} /><Bar w={96} h={32} /></div>
+      </div>
+      <Legend />
+      <div style={buttonRow}><Bar w={176} h={32} /><Bar w={140} h={32} /></div>
+      <div className="st-answers">
+        <div className="st-row st-head" aria-hidden="true" style={headText}>
+          {HEADERS.map((h) => <span key={h}>{h}</span>)}
+        </div>
+        <div role="status" aria-label="Loading">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <div key={i} className="st-row st-body">
+              <span className="st-c-num"><Bar w={32} h={20} /></span>
+              <span className="st-c-question" style={{ display: 'grid', gap: token('space.075') }}><Bar /><Bar w="70%" /></span>
+              <span className="st-c-answer"><Bar h={56} /></span>
+              <span className="st-c-status"><Bar w={104} h={20} /></span>
+              <span className="st-c-sources" style={{ display: 'grid', gap: token('space.075') }}><Bar w="90%" h={20} /><Bar w="60%" h={20} /></span>
+              <span className="st-c-approve"><Bar w={80} h={32} /></span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Shell(props: { onBack: () => void; children: ReactNode }): JSX.Element {
+  return (
+    <section aria-label="Review grid" style={{ display: 'grid', gap: token('space.150') }}>
+      <div><BackLink onClick={props.onBack}>Back to reviews</BackLink></div>
+      {props.children}
+    </section>
+  );
+}
+
 export function ReviewGrid(props: { reviewId: string; onBack: () => void }): JSX.Element {
   const res = useResource(() => call('getGrid', { reviewId: props.reviewId }), [props.reviewId]);
   return (
-    <section aria-label="Review grid" style={{ display: 'grid', gap: token('space.150') }}>
-      <div><LinkButton onClick={props.onBack}>Back to reviews</LinkButton></div>
-      {res.status === 'loading' ? <GridSkeleton template={GRID_TEMPLATE} rows={10} /> : null}
+    <Shell onBack={props.onBack}>
+      {res.status === 'loading' ? <GridLoading /> : null}
       {res.status === 'error' ? <ErrorState title={GRID_LOAD_ERROR} onRetry={res.reload} /> : null}
       {res.status === 'ready' ? <GridBody review={res.data.review} initial={res.data.rows} /> : null}
-    </section>
+    </Shell>
+  );
+}
+
+function Title(props: { review: { customer: string; issueKey: string } }): JSX.Element {
+  return (
+    <h2 style={{ font: token('font.heading.medium'), margin: 0 }}>
+      {props.review.customer} <span style={{ color: token('color.text.subtle'), fontWeight: 400 }}>({props.review.issueKey})</span>
+    </h2>
   );
 }
 
@@ -47,7 +127,16 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
   const [exported, setExported] = useState<string | null>(null);
 
   if (rows.length === 0) {
-    return <EmptyState title="No questions yet" body="No questions yet. Paste them on the review issue." />;
+    return (
+      <div style={frame}>
+        <Title review={review} />
+        <EmptyState
+          title="This review is empty"
+          body="No questions yet. Paste them on the review issue."
+          action={<SecondaryButton onClick={() => openLink(`/browse/${encodeURIComponent(review.issueKey)}`)}>{`Open ${review.issueKey}`}</SecondaryButton>}
+        />
+      </div>
+    );
   }
 
   function edit(answerId: string, text: string): void {
@@ -110,51 +199,49 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
   const ready = (r: GridRow): boolean => !r.approved && r.final.trim() !== '';
   const supportedIds = rows.filter((r) => r.status === 'supported' && ready(r)).map((r) => r.answerId);
   const selectedIds = rows.filter((r) => selected.has(r.answerId) && ready(r)).map((r) => r.answerId);
+  const counts: Record<AnswerStatus, number> = { supported: 0, policy_only: 0, no_evidence: 0 };
+  for (const r of rows) counts[r.status] += 1;
+  const approvedCount = rows.filter((r) => r.approved).length;
 
   return (
-    <div style={{ display: 'grid', gap: token('space.150') }}>
-      <h2 style={{ font: token('font.heading.small'), margin: 0 }}>
-        {review.customer} <span style={{ color: token('color.text.subtle'), fontWeight: 400 }}>({review.issueKey})</span>
-      </h2>
-
-      <ul aria-label="Status legend" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: token('space.050') }}>
-        {LEGEND.map((l) => (
-          <li key={l.status} style={{ display: 'flex', gap: token('space.100'), alignItems: 'center', flexWrap: 'wrap' }}>
-            <StatusLozenge status={l.status} />
-            <span style={mutedText}>{l.help}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div style={{ ...mutedText, padding: token('space.100'), border: `1px solid ${token('color.border')}`, borderRadius: token('radius.small') }}>
-        Export records what you send to {review.customer}, so StillTrue can warn you if it changes.
+    <div style={frame}>
+      <div style={{ display: 'grid', gap: token('space.050') }}>
+        <Title review={review} />
+        <div style={{ color: token('color.text.subtle') }}>{`${plural(rows.length, 'answer', 'answers')}: ${countsLine(counts)}.`}</div>
       </div>
 
-      <div style={{ display: 'flex', gap: token('space.100'), flexWrap: 'wrap', alignItems: 'center' }}>
-        <SecondaryButton onClick={() => void approve(supportedIds)} isDisabled={busy || supportedIds.length === 0}>Approve all supported</SecondaryButton>
-        <SecondaryButton onClick={() => void approve(selectedIds)} isDisabled={busy || selectedIds.length === 0}>Approve selected</SecondaryButton>
-        <PrimaryButton onClick={() => void doExport('csv')} disabled={busy}>Export CSV</PrimaryButton>
-        <SecondaryButton onClick={() => void doExport('tsv')} isDisabled={busy}>Export TSV</SecondaryButton>
+      <div style={boxed}>
+        <span style={{ flex: '1 1 320px', minWidth: 0 }}>{`Export records what you send to ${review.customer}, so StillTrue can warn you if it changes.`}</span>
+        <div style={buttonRow}>
+          <PrimaryButton onClick={() => void doExport('csv')} disabled={busy}>Export CSV</PrimaryButton>
+          <SecondaryButton onClick={() => void doExport('tsv')} isDisabled={busy}>Export TSV</SecondaryButton>
+        </div>
       </div>
-      {failed ? <ErrorState title={GRID_SAVE_ERROR} onRetry={() => setFailed(false)} /> : null}
-      {exported ? <div role="status" style={mutedText}>{exported}</div> : null}
+      {exported ? <Banner tone="success" role="status">{exported}</Banner> : null}
 
-      <div role="table" aria-label="Answers" style={{ display: 'grid', gap: token('space.100') }}>
-        <div role="row" style={{ display: 'grid', gridTemplateColumns: GRID_TEMPLATE, gap: token('space.150'), font: token('font.body.small'), fontWeight: 600, color: token('color.text.subtle') }}>
-          <span role="columnheader">#</span>
-          <span role="columnheader">Question</span>
-          <span role="columnheader">Answer</span>
-          <span role="columnheader">Status</span>
-          <span role="columnheader">Sources</span>
-          <span role="columnheader">Approve</span>
+      <Legend />
+
+      <div style={{ ...buttonRow, justifyContent: 'space-between' }}>
+        <div style={buttonRow}>
+          <SecondaryButton onClick={() => void approve(supportedIds)} isDisabled={busy || supportedIds.length === 0}>Approve all supported</SecondaryButton>
+          <SecondaryButton onClick={() => void approve(selectedIds)} isDisabled={busy || selectedIds.length === 0}>Approve selected</SecondaryButton>
+        </div>
+        <span style={mutedText}>{`${approvedCount} of ${rows.length} approved`}</span>
+      </div>
+      {failed ? (
+        // Try again saves the edits that did not save. A failed approve or export clears here and is pressed again.
+        <Banner tone="danger" role="alert" action={<SecondaryButton onClick={() => void guarded(async () => { await flush(); })}>Try again</SecondaryButton>}>
+          {GRID_SAVE_ERROR}
+        </Banner>
+      ) : null}
+
+      <div role="table" aria-label="Answers" className="st-answers">
+        <div role="row" className="st-row st-head" style={headText}>
+          {HEADERS.map((h) => <span key={h} role="columnheader">{h}</span>)}
         </div>
         {rows.map((r) => (
-          <div
-            key={r.answerId}
-            role="row"
-            style={{ display: 'grid', gridTemplateColumns: GRID_TEMPLATE, gap: token('space.150'), alignItems: 'start', paddingTop: token('space.100'), borderTop: `1px solid ${token('color.border')}` }}
-          >
-            <span role="cell" style={{ display: 'flex', alignItems: 'center', gap: token('space.050') }}>
+          <div key={r.answerId} role="row" className="st-row st-body">
+            <span role="cell" className="st-c-num" style={{ display: 'flex', alignItems: 'center', gap: token('space.050') }}>
               <Checkbox
                 aria-label={`Select answer ${r.ordinal}`}
                 isChecked={selected.has(r.answerId)}
@@ -168,10 +255,10 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
                   });
                 }}
               />
-              <span>{r.ordinal}</span>
+              <span style={{ color: token('color.text.subtle') }}>{r.ordinal}</span>
             </span>
-            <span role="cell">{r.question}</span>
-            <span role="cell" style={{ display: 'grid', gap: token('space.050') }}>
+            <span role="cell" className="st-c-question" style={{ overflowWrap: 'anywhere' }}>{r.question}</span>
+            <span role="cell" className="st-c-answer" style={{ display: 'grid', gap: token('space.075'), minWidth: 0 }}>
               <Textarea
                 aria-label={`Answer ${r.ordinal}`}
                 minimumRows={2}
@@ -190,13 +277,13 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
               ))}
               {r.status === 'no_evidence' ? <div style={mutedText}>{helpFor(r)}</div> : null}
             </span>
-            <span role="cell" title={helpFor(r)}>
+            <span role="cell" className="st-c-status" title={helpFor(r)}>
               <StatusLozenge status={r.status} />
             </span>
-            <span role="cell" style={{ display: 'flex', flexWrap: 'wrap', gap: token('space.050') }}>
+            <span role="cell" className="st-c-sources" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: token('space.050'), minWidth: 0 }}>
               {r.chips.length === 0 ? <span style={mutedText}>None</span> : r.chips.map((c) => <ChipLink key={`${c.kind}|${c.href}`} chip={c} />)}
             </span>
-            <span role="cell">
+            <span role="cell" className="st-c-approve">
               {r.approved ? (
                 <ApprovedLozenge />
               ) : (
