@@ -1,6 +1,6 @@
 # StillTrue build status
 
-Updated 2026-11-28. This is the offline build on the real vendored kit, `forge-agent-kit` tag `v0.1.0`, in
+Updated 2026-11-28. This is the offline build on the real vendored kit, `forge-agent-kit` tag `v0.1.1`, in
 `src/kit/`. There is no Atlassian site. AI runs through the kit (`getLlm`, caps, the Claude adapter); tests use the
 kit's own fakes from `src/kit/testing` for KVS, SQL, Forge fetch and the bridge, and never need a key.
 
@@ -79,19 +79,21 @@ Every rc1 workaround is gone except these, each still needed:
 - Schemas: only the two customer-facing answers (DRAFT and FIX) keep `maxLength`, so the kit retries an over-long
   answer once. Reasons, id lists and claims are trimmed in `src/ai/calls.ts`, so their design 2.7 limits live in the
   validators (`isPickOut`, `isDraftOut`, `isCheckOut`, `isJudgeOut`); a schema limit there would cost a wasted retry.
-- `test/ai/kitPath.test.ts` and `test/live/kitLive.test.ts` deep-import `runInJob`: the kit has no public way to run
-  code inside a job step, and the smart tier refuses outside one.
 - The app's `getJob` resolver strips the job `state`, because `kit.getJob` returns it with no owner check.
 - `eval/run-local.ts` keeps its own Claude client with `toProviderSchema`; `judgeChange` needs a job context, so
-  moving it to the kit's `useNodeRuntime` waits on the same `runInJob` gap.
+  moving it to the kit's `useNodeRuntime` is now possible with `runInJob` but not done.
 - `vi.stubEnv('LLM_DAILY_TOKENS_PER_INSTALL', ...)` stays only where a test needs a tiny cap.
 
+## Kit v0.1.1 (synced 2026-11-28)
+Vendored alone (`1e674a2`), then adopted: `runInJob` from `src/kit/testing` (replaces the deep import), `JobStatus` and
+`unwrapDefault` from the UI barrel (replace the derived `FinishedJob` and the icon unwrap copy), and `AppShell compact`
+(replaces the header CSS override in `styles.ts`). Screenshots retaken. Not adopted: `stateFor` (the app's own `getJob`
+resolver already strips state), `ErrorState align="left"`, `LimitsLine atLimit="line"` (no screen doubles the limit
+message), `getInstallId` (unused), `kitUiVitePreset({cjsInterop})` (the app does not use the preset; the unwrap stays),
+and the bridge fake additions (`setInvoke`, `router`, `requestJira`; the app's `setNavigator` test seam stays).
+
 Remaining kit issues (reported, not edited):
-1. No public `runInJob` (or job-step test helper) in the barrel or `src/kit/testing`.
-2. The UI barrel exports no `JobStatus` type; the app derives `FinishedJob` from `JobProgressProps['onDone']`.
-3. `kit.getJob` returns the job `state` to any caller.
-4. `fakeBridge` has no router fake; `static/ui/src/shared/nav.ts` uses `setNavigator` in tests.
-5. `getJob` still does not expose a job's saved state to its owner, so WP-23 keeps proposals in KVS.
+1. `getJob` still does not expose a job's saved state to its owner, so WP-23 keeps proposals in KVS.
 
 ## Waiting on the measured proof run
 - The proof run's real token total (logged by `st.proof`) sets the `init()` daily tokens (U6). This needs a site.

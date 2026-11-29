@@ -5,13 +5,13 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 **`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
 
 ## Status (keep this true)
-- 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.0`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit v0.1.0" section (workarounds kept, kit issues left) and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next are the site checks.
+- 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.1`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit v0.1.0" section (workarounds kept, kit issues left) and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next are the site checks.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
   - never sign up for anything, create remotes or push.
 
   The exact owner commands are in build-plan section 9.
-- The kit (`src/kit/`) is vendored from session K at tag `v0.1.0` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.0`. The gate's first step is `npm run kit:check` (`sync-kit --check`).
+- The kit (`src/kit/`) is vendored from session K at tag `v0.1.1` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.1`. The gate's first step is `npm run kit:check` (`sync-kit --check`).
 
 ## Stack
 - Forge on `nodejs22.x`, TypeScript strict.
@@ -137,7 +137,8 @@ Environment variables:
 **The vendored kit in tests**
 - **The kit UI calls `@forge/bridge` directly** (`kit.getJob`, `kit.limits`, `view.theme.enable`), not the app transport. `test/setup.ts` mocks `@forge/bridge` with the kit's `bridgeModule()`; `mockBridge` feeds the kit's `fakeBridge`, so UI mocks use the keys `kit.getJob` and `kit.limits`.
 - **The fakes come from the kit**, `src/kit/testing` (`fakeApi`, `fakeKvs`, `fakeBridge`, `installFakeClock`). Backend tests mock `@forge/kvs`, `@forge/sql` and `@forge/api` with `src/kit/testing/{kvs,sql,api}`, as in `test/ai/kitPath.test.ts`.
-- **`runInJob` is a deep import** (`src/kit/internal/context`) in the kit-path and live tests: the barrel has no public way to run code in a job step, and the smart tier refuses outside one.
+- **Tests that call the smart tier use `runInJob` from `src/kit/testing`** (the smart tier refuses outside a job step). Never deep-import `src/kit/internal/context`.
+- **The shell header is the kit's `AppShell compact`** (`static/ui/src/shared/kitUi.tsx`); `styles.ts` holds no shell CSS. Icons unwrap through the kit's `unwrapDefault` (`static/ui/src/shared/icons.ts`); the production build still needs the unwrap, because the app's `vite.config.ts` does not use `kitUiVitePreset`.
 - **`@kit/ui` is an alias** for `src/kit/ui/index.ts` in `vite.config.ts`, `vitest.config.ts` and `tsconfig.ui.json`.
 - **Forge SQL has no transactions.** Every multi-row write is chunked and keyed so a retried job step adds only the missing rows.
 
