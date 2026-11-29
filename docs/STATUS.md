@@ -120,6 +120,18 @@ Remaining kit issues (reported, not edited):
 - WP-16: `AlertCard` has no `sourceKind`, tasks arrive as a key with no title, `ImpactRow` has no sent date, and the
   UI cannot tell ahead of time that the proof runs are used up.
 
+## Screens (captured offline, 2026-11-28)
+`npm run screens [-- --only=panel,grid]` writes `docs/screens/<scene>-<light|dark>.png` at 2x: 69 states, 138 images.
+It needs no Forge. It builds the UI with `STILLTRUE_MOCK=1`, which makes `vite.config.ts` alias `@forge/bridge` to
+`static/ui/src/mock/bridge.ts`; the fake data is `static/ui/src/mock/backend.ts`, typed against the frozen `ResolverMap`.
+The page reads `?module=panel|app&issue=&path=&state=`. States: loading, error, empty, cap (AI limit), ai-off, daily
+(proof run refused), running, job-failed, save-error, grid-empty, notsetup, notavailable, paste, drafting, drafted, sent,
+sent-quiet. The script also measures text contrast (bar 4.5:1) against the real rendered background and flags cut-off
+text, sideways scroll and page errors; it exits 1 on any. Disabled buttons are listed but do not fail it. Playwright
+comes from the Kitchen Labs install through `NODE_PATH` (it is not a repo dependency). The app has no modal dialogs;
+the "confirm" screen is step 3 of Record answers already sent (`panel-record-confirm`). These shots are mock data, not
+a live site, so the WP-20 listing screenshots still need a site.
+
 ## Next
-The site checks (build-plan 6.3), once the owner lifts the no-cloud rule. Screenshots wait on a site too: the repo has
-no capture script.
+The site checks (build-plan 6.3), once the owner lifts the no-cloud rule. WP-20 screenshots from a live site; the
+offline set above is the working review set for the Fable polish pass.
