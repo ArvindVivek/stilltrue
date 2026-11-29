@@ -9,7 +9,7 @@ kit's own fakes from `src/kit/testing` for KVS, SQL, Forge fetch and the bridge,
 - At `35f1478` (the UI polish pass; the docs commit after it changes no code): kit check clean, 875 tests passed and
   3 skipped (the live check, without `ST_LIVE_CHECK=1`), in 56 test files passed and 1 skipped. That is all 57 test
   files on disk. Typecheck 0 errors, lint 0 problems, build OK, exit 0 on Node 23.6.1 (`/opt/homebrew/bin/node`).
-- One of three gate runs on that tree failed with exit 1: `test/tasks/adf.test.ts` "shrinks a huge description under
+- One of four gate runs on that tree failed with exit 1: `test/tasks/adf.test.ts` "shrinks a huge description under
   the Jira limit and stays valid" hit the 5 s test timeout. It takes 1.1 s alone, and a sibling repo's tests were
   running then (load average 13.7), so the likely cause is a busy CPU; not proven. The runs before and after passed.
   The test is untouched; it needs a longer timeout or a faster shrink loop (WP-13 files).
