@@ -26,9 +26,13 @@ export interface ParsedQuestions { questions: { ordinal: number; text: string; r
 // UI <-> resolver payloads
 export interface PanelData { setupDone: boolean; review: { id: string; customer: string; issueKey: string } | null;
   counts: Record<AnswerStatus, number> | null; jobId: string | null;
-  sent: { exportedAt: string; count: number; rows: SentRow[] } | null; alerts: AlertCard[]; sample: boolean; }
+  sent: { exportedAt: string; count: number; rows: SentRow[] } | null; alerts: AlertCard[]; sample: boolean;
+  // Added 2026-11-28 (WP-10 review): who to ask about No evidence rows, from the Setup mapping, then the project lead.
+  askExperts?: { name: string; topic: string | null; count: number }[]; }
 export interface SentRow { sentAnswerId: string; question: string; answer: string; chips: Chip[]; state: SentState; verdict: Verdict | null;
-  origin: 'export' | 'recorded'; sentOn: string; } // sentOn is an ISO date; 'recorded' rows come from screen G
+  origin: 'export' | 'recorded'; sentOn: string; // sentOn is an ISO date; 'recorded' rows come from screen G
+  // Added 2026-11-28 (WP-10 review): the impact's reason on at_risk rows; the update date and old text on resolved rows.
+  reason?: string | null; resolvedOn?: string | null; oldAnswer?: string | null; }
 export interface RecordRowInput { ordinal: number; question: string; answer: string; customer: string | null; sentOn: string | null; }
 export interface RecordProposal { ordinal: number; question: string; answer: string; customer: string; sentOn: string;
   suggestions: Chip[]; suggestedBy: 'model' | 'text_match'; error: string | null; } // error e.g. "Row 4 has no answer"
@@ -50,3 +54,44 @@ export interface ProofView { ranAt: string; counts: { claimsSupported: [number, 
 export interface SetupData { spaces: string[]; projectKey: string | null; dealProjectKey: string | null;
   expertMap: { keyword: string; accountId: string }[]; index: { pages: number; sections: number; tickets: number; at: string | null };
   provider: 'claude' | 'forge-llm' | 'off'; sampleLoaded: boolean; }
+
+// Resolver map (build-plan 3.3). Moved here from static/ui/src/shared/api.ts on 2026-11-28 so WP-09's resolvers and
+// the UI are typed against one map. Key is the resolver name; the tuple is [payload, result].
+export interface JobView { status: 'queued' | 'running' | 'done' | 'failed'; step: number; total: number; message: string; }
+export interface ReviewSummary { id: string; issueKey: string; customer: string; createdAt: string; counts: Record<AnswerStatus, number>; sentCount: number; atRisk: number;
+  issueStatus?: string | null; lastExportedAt?: string | null; } // optional fields added 2026-11-28 for screen C
+export interface SetupInput { spaces: string[]; projectKey: string | null; dealProjectKey: string | null; expertMap: { keyword: string; accountId: string }[]; }
+export interface UsageView { tokensUsedToday: number; tokensPerDay: number; resetsAt: string; }
+/** Returned instead of data when the user cannot view the issue (themed "not available"). */
+export interface NotAvailable { notAvailable: true; }
+
+export interface ResolverMap {
+  getPanel: [{ issueKey: string }, PanelData | NotAvailable];
+  importQuestions: [{ issueKey: string; text: string; format: 'auto' | 'csv' }, { reviewId: string; count: number; warnings: string[] }];
+  startDraft: [{ reviewId: string }, { jobId: string } | { limit: true }];
+  getJob: [{ jobId: string }, JobView];
+  getGrid: [{ reviewId: string }, { review: { id: string; customer: string; issueKey: string }; rows: GridRow[] }];
+  saveAnswer: [{ answerId: string; finalText: string }, { ok: true }];
+  approve: [{ answerIds: string[] }, { approved: number }];
+  exportReview: [{ reviewId: string; format: 'csv' | 'tsv' }, { fileName: string; content: string; sentCount: number }];
+  parseRecorded: [{ issueKey: string; text: string; defaultCustomer: string | null; defaultSentOn: string | null }, { rows: RecordRowInput[]; warnings: string[] }];
+  startRecord: [{ issueKey: string; rows: RecordRowInput[] }, { jobId: string }];
+  getRecordProposals: [{ jobId: string }, RecordProposal[]];
+  saveRecorded: [{ issueKey: string; rows: { ordinal: number; confirmed: Chip[] }[] }, { saved: number; unwatched: number }];
+  listReviews: [Record<string, never>, ReviewSummary[]];
+  listChanges: [{ list: 'at_risk' | 'wording_only' }, ChangeCard[]];
+  getDiff: [{ changeEventId: string }, DiffData];
+  reopenImpact: [{ impactId: string }, { taskKey: string }];
+  markResolved: [{ changeEventId: string }, { ok: true }];
+  checkNow: [Record<string, never>, { jobId: string }];
+  getSweepStatus: [Record<string, never>, { lastAt: string | null; pagesChecked: number; ticketsChecked: number }];
+  startProofRun: [Record<string, never>, { jobId: string } | { refused: 'daily_limit' } | { limit: true }];
+  getProofRun: [Record<string, never>, ProofView | null];
+  getSetup: [Record<string, never>, SetupData];
+  saveSetup: [SetupInput, SetupData];
+  reindex: [Record<string, never>, { jobId: string }];
+  loadSample: [Record<string, never>, { jobId: string }];
+  removeSample: [Record<string, never>, { jobId: string }];
+  getUsage: [Record<string, never>, UsageView];
+}
+export type ResolverKey = keyof ResolverMap;

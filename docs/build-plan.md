@@ -178,6 +178,7 @@ export interface SetupData { spaces: string[]; projectKey: string | null; dealPr
 ```
 
 ### 3.3 Resolver keys (WP-09 implements; WP-10 and WP-16 call them through `static/ui/src/shared/api.ts`)
+The typed map is `ResolverMap` in `src/contracts.ts` (moved there from `api.ts` on 2026-11-28 so resolvers and UI share it). The same day added optional fields for screens A and C: `PanelData.askExperts`, `SentRow.reason`, `resolvedOn` and `oldAnswer`, and `ReviewSummary.issueStatus` and `lastExportedAt`.
 | Key | Payload | Returns |
 | --- | --- | --- |
 | `getPanel` | `{ issueKey }` | `PanelData` |
