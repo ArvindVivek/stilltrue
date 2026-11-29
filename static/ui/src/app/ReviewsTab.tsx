@@ -81,7 +81,10 @@ function RecordEntry(props: { reviews: ReviewSummary[]; onStart: (issueKey: stri
 function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => void }): JSX.Element {
   const cell = { minWidth: 0 } as const;
   return (
-    <div role="table" aria-label="Reviews" style={{ display: 'grid', gap: token('space.100') }}>
+    // The table keeps a readable width and scrolls inside its own box on a phone, so the page itself never scrolls
+    // sideways (the fixed-width columns alone made the page 517 px wide at 390 px).
+    <div style={{ overflowX: 'auto' }}>
+    <div role="table" aria-label="Reviews" style={{ display: 'grid', gap: token('space.100'), minWidth: 880 }}>
       <div role="row" style={{ display: 'grid', gridTemplateColumns: TEMPLATE, gap: token('space.150'), font: token('font.body.small'), fontWeight: 600, color: token('color.text.subtle') }}>
         <span role="columnheader">Customer</span>
         <span role="columnheader">Issue</span>
@@ -115,6 +118,7 @@ function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => 
           </span>
         </div>
       ))}
+    </div>
     </div>
   );
 }
