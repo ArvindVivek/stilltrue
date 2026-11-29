@@ -12,7 +12,13 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   // The vendored kit's UI states (src/kit/ui, contract C14).
-  resolve: { alias: { '@kit/ui': resolve(import.meta.dirname, 'src/kit/ui/index.ts') } },
+  // STILLTRUE_MOCK=1 (scripts/screens.mjs only) swaps the Forge bridge for a fake backend; a real build never sets it.
+  resolve: {
+    alias: {
+      '@kit/ui': resolve(import.meta.dirname, 'src/kit/ui/index.ts'),
+      ...(process.env.STILLTRUE_MOCK === '1' ? { '@forge/bridge': resolve(root, 'src/mock/bridge.ts') } : {}),
+    },
+  },
   build: {
     outDir: resolve(root, 'dist'),
     emptyOutDir: true,
