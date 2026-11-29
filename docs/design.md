@@ -267,7 +267,7 @@ Kit tables (`kit_job`, `kit_ai_call`, `kit_eval_result`, `kit_seed_object`) are 
 
 ```sql
 CREATE TABLE IF NOT EXISTS st_section (
-  id VARCHAR(64) PRIMARY KEY,            -- sha1(page_id + anchor)
+  id VARCHAR(64) PRIMARY KEY,            -- sha1(page_id + '#' + anchor); the separator stops "1"+"23-x" colliding with "12"+"3-x"
   page_id VARCHAR(32) NOT NULL,
   page_title VARCHAR(255) NOT NULL,
   space_key VARCHAR(64) NOT NULL,
@@ -402,7 +402,7 @@ CREATE TABLE IF NOT EXISTS st_proof_run (
 
 #### Index (job `st.index`, steps of 10 pages / 25 tickets)
 1. List pages in the chosen spaces (Confluence REST v2), fetch storage-format body.
-2. Split by headings h1 to h3 into sections; anchor = slug(heading) + ordinal among same-slug headings; text is the plain text of everything until the next heading of same or higher level; hash = sha256(normalize(text)) where normalize lowercases nothing, collapses whitespace and trims.
+2. Split by headings h1 to h3 into sections; anchor = slug(heading), with "-2", "-3", ... for repeats of the same slug in page order (text before the first heading is anchor "intro"); sections are flat, so text is the plain text of everything until the next h1 to h3 of any level (an h2 edit is then reported once, not also under its parent h1); hash = sha256(normalize(text)) where normalize lowercases nothing, collapses whitespace and trims.
 3. Upsert `st_section`; delete sections of the page that no longer exist (after the change watch has read them, see 2.5).
 4. JQL `project = {key}` (all statuses, so reopens are seen): store summary, resolution, last comment, status, status category.
 

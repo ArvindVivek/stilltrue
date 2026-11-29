@@ -1,0 +1,6 @@
+<h2>Privileged access</h2>
+<p>Admin rights are granted per task and expire after 4 hours.</p>
+<ac:structured-macro ac:name="note" ac:schema-version="1" ac:macro-id="n1"><ac:parameter ac:name="title">Break glass</ac:parameter><ac:rich-text-body><p>Break-glass access is logged and reviewed within 24 hours.</p></ac:rich-text-body></ac:structured-macro>
+<h2>Service accounts</h2>
+<ac:structured-macro ac:name="code" ac:schema-version="1" ac:macro-id="c1"><ac:plain-text-body><![CDATA[aws iam list-users --query "Users[?starts_with(UserName, 'svc-')]"]]></ac:plain-text-body></ac:structured-macro>
+<p>Service account keys rotate every 90 days.</p>
