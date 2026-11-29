@@ -217,7 +217,7 @@ describe('startProofRun', () => {
   });
 
   it('returns limit when the daily AI cap is used up', async () => {
-    Object.assign(kit, { limits: async () => ({ aiOn: true, usedTokens: 500, dailyLimit: 500, resetsAt: '2026-12-11T00:00:00.000Z' }) });
+    kit.limitsInfo = { aiOn: true, usedTokens: 500, dailyLimit: 500, resetsAt: '2026-12-11T00:00:00.000Z' };
     expect(await startProofRun()).toEqual({ limit: true });
     expect(enqueued()).toBe(0);
   });

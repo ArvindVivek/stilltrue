@@ -355,7 +355,7 @@ describe('import and draft', () => {
 
   it('startDraft returns limit when today is used up, and makes no job', async () => {
     const { reviewId } = (await call('importQuestions', { issueKey: 'DEAL-1', text: 'Are backups encrypted?', format: 'auto' })) as { reviewId: string };
-    (kitFake as unknown as { limits: () => Promise<unknown> }).limits = async () => ({ aiOn: true, usedTokens: 1_300_000, dailyLimit: 1_300_000, resetsAt: '2026-12-11T00:00:00.000Z' });
+    kitFake.limitsInfo = { aiOn: true, usedTokens: 1_300_000, dailyLimit: 1_300_000, resetsAt: '2026-12-11T00:00:00.000Z' };
     expect(await call('startDraft', { reviewId })).toEqual({ limit: true });
     expect(kitFake.jobs.size).toBe(0);
     expect(await call('getUsage')).toMatchObject({ tokensUsedToday: 1_300_000, tokensPerDay: 1_300_000 });

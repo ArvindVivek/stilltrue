@@ -1,10 +1,10 @@
 // WP-09: Setup (screen F) and the kit-job starters behind it: getSetup, saveSetup, reindex, loadSample,
 // removeSample, getUsage. Setup lives in KVS under `st:setup`; `clearSetup()` is for the seeder's Remove.
-import { KVS_KEY, PROVISIONAL_DAILY_TOKENS } from '../config';
+import { KVS_KEY } from '../config';
 import type { ResolverMap, SetupData } from '../contracts';
 import * as repo from '../db/repo';
 import { INDEX_JOB, type IndexPayload } from '../index/indexJob';
-import { kit } from '../kitAdapter';
+import { kit, type LimitsInfo } from '../kitAdapter';
 import { platform } from '../platform';
 import { DEAL_PROJECT_KEY, SAMPLE_REVIEW_PREFIX, SEC_PROJECT_KEY, SEED_JOB, SPACE_KEY, UNSEED_JOB } from '../seed/seeder';
 import { RefusedError, requireJiraAdmin } from './access';
@@ -18,21 +18,12 @@ export async function clearSetup(): Promise<void> {
 }
 
 // ---- Usage (kit limits) ----
-/** What the kit's `kit.limits` resolver returns (kit types.ts LimitsInfo). */
-export interface KitLimits { aiOn: boolean; usedTokens: number; dailyLimit: number; resetsAt: string; }
-
 /**
- * Today's AI use. KitRuntime (src/kitAdapter.ts) has no usage call yet, so this uses `limits()` when the synced kit
- * provides it and otherwise reports zero use against the provisional cap. Drafting still stops at the cap on its own:
- * every model call checks it (design 2.8).
+ * Today's AI use from the kit (used plus reserved tokens against LLM_DAILY_TOKENS_PER_INSTALL). This only decides
+ * what the UI shows and whether a job starts at all; every model call still checks the cap itself (design 2.8).
  */
-export async function readLimits(): Promise<KitLimits> {
-  const k = kit() as unknown as { limits?: () => Promise<KitLimits> };
-  if (typeof k.limits === 'function') return k.limits();
-  const next = new Date(platform().now());
-  next.setUTCHours(24, 0, 0, 0);
-  const provider = process.env.LLM_PROVIDER;
-  return { aiOn: provider !== 'off', usedTokens: 0, dailyLimit: PROVISIONAL_DAILY_TOKENS, resetsAt: next.toISOString() };
+export function readLimits(): Promise<LimitsInfo> {
+  return kit().limits();
 }
 
 export async function getUsage(): Promise<ResolverMap['getUsage'][1]> {

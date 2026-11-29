@@ -2,8 +2,10 @@
 // each step's returned state is stored, a throwing step is retried twice and then the job fails, and
 // a KitUserError's message becomes the job message) without timers: `drain()` runs queued jobs.
 // LLM replies are scripted per job name (from test/fixtures/llm/ or inline); every request is logged.
-import { setKit, type JobStatus, type JobStep, type KitRuntime, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
+import { PROVISIONAL_DAILY_TOKENS } from '../../src/config';
+import { setKit, type JobStatus, type JobStep, type KitRuntime, type LimitsInfo, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
 import type { EvalResult } from '../../src/kitAdapter';
+import { platform } from '../../src/platform';
 
 export class FakeUserError extends Error {
   readonly userFacing = true;
@@ -207,6 +209,16 @@ export class FakeKit implements KitRuntime {
 
   async installTrigger(): Promise<unknown> {
     return undefined;
+  }
+
+  /** What limits() reports; null means AI on, nothing used, the provisional cap, reset at the next UTC midnight. */
+  limitsInfo: LimitsInfo | null = null;
+
+  async limits(): Promise<LimitsInfo> {
+    if (this.limitsInfo) return { ...this.limitsInfo };
+    const next = new Date(platform().now());
+    next.setUTCHours(24, 0, 0, 0);
+    return { aiOn: true, usedTokens: 0, dailyLimit: PROVISIONAL_DAILY_TOKENS, resetsAt: next.toISOString() };
   }
 }
 

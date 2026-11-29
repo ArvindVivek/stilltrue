@@ -1,22 +1,26 @@
-// The one place app code reaches the kit at runtime.
-// Until the kit is synced into src/kit/ (Dec 1, tag v0.1.0), the default runtime mirrors the kit's
-// rc1 stubs (contract C15): AI is off, getJob says "not found", lastEval is null, canRerun is true,
-// and everything else throws. Tests install a fake with `setKit` (test/fakes/kit.ts).
-// On the sync, Main replaces `rc1Stub` with the real `./kit/index` exports and nothing else changes.
+// The one place app code reaches the kit at runtime. The default runtime is the vendored kit in
+// src/kit/ (forge-agent-kit, see src/kit/KIT_VERSION). Tests install a fake with `setKit`
+// (test/fakes/kit.ts), or run the real kit over the kit's Forge fakes (test/fakes/kit/).
 import type Resolver from '@forge/resolver';
+import * as realKit from './kit';
+// The barrel has no backend limits() (kit rc1 finding b), so the two pieces behind the kit's own
+// `kit.limits` resolver are imported directly.
+import { readLimits } from './kit/caps';
+import { getInstallId } from './kit/internal/install';
 import type {
   EvalResult,
   IssueFields,
+  JobStatus,
   JobStep,
+  LimitsInfo,
   LlmProvider,
   LlmRequest,
   LlmResult,
   Scorer,
 } from './kit';
 
-export type { EvalResult, IssueFields, JobStep, JobStepContext, LlmRequest, LlmResult, LlmUsage, Scorer, JsonSchema } from './kit';
+export type { EvalResult, IssueFields, JobStatus, JobStep, JobStepContext, LimitsInfo, LlmRequest, LlmResult, LlmUsage, Scorer, JsonSchema } from './kit';
 
-export type JobStatus = { status: 'queued' | 'running' | 'done' | 'failed'; step: number; total: number; message: string };
 export type LlmFailReason = Extract<LlmResult<unknown>, { ok: false }>['reason'];
 
 export interface KitRuntime {
@@ -42,39 +46,39 @@ export interface KitRuntime {
   jobConsumer(event: unknown, context: unknown): Promise<unknown>;
   reaperTrigger(event: unknown, context: unknown): Promise<unknown>;
   installTrigger(event: unknown, context: unknown): Promise<unknown>;
+  /** Today's AI use for this site: used plus reserved tokens, the daily cap, and the next reset. */
+  limits(): Promise<LimitsInfo>;
 }
 
-const notSynced = (): never => {
-  throw new Error('forge-agent-kit is not synced yet (src/kit/ arrives Dec 1)');
+const vendored: KitRuntime = {
+  getLlm: realKit.getLlm,
+  defineJob: realKit.defineJob,
+  enqueue: realKit.enqueue,
+  getJob: realKit.getJob,
+  runEval: realKit.runEval,
+  lastEval: realKit.lastEval,
+  canRerun: realKit.canRerun,
+  ensureProject: realKit.ensureProject,
+  ensureIssue: realKit.ensureIssue,
+  ensurePage: realKit.ensurePage,
+  ensureSpace: realKit.ensureSpace,
+  removeAll: realKit.removeAll,
+  withSeedTag: realKit.withSeedTag,
+  runInRovoAction: realKit.runInRovoAction,
+  userError: (message) => new realKit.KitUserError(message),
+  registerMigrations: realKit.registerMigrations,
+  registerKitResolvers: realKit.registerKitResolvers,
+  jobConsumer: realKit.jobConsumer as KitRuntime['jobConsumer'],
+  reaperTrigger: realKit.reaperTrigger as KitRuntime['reaperTrigger'],
+  installTrigger: realKit.installTrigger as KitRuntime['installTrigger'],
+  limits: () => readLimits(getInstallId()),
 };
 
-const rc1Stub: KitRuntime = {
-  getLlm: () => ({ generateJSON: async <T>(_req: LlmRequest): Promise<LlmResult<T>> => ({ ok: false, reason: 'ai_off' }) }),
-  defineJob: () => undefined,
-  enqueue: async () => notSynced(),
-  getJob: async () => ({ status: 'failed', step: 0, total: 0, message: 'This job was not found.' }),
-  runEval: async () => notSynced(),
-  lastEval: async () => null,
-  canRerun: async () => true,
-  ensureProject: async () => notSynced(),
-  ensureIssue: async () => notSynced(),
-  ensurePage: async () => notSynced(),
-  ensureSpace: async () => notSynced(),
-  removeAll: async () => notSynced(),
-  withSeedTag: async (_tag, fn) => fn(),
-  runInRovoAction: async (fn) => fn(),
-  userError: (message) => new Error(message),
-  registerMigrations: () => undefined,
-  registerKitResolvers: () => undefined,
-  jobConsumer: async () => notSynced(),
-  reaperTrigger: async () => notSynced(),
-  installTrigger: async () => notSynced(),
-};
+let current: KitRuntime = vendored;
 
-let current: KitRuntime = rc1Stub;
-
+/** Swap in a fake runtime for a test; `null` puts the vendored kit back. */
 export function setKit(k: KitRuntime | null): void {
-  current = k ?? rc1Stub;
+  current = k ?? vendored;
 }
 
 export function kit(): KitRuntime {
