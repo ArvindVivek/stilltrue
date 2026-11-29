@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+import { deferred, mockBridge, mockNavigator, resetBridge, type Handler } from '../../../static/ui/src/shared/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ChangeCard } from '../../../src/contracts';
+import {
+  AT_RISK_LOAD_ERROR, CHECK_FAILED, CHECK_START_ERROR, ChangesTab, REOPEN_ERROR, RESOLVE_ERROR, STATED_LIMIT, SWEEP_LOAD_ERROR,
+  WORDING_LOAD_ERROR, mergeMoved, sweepLine,
+} from '../../../static/ui/src/hero/ChangesTab';
+import { changeCard, diffData, expectCopyRules, expectNoAccentOnStates, expectNoRawError, impact, wordingCard } from './helpers';
+
+const sweepStatus = { lastAt: '2026-12-10T14:00:00Z', pagesChecked: 12, ticketsChecked: 30 };
+
+function lists(atRisk: () => ChangeCard[], wording: () => ChangeCard[]): Handler {
+  return (p) => ((p as { list: string }).list === 'at_risk' ? atRisk() : wording());
+}
+
+function handlers(over: Record<string, Handler> = {}): Record<string, Handler> {
+  return {
+    listChanges: lists(() => [changeCard()], () => [wordingCard()]),
+    getSweepStatus: () => sweepStatus,
+    ...over,
+  };
+}
+
+function section(name: string): HTMLElement {
+  return screen.getByRole('region', { name });
+}
+
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(() => {
+  resetBridge();
+});
+
+describe('ChangesTab', () => {
+  it('shows skeletons under the final section headings while loading', async () => {
+    const d = deferred<ChangeCard[]>();
+    mockBridge({ listChanges: () => d.promise, getSweepStatus: () => new Promise(() => undefined) });
+    render(<ChangesTab />);
+    expect(screen.getByRole('heading', { name: 'At risk' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Checked: wording only' })).toBeInTheDocument();
+    expect(screen.getAllByRole('status', { name: 'Loading' })).toHaveLength(3);
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    d.resolve([]);
+    await screen.findByText('Nothing is at risk');
+    expectNoAccentOnStates();
+  });
+
+  it('shows plain empty states and a never-checked sweep line', async () => {
+    mockBridge(handlers({ listChanges: () => [], getSweepStatus: () => ({ lastAt: null, pagesChecked: 0, ticketsChecked: 0 }) }));
+    render(<ChangesTab />);
+    expect(await screen.findByText('Nothing is at risk')).toBeInTheDocument();
+    expect(screen.getByText('When a page or ticket your sent answers cite changes, it shows up here within minutes.')).toBeInTheDocument();
+    expect(await screen.findByText('No wording-only changes')).toBeInTheDocument();
+    expect(await screen.findByText('Not checked yet. The check runs hourly, or use Check now.')).toBeInTheDocument();
+    expect(screen.getByText(STATED_LIMIT)).toBeInTheDocument();
+    expectCopyRules();
+  });
+
+  it('lists each change with the customers told, verdicts, reasons and task links', async () => {
+    const nav = mockNavigator();
+    mockBridge(handlers({
+      listChanges: lists(
+        () => [changeCard({ impacts: [impact(), impact({ impactId: 'i3', customer: 'Initech', verdict: 'no_longer_true', ruleUpgraded: true,
+          suggested: 'Backups are encrypted, except legacy archives created before 2024.', taskKey: 'DEAL-12' })] })],
+        () => [wordingCard()],
+      ),
+    }));
+    render(<ChangesTab />);
+    const atRisk = section('At risk');
+    expect(await within(atRisk).findByText('Found by the page edit event, 2 minutes after the edit.')).toBeInTheDocument();
+    expect(within(atRisk).getByText(/^Encryption Policy changed on /)).toBeInTheDocument();
+    const globex = within(atRisk).getByRole('listitem', { name: 'Globex: Do you encrypt backups?' });
+    expect(within(globex).getByText('Needs review')).toBeInTheDocument();
+    expect(within(globex).getByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+    expect(within(globex).getByText('Sent: Yes, all backups use AES-256.')).toBeInTheDocument();
+    const initech = within(atRisk).getByRole('listitem', { name: 'Initech: Do you encrypt backups?' });
+    expect(within(initech).getByText('No longer true')).toBeInTheDocument();
+    expect(within(initech).getByText('A number, date or limiting word changed, so this was set to Needs review.')).toBeInTheDocument();
+    expect(within(initech).getByText('Suggested answer: Backups are encrypted, except legacy archives created before 2024.')).toBeInTheDocument();
+    fireEvent.click(within(globex).getByRole('button', { name: 'Task DEAL-9' }));
+    expect(nav.links).toEqual(['/browse/DEAL-9']);
+
+    const wording = section('Checked: wording only');
+    expect(await within(wording).findByText('Found by the hourly check, 40 minutes after the edit.')).toBeInTheDocument();
+    expect(within(wording).getByText('Wording only')).toBeInTheDocument();
+    expect(within(wording).getByRole('button', { name: 'Reopen Initech: Do you enforce MFA?' })).toBeInTheDocument();
+    expect(await screen.findByText(/^Last checked .* \(hourly\): 12 pages and 30 tickets\.$/)).toBeInTheDocument();
+    expectCopyRules();
+    expectNoAccentOnStates();
+  });
+
+  it('shows themed one-liners per list on error, never the raw error, and retries', async () => {
+    let fail = true;
+    mockBridge(handlers({
+      listChanges: (p) => {
+        if (fail) throw new Error('SQLSTATE 42S02 st_change_event');
+        return lists(() => [changeCard()], () => [])(p);
+      },
+      getSweepStatus: () => { throw new Error('boom'); },
+    }));
+    render(<ChangesTab />);
+    expect(await screen.findByText(AT_RISK_LOAD_ERROR)).toBeInTheDocument();
+    expect(await screen.findByText(WORDING_LOAD_ERROR)).toBeInTheDocument();
+    expect(await screen.findByText(SWEEP_LOAD_ERROR)).toBeInTheDocument();
+    expectNoRawError();
+    expectNoAccentOnStates();
+    fail = false;
+    fireEvent.click(within(section('At risk')).getByRole('button', { name: 'Try again' }));
+    expect(await within(section('At risk')).findByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+  });
+
+  it('Reopen moves the answer to At risk at once and shows the new task key', async () => {
+    const nav = mockNavigator();
+    const bridge = mockBridge(handlers({
+      listChanges: lists(() => [], () => [wordingCard()]),
+      reopenImpact: () => ({ taskKey: 'SEC-77' }),
+    }));
+    render(<ChangesTab />);
+    const wording = section('Checked: wording only');
+    fireEvent.click(await within(wording).findByRole('button', { name: 'Reopen Initech: Do you enforce MFA?' }));
+    expect(await within(wording).findByText("Reopened. Initech's answer moved to At risk.")).toBeInTheDocument();
+    expect(bridge.calls).toContainEqual({ key: 'reopenImpact', payload: { impactId: 'i2' } });
+    const moved = within(section('At risk')).getByRole('listitem', { name: 'Initech: Do you enforce MFA?' });
+    expect(within(moved).getByText('Needs review')).toBeInTheDocument();
+    expect(within(moved).getByRole('button', { name: 'Task SEC-77' })).toBeInTheDocument();
+    expect(within(wording).queryByRole('listitem', { name: 'Initech: Do you enforce MFA?' })).toBeNull();
+    expect(await within(wording).findByText('No wording-only changes')).toBeInTheDocument();
+    fireEvent.click(within(wording).getByRole('button', { name: 'Follow-up task SEC-77' }));
+    expect(nav.links).toEqual(['/browse/SEC-77']);
+    // both lists were re-fetched in the background
+    await waitFor(() => expect(bridge.calls.filter((c) => c.key === 'listChanges')).toHaveLength(4));
+    expectNoAccentOnStates();
+  });
+
+  it('keeps the item and shows a one-liner when Reopen fails', async () => {
+    mockBridge(handlers({ reopenImpact: () => { throw new Error('Jira 500 /rest/api/3/issue'); } }));
+    render(<ChangesTab />);
+    const wording = section('Checked: wording only');
+    fireEvent.click(await within(wording).findByRole('button', { name: 'Reopen Initech: Do you enforce MFA?' }));
+    expect(await within(wording).findByText(REOPEN_ERROR)).toBeInTheDocument();
+    expect(within(wording).getByRole('listitem', { name: 'Initech: Do you enforce MFA?' })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Jira 500|rest\/api/);
+    expectNoAccentOnStates();
+  });
+
+  it('Mark resolved removes the change from At risk', async () => {
+    let resolved = false;
+    const bridge = mockBridge(handlers({
+      listChanges: lists(() => (resolved ? [] : [changeCard()]), () => []),
+      markResolved: () => { resolved = true; return { ok: true }; },
+    }));
+    render(<ChangesTab />);
+    const atRisk = section('At risk');
+    fireEvent.click(await within(atRisk).findByRole('button', { name: 'Mark resolved' }));
+    expect(await within(atRisk).findByText('Nothing is at risk')).toBeInTheDocument();
+    expect(bridge.calls).toContainEqual({ key: 'markResolved', payload: { changeEventId: 'ce1' } });
+  });
+
+  it('keeps the change and shows a one-liner when Mark resolved fails', async () => {
+    mockBridge(handlers({ markResolved: () => { throw new Error('boom'); } }));
+    render(<ChangesTab />);
+    const atRisk = section('At risk');
+    fireEvent.click(await within(atRisk).findByRole('button', { name: 'Mark resolved' }));
+    expect(await within(atRisk).findByText(RESOLVE_ERROR)).toBeInTheDocument();
+    expect(within(atRisk).getByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+    expectNoRawError();
+  });
+
+  it('Check now runs the job with progress, then refreshes the lists and the sweep line', async () => {
+    let checked = false;
+    const job = deferred<unknown>();
+    const bridge = mockBridge(handlers({
+      listChanges: lists(() => (checked ? [changeCard({ changeEventId: 'ce9', sourceTitle: 'Backup Runbook' })] : []), () => []),
+      getSweepStatus: () => (checked ? { lastAt: '2026-12-10T15:05:00Z', pagesChecked: 13, ticketsChecked: 31 } : sweepStatus),
+      checkNow: () => ({ jobId: 'job-1' }),
+      getJob: () => job.promise,
+    }));
+    render(<ChangesTab />);
+    await screen.findByText(/12 pages and 30 tickets/);
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeDisabled();
+    expectNoAccentOnStates();
+    checked = true;
+    job.resolve({ status: 'done', step: 3, total: 3, message: 'Checked 13 pages' });
+    expect(await screen.findByText('Check finished. The lists below are up to date.')).toBeInTheDocument();
+    expect(await screen.findByText(/13 pages and 31 tickets/)).toBeInTheDocument();
+    expect(await within(section('At risk')).findByText(/^Backup Runbook changed on /)).toBeInTheDocument();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Check now' })).not.toBeDisabled();
+    expect(bridge.calls.filter((c) => c.key === 'getJob')).toEqual([{ key: 'getJob', payload: { jobId: 'job-1' } }]);
+  });
+
+  it('says so in one line when the Check now job fails or cannot start', async () => {
+    let start = 0;
+    mockBridge(handlers({
+      checkNow: () => { if (start++ === 0) throw new Error('kit enqueue failed'); return { jobId: 'job-2' }; },
+      getJob: () => ({ status: 'failed', step: 1, total: 3, message: 'Error: timeout' }),
+    }));
+    render(<ChangesTab />);
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByText(CHECK_START_ERROR)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByText(CHECK_FAILED)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/kit enqueue|Error: timeout/);
+  });
+
+  it('See the change opens the diff and Back returns to the same lists without reloading', async () => {
+    const bridge = mockBridge(handlers({ getDiff: () => diffData() }));
+    render(<ChangesTab />);
+    fireEvent.click(await within(section('At risk')).findByRole('button', { name: 'See the change' }));
+    expect(await screen.findByText('What changed in Encryption Policy')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'At risk' })).toBeNull(); // hidden while the diff shows
+    expect(bridge.calls).toContainEqual({ key: 'getDiff', payload: { changeEventId: 'ce1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(within(section('At risk')).getByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+    expect(bridge.calls.filter((c) => c.key === 'listChanges')).toHaveLength(2);
+  });
+});
+
+describe('ChangesTab helpers', () => {
+  it('sweepLine reads in words', () => {
+    expect(sweepLine({ lastAt: null, pagesChecked: 0, ticketsChecked: 0 })).toBe('Not checked yet. The check runs hourly, or use Check now.');
+    expect(sweepLine({ lastAt: '2026-12-10T14:00:00Z', pagesChecked: 1, ticketsChecked: 1 })).toMatch(/^Last checked .+ \(hourly\): 1 page and 1 ticket\.$/);
+  });
+
+  it('mergeMoved adds a reopened impact once, into its own card or a new one', () => {
+    const moved = { card: wordingCard(), impact: impact({ impactId: 'i2', customer: 'Initech' }) };
+    const fresh = mergeMoved([changeCard()], [moved]);
+    expect(fresh.map((c) => c.changeEventId)).toEqual(['ce2', 'ce1']);
+    const same = mergeMoved([changeCard({ changeEventId: 'ce2' })], [moved]);
+    expect(same[0].impacts.map((i) => i.impactId)).toEqual(['i1', 'i2']);
+    const already = mergeMoved([changeCard({ changeEventId: 'ce2', impacts: [impact({ impactId: 'i2' })] })], [moved]);
+    expect(already[0].impacts).toHaveLength(1);
+  });
+});
