@@ -1,13 +1,14 @@
 // WP-16 (hero): the Changes tab (At risk, Checked wording only with Reopen, Check now). Props frozen in build-plan 3.5.
-// Design screen D, top to bottom: At risk (one card per change event, one ledger line per affected sent
+// Design screen D, top to bottom: one line with the last sweep and Check now (so "the lists below" is
+// true when a check finishes), At risk (one card per change event, one ledger line per affected sent
 // answer), Checked: wording only (every cosmetic verdict stays visible with Reopen, so nothing is cleared
-// silently), then Check now with the last sweep line and the stated limit.
+// silently), then the stated limit in small text.
 import { useState, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { ChangeCard, ImpactRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
-import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton, type FinishedJob } from '../shared/kitUi';
-import { SecondaryButton } from '../shared/ui';
+import { EmptyState, ErrorState, JobProgress, PrimaryButton, type FinishedJob } from '../shared/kitUi';
+import { Bar, SecondaryButton } from '../shared/ui';
 import { useResource } from '../shared/useResource';
 import { DiffView } from './DiffView';
 import { dateTimeText, foundText } from './heroText';
@@ -47,12 +48,11 @@ export function mergeMoved(cards: ChangeCard[], moved: Moved[]): ChangeCard[] {
 function ImpactLine(props: { impact: ImpactRow; action?: JSX.Element | null; error?: string | null }): JSX.Element {
   const i = props.impact;
   return (
+    // The three columns live in styles.ts (.st-impact); on a phone they stack, so no column is squeezed to a word.
     <li
       aria-label={`${i.customer}: ${i.question}`}
-      style={{
-        display: 'grid', gridTemplateColumns: 'minmax(80px,140px) minmax(0,1fr) auto', gap: token('space.150'), alignItems: 'start',
-        padding: `${token('space.100')} 0`, borderTop: `1px solid ${token('color.border')}`,
-      }}
+      className="st-impact"
+      style={{ padding: `${token('space.150')} 0`, borderTop: `1px solid ${token('color.border')}` }}
     >
       <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{i.customer}</div>
       <div style={{ display: 'grid', gap: token('space.050'), minWidth: 0 }}>
@@ -60,10 +60,14 @@ function ImpactLine(props: { impact: ImpactRow; action?: JSX.Element | null; err
         <div style={{ color: token('color.text.subtle') }}>{`Sent: ${i.answerSent}`}</div>
         <div>{`Why: ${i.reason}`}</div>
         {i.ruleUpgraded ? <div style={subtleText}>A number, date or limiting word changed, so this was set to Needs review.</div> : null}
-        {i.suggested ? <div>{`Suggested answer: ${i.suggested}`}</div> : null}
+        {i.suggested ? (
+          <div style={{ marginTop: token('space.050'), padding: `${token('space.100')} ${token('space.150')}`, borderRadius: token('radius.small'), background: token('color.background.neutral') }}>
+            {`Suggested answer: ${i.suggested}`}
+          </div>
+        ) : null}
         {props.error ? <InlineError>{props.error}</InlineError> : null}
       </div>
-      <div style={{ display: 'grid', gap: token('space.050'), justifyItems: 'end' }}>
+      <div className="st-impact-side">
         <VerdictLozenge verdict={i.verdict} />
         {i.taskKey ? <TaskLink taskKey={i.taskKey} /> : null}
         {props.action ?? null}
@@ -82,14 +86,46 @@ function CardHeader(props: { card: ChangeCard }): JSX.Element {
   );
 }
 
+/** One change card before it lands: a title, the found line, one affected answer in its three columns, and the buttons. */
+function CardsLoading(): JSX.Element {
+  return (
+    <div role="status" aria-label="Loading" style={cardStyle}>
+      <div style={{ display: 'grid', gap: token('space.075') }}><Bar w="46%" h={16} /><Bar w="34%" h={14} /></div>
+      <div className="st-impact" style={{ padding: `${token('space.150')} 0`, borderTop: `1px solid ${token('color.border')}` }}>
+        <Bar w={88} />
+        <div style={{ display: 'grid', gap: token('space.075') }}><Bar w="60%" /><Bar w="90%" /><Bar w="75%" /></div>
+        <div className="st-impact-side"><Bar w={112} h={20} /></div>
+      </div>
+      <div style={{ display: 'flex', gap: token('space.100') }}><Bar w={124} h={32} /><Bar w={120} h={32} /></div>
+    </div>
+  );
+}
+
 function ListBody(props: {
   status: 'loading' | 'error' | 'ready'; cards: ChangeCard[]; errorText: string; onRetry: () => void; empty: { title: string; body: string };
+  /** A one-line empty state, for the list whose emptiness is not news. */
+  quietEmpty?: boolean;
   renderCard: (c: ChangeCard) => JSX.Element;
 }): JSX.Element {
-  if (props.status === 'loading') return <LoadingState layout="cards" rows={2} />;
+  if (props.status === 'loading') return <CardsLoading />;
   if (props.status === 'error') return <ErrorState title={props.errorText} onRetry={props.onRetry} />;
-  if (props.cards.length === 0) return <EmptyState title={props.empty.title} body={props.empty.body} />;
+  if (props.cards.length === 0) {
+    if (!props.quietEmpty) return <EmptyState title={props.empty.title} body={props.empty.body} />;
+    return (
+      <div style={{ display: 'grid', gap: token('space.025'), padding: `${token('space.150')} ${token('space.200')}`, border: `1px dashed ${token('color.border')}`, borderRadius: token('radius.medium') }}>
+        <span style={{ fontWeight: 600 }}>{props.empty.title}</span>
+        <span style={subtleText}>{props.empty.body}</span>
+      </div>
+    );
+  }
   return <div style={{ display: 'grid', gap: token('space.150') }}>{props.cards.map(props.renderCard)}</div>;
+}
+
+/** "1 change affects 2 sent answers." */
+export function affectsLine(cards: ChangeCard[]): string {
+  const answers = cards.reduce((n, c) => n + c.impacts.length, 0);
+  const changes = `${cards.length} ${cards.length === 1 ? 'change affects' : 'changes affect'}`;
+  return `${changes} ${answers} ${answers === 1 ? 'sent answer' : 'sent answers'}.`;
 }
 
 export function ChangesTab(): JSX.Element {
@@ -227,8 +263,30 @@ export function ChangesTab(): JSX.Element {
     <div style={{ display: 'grid', gap: token('space.300') }}>
       {diffId ? <DiffView changeEventId={diffId} onClose={() => setDiffId(null)} /> : null}
       <div hidden={diffId !== null} style={{ display: diffId ? 'none' : 'grid', gap: token('space.300') }}>
+        <section aria-label="Check for changes" style={{ display: 'grid', gap: token('space.100') }}>
+          <div style={{ display: 'grid', gap: token('space.100'), padding: `${token('space.150')} ${token('space.200')}`, border: `1px solid ${token('color.border')}`, borderRadius: token('radius.medium') }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: `${token('space.100')} ${token('space.200')}` }}>
+              <div style={{ display: 'grid', gap: token('space.025'), flex: '1 1 300px', minWidth: 0 }}>
+                {sweep.status === 'loading' ? (
+                  <div role="status" aria-label="Loading" style={{ height: 16, margin: '2px 0', width: 320, maxWidth: '100%', background: token('color.skeleton'), borderRadius: token('radius.small') }} />
+                ) : null}
+                {sweep.status === 'error' ? <span style={{ color: token('color.text.subtle') }}>{SWEEP_LOAD_ERROR}</span> : null}
+                {sweep.status === 'ready' ? <span>{sweepLine(sweep.data)}</span> : null}
+                {checkMsg?.kind === 'done' ? <div role="status" style={subtleText}>{checkMsg.text}</div> : null}
+              </div>
+              <PrimaryButton onClick={() => void startCheck()} disabled={checkJob !== null}>Check now</PrimaryButton>
+            </div>
+            {checkMsg?.kind === 'error' ? <InlineError>{checkMsg.text}</InlineError> : null}
+          </div>
+          {/* Under the strip, not inside it: the kit's progress card has its own border, and a box in a box reads as clutter. */}
+          {checkJob ? <JobProgress jobId={checkJob} onDone={checkDone} /> : null}
+        </section>
+
         <section aria-labelledby="st-at-risk" style={{ display: 'grid', gap: token('space.150') }}>
-          <SectionHeading id="st-at-risk">At risk</SectionHeading>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: `${token('space.050')} ${token('space.150')}` }}>
+            <SectionHeading id="st-at-risk">At risk</SectionHeading>
+            {atRiskCards.length > 0 ? <span style={subtleText}>{affectsLine(atRiskCards)}</span> : null}
+          </div>
           <ListBody
             status={atRisk.status}
             cards={atRiskCards}
@@ -241,9 +299,11 @@ export function ChangesTab(): JSX.Element {
 
         <section aria-labelledby="st-wording" style={{ display: 'grid', gap: token('space.150') }}>
           <SectionHeading id="st-wording">Checked: wording only</SectionHeading>
-          <p style={{ ...subtleText, margin: 0 }}>
-            Changes the meaning check judged cosmetic. Each one stays here so you can reopen it.
-          </p>
+          {wording.status !== 'ready' || wordingCards.length > 0 ? (
+            <p style={{ ...subtleText, margin: 0 }}>
+              Edits that changed the wording but not the meaning. Each one stays here so you can reopen it.
+            </p>
+          ) : null}
           {reopened ? (
             <div role="status" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100') }}>
               <VerdictLozenge verdict="needs_review" />
@@ -256,26 +316,13 @@ export function ChangesTab(): JSX.Element {
             cards={wordingCards}
             errorText={WORDING_LOAD_ERROR}
             onRetry={wording.reload}
-            empty={{ title: 'No wording-only changes', body: 'Edits judged cosmetic show up here, each with a Reopen button.' }}
+            empty={{ title: 'No wording-only changes', body: 'When an edit changes the wording but not the meaning, it is listed here with a Reopen button.' }}
+            quietEmpty
             renderCard={wordingCard}
           />
         </section>
 
-        <section aria-labelledby="st-check" style={{ display: 'grid', gap: token('space.100') }}>
-          <SectionHeading id="st-check">Check now</SectionHeading>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.150') }}>
-            <PrimaryButton onClick={() => void startCheck()} disabled={checkJob !== null}>Check now</PrimaryButton>
-            {sweep.status === 'loading' ? (
-              <div role="status" aria-label="Loading" style={{ height: 16, width: 280, background: token('color.skeleton'), borderRadius: token('radius.small') }} />
-            ) : null}
-            {sweep.status === 'error' ? <span style={subtleText}>{SWEEP_LOAD_ERROR}</span> : null}
-            {sweep.status === 'ready' ? <span style={subtleText}>{sweepLine(sweep.data)}</span> : null}
-          </div>
-          {checkJob ? <JobProgress jobId={checkJob} onDone={checkDone} /> : null}
-          {checkMsg?.kind === 'error' ? <InlineError>{checkMsg.text}</InlineError> : null}
-          {checkMsg?.kind === 'done' ? <div role="status" style={subtleText}>{checkMsg.text}</div> : null}
-          <p style={{ ...subtleText, margin: 0 }}>{STATED_LIMIT}</p>
-        </section>
+        <p style={{ ...subtleText, margin: 0, maxWidth: 720 }}>{STATED_LIMIT}</p>
       </div>
     </div>
   );

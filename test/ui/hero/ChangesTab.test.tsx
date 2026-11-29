@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { ChangeCard } from '../../../src/contracts';
 import {
   AT_RISK_LOAD_ERROR, CHECK_FAILED, CHECK_START_ERROR, ChangesTab, REOPEN_ERROR, RESOLVE_ERROR, STATED_LIMIT, SWEEP_LOAD_ERROR,
-  WORDING_LOAD_ERROR, mergeMoved, sweepLine,
+  WORDING_LOAD_ERROR, affectsLine, mergeMoved, sweepLine,
 } from '../../../static/ui/src/hero/ChangesTab';
 import { changeCard, diffData, expectCopyRules, expectNoAccentOnStates, expectNoRawError, impact, wordingCard } from './helpers';
 
@@ -57,6 +57,30 @@ describe('ChangesTab', () => {
     expect(await screen.findByText('Not checked yet. The check runs hourly, or use Check now.')).toBeInTheDocument();
     expect(screen.getByText(STATED_LIMIT)).toBeInTheDocument();
     expectCopyRules();
+  });
+
+  it('puts the last check and Check now above the lists, so "the lists below" is true', async () => {
+    mockBridge(handlers());
+    render(<ChangesTab />);
+    const check = await screen.findByRole('region', { name: 'Check for changes' });
+    expect(within(check).getByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    expect(await within(check).findByText(/^Last checked .* \(hourly\): 12 pages and 30 tickets\.$/)).toBeInTheDocument();
+    const before = (a: Node, b: Node): boolean => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(before(check, section('At risk'))).toBe(true);
+    expect(before(section('At risk'), section('Checked: wording only'))).toBe(true);
+    expect(before(section('Checked: wording only'), screen.getByText(STATED_LIMIT))).toBe(true);
+  });
+
+  it('counts the changes and the sent answers they affect beside the At risk heading', async () => {
+    const one = changeCard();
+    expect(affectsLine([{ ...one, impacts: [impact()] }])).toBe('1 change affects 1 sent answer.');
+    expect(affectsLine([{ ...one, impacts: [impact(), impact({ impactId: 'x2' })] }, { ...one, changeEventId: 'other', impacts: [impact({ impactId: 'x3' })] }]))
+      .toBe('2 changes affect 3 sent answers.');
+    mockBridge(handlers());
+    render(<ChangesTab />);
+    const atRisk = await screen.findByRole('region', { name: 'At risk' });
+    expect(await within(atRisk).findByText(affectsLine([changeCard()]))).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'At risk' })).toBeInTheDocument(); // the count sits beside the heading, not in its name
   });
 
   it('lists each change with the customers told, verdicts, reasons and task links', async () => {
@@ -182,6 +206,8 @@ describe('ChangesTab', () => {
     await screen.findByText(/12 pages and 30 tickets/);
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    // The progress stays with the check control, above the lists it is about to refresh.
+    expect(within(screen.getByRole('region', { name: 'Check for changes' })).getByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Check now' })).toBeDisabled();
     expectNoAccentOnStates();
     checked = true;

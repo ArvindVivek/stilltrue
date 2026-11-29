@@ -5,10 +5,9 @@ import type { CSSProperties, JSX } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { DiffData, SectionChange } from '../../../../src/contracts';
 import { call } from '../shared/api';
-import { ArrowLeftIcon } from '../shared/icons';
 import { ErrorState } from '../shared/kitUi';
 import { openLink } from '../shared/nav';
-import { LinkButton, SecondaryButton } from '../shared/ui';
+import { BackLink, LinkButton } from '../shared/ui';
 import { useResource } from '../shared/useResource';
 import { KindLozenge, SectionHeading, cardStyle, subtleText } from './heroUi';
 import { wordDiff, type DiffSegment } from './wordDiff';
@@ -107,14 +106,7 @@ export function DiffView(props: { changeEventId: string; onClose: () => void }):
   const res = useResource(() => call('getDiff', { changeEventId: props.changeEventId }), [props.changeEventId]);
   return (
     <div style={{ display: 'grid', gap: token('space.150') }}>
-      <div>
-        <SecondaryButton subtle onClick={props.onClose}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: token('space.050') }}>
-            <ArrowLeftIcon label="" />
-            Back
-          </span>
-        </SecondaryButton>
-      </div>
+      <div><BackLink onClick={props.onClose}>Back</BackLink></div>
       {res.status === 'loading' ? <DiffSkeleton /> : null}
       {res.status === 'error' ? <ErrorState title={DIFF_LOAD_ERROR} onRetry={res.reload} /> : null}
       {res.status === 'ready' ? <DiffBody data={res.data} /> : null}
