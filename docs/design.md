@@ -49,7 +49,7 @@ Header: "StillTrue" and the customer name (taken from the issue's summary before
 States, in the order a user meets them:
 | State | What shows |
 | --- | --- |
-| Not set up | EmptyState: "Choose your policy space and security project first." [Open setup] |
+| Not set up | EmptyState: "To start, choose your policy space and security project." [Open setup] |
 | No questionnaire yet | Paste box with a hint: "Paste a column from Excel or Google Sheets, one question per line, or upload a CSV." [Draft answers]. Below: "We send each question and the policy text we found to Anthropic's Claude to write the draft. Nothing is sent until you press Draft." |
 | Drafting | Kit `JobProgress(jobId)`: "Drafting answers: 15 of 40". Skeleton rows in the final grid layout below it. No blank panel at any time |
 | Drafted | Three counts as plain words: "31 supported · 5 policy only · 4 no evidence". [Open full grid]. "4 questions need an expert. Ask {expert name} (encryption) or {project lead}." (names from the Setup mapping; automatic expert Jira tasks were cut on 2026-11-28 to pay for screen G) |

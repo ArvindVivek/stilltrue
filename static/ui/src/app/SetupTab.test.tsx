@@ -1,0 +1,106 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { SetupData } from '../../../../src/contracts';
+import { deferred, mockBridge, resetBridge } from '../shared/testing';
+import SetupTab, { DONE_NOTE, SETUP_LOAD_ERROR, SETUP_SAVE_ERROR } from './SetupTab';
+
+const setup: SetupData = {
+  spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-1' }],
+  index: { pages: 12, sections: 61, tickets: 30, at: new Date(Date.now() - 2 * 60000).toISOString() }, provider: 'claude', sampleLoaded: false,
+};
+
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(() => {
+  resetBridge();
+});
+
+describe('SetupTab', () => {
+  it('shows a skeleton until Setup loads', async () => {
+    const d = deferred<unknown>();
+    mockBridge({ getSetup: () => d.promise });
+    render(<SetupTab />);
+    expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    d.resolve(setup);
+    await screen.findByText('Save setup');
+    expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();
+  });
+
+  it('shows a themed one-liner when Setup cannot load', async () => {
+    mockBridge({ getSetup: () => { throw new Error('403 Forbidden /rest/api/3/project'); } });
+    render(<SetupTab />);
+    expect(await screen.findByText(SETUP_LOAD_ERROR)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/403|rest\/api/);
+  });
+
+  it('shows index status, the Done explanation, the provider in words and the Anthropic disclosure', async () => {
+    mockBridge({ getSetup: () => setup, getUsage: () => ({ tokensUsedToday: 1200, tokensPerDay: 150000, resetsAt: '2026-12-11T00:00:00Z' }) });
+    render(<SetupTab />);
+    expect(await screen.findByText('Indexed 12 pages (61 sections) and 30 tickets, 2 min ago.')).toBeInTheDocument();
+    expect(screen.getByText(DONE_NOTE)).toBeInTheDocument();
+    expect(screen.getByText("Drafts are written by Anthropic's Claude.")).toBeInTheDocument();
+    expect(screen.getByText(/sends each question and the text of up to 6 matching policy sections/)).toBeInTheDocument();
+    expect(await screen.findByText("Today's AI use: 1,200 of 150,000 tokens.")).toBeInTheDocument();
+  });
+
+  it('saves the edited setup with trimmed values and the expert mapping', async () => {
+    const { calls } = mockBridge({ getSetup: () => setup, saveSetup: () => setup, getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    const spaces = await screen.findByLabelText(/Policy spaces/);
+    fireEvent.change(spaces, { target: { value: 'NWSEC, POL ' } });
+    fireEvent.change(screen.getByLabelText(/Security project/), { target: { value: ' SEC2 ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add a topic' }));
+    fireEvent.change(screen.getByLabelText('Topic word 2'), { target: { value: 'backup' } });
+    fireEvent.change(screen.getByLabelText('Jira user ID 2'), { target: { value: 'acc-2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add a topic' })); // a blank row is dropped on save
+    fireEvent.click(screen.getByRole('button', { name: 'Save setup' }));
+    expect(await screen.findByText('Setup saved.')).toBeInTheDocument();
+    expect(calls.find((c) => c.key === 'saveSetup')?.payload).toEqual({
+      spaces: ['NWSEC', 'POL'], projectKey: 'SEC2', dealProjectKey: 'DEAL',
+      expertMap: [{ keyword: 'encryption', accountId: 'acc-1' }, { keyword: 'backup', accountId: 'acc-2' }],
+    });
+  });
+
+  it('shows a themed one-liner when saving fails', async () => {
+    mockBridge({ getSetup: () => setup, saveSetup: () => { throw new Error('PERMISSION_DENIED admin only'); }, getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Save setup' }));
+    expect(await screen.findByText(SETUP_SAVE_ERROR)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/PERMISSION_DENIED/);
+  });
+
+  it('runs Re-index as a job with progress, then reloads Setup', async () => {
+    let loads = 0;
+    mockBridge({
+      getSetup: () => { loads++; return setup; },
+      reindex: () => ({ jobId: 'j1' }),
+      getJob: () => ({ status: 'done', step: 3, total: 3, message: 'Indexed' }),
+      getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }),
+    });
+    render(<SetupTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
+    await waitFor(() => expect(loads).toBe(2));
+    expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('offers Load sample data, then Remove sample data with a Sample data lozenge', async () => {
+    const { calls } = mockBridge({
+      getSetup: () => setup,
+      loadSample: () => ({ jobId: 'j2' }),
+      getJob: () => new Promise(() => undefined), // stays running
+      getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }),
+    });
+    const { unmount } = render(<SetupTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Load sample data' }));
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    expect(calls.some((c) => c.key === 'loadSample')).toBe(true);
+    unmount();
+
+    mockBridge({ getSetup: () => ({ ...setup, sampleLoaded: true }), getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    expect(await screen.findByRole('button', { name: 'Remove sample data' })).toBeInTheDocument();
+    expect(screen.getAllByText('Sample data')).toHaveLength(2); // the section heading and the lozenge
+  });
+});

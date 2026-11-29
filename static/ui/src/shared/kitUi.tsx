@@ -62,8 +62,22 @@ export function SampleLimitReached() {
   );
 }
 
+/** Today's AI use for this site. Renders nothing until the numbers arrive or if they cannot be loaded. */
 export function LimitsLine() {
-  return null;
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    let stop = false;
+    call('getUsage', {}).then(
+      (u) => {
+        if (!stop) setText(`Today's AI use: ${u.tokensUsedToday.toLocaleString('en-US')} of ${u.tokensPerDay.toLocaleString('en-US')} tokens.`);
+      },
+      (e: unknown) => console.error('getUsage failed', e),
+    );
+    return () => {
+      stop = true;
+    };
+  }, []);
+  return text ? <div style={{ color: token('color.text.subtle'), font: token('font.body.small') }}>{text}</div> : null;
 }
 
 /** Polls getJob every 1.5 s until done or failed. */

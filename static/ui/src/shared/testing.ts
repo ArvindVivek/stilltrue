@@ -1,0 +1,65 @@
+// Test helpers for the UI: a mocked bridge transport and sample payloads. Imported only by *.test.tsx files.
+import './jsdomShim'; // must stay first: it runs before any Atlaskit module loads
+import type { GridRow, PanelData, SentRow } from '../../../../src/contracts';
+import { setTransport } from './api';
+import { setNavigator, type Navigator } from './nav';
+
+export type Handler = (payload: unknown) => unknown;
+
+/** Installs a transport that answers each resolver key from `handlers` and records every call. */
+export function mockBridge(handlers: Record<string, Handler>): { calls: { key: string; payload: unknown }[] } {
+  const calls: { key: string; payload: unknown }[] = [];
+  setTransport(async (key, payload) => {
+    calls.push({ key, payload });
+    const h = handlers[key];
+    if (!h) throw new Error(`no mock for ${key}`);
+    return h(payload);
+  });
+  return { calls };
+}
+
+export function mockNavigator(): { opened: string[]; links: string[] } {
+  const log = { opened: [] as string[], links: [] as string[] };
+  const nav: Navigator = {
+    openApp: async (path) => void log.opened.push(path ?? ''),
+    openLink: async (href) => void log.links.push(href),
+  };
+  setNavigator(nav);
+  return log;
+}
+
+export function resetBridge(): void {
+  setTransport(null);
+  setNavigator(null);
+}
+
+/** A promise you resolve by hand, to hold a view in its loading state. */
+export function deferred<T>(): { promise: Promise<T>; resolve: (v: T) => void; reject: (e: unknown) => void } {
+  let resolve!: (v: T) => void;
+  let reject!: (e: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+export function panelData(over: Partial<PanelData> = {}): PanelData {
+  return { setupDone: true, review: null, counts: null, jobId: null, sent: null, alerts: [], sample: false, ...over };
+}
+
+export function sentRow(over: Partial<SentRow> = {}): SentRow {
+  return {
+    sentAnswerId: 's1', question: 'Do you encrypt backups?', answer: 'Yes, all backups use AES-256.',
+    chips: [{ kind: 'policy', label: 'Encryption Policy › Backups', href: 'https://example.atlassian.net/wiki/p/1#backups' }],
+    state: 'ok', verdict: null, origin: 'export', sentOn: '2026-12-02', ...over,
+  };
+}
+
+export function gridRow(over: Partial<GridRow> = {}): GridRow {
+  return {
+    answerId: 'a1', ordinal: 1, question: 'Do you encrypt backups?', draft: 'Backups are encrypted.', final: 'Backups are encrypted.',
+    status: 'supported', dropped: [], approved: false, askExpert: null,
+    chips: [{ kind: 'done_work', label: 'SEC-118 Rotate backup keys', href: 'https://example.atlassian.net/browse/SEC-118' }], ...over,
+  };
+}
