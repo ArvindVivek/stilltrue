@@ -1,0 +1,12 @@
+{
+  "_why": "The proof test reuses test/fixtures/wp07/gold.json, where every reply matches the answer key (57 kept claims, all citing an acceptable source; 40 of 40 statuses right). That would make every draft count full, so a scoring bug that always reports full marks would pass. These two entries replace the gold ones to put known misses in: Q03 (unanswerable, a SOC 2 or ISO question) now answers with one kept claim citing a network policy page that is not an acceptable source, so it ends Policy only instead of No evidence; Q07's first claim now cites the remote access section (in the Q07 pick, not acceptable) instead of the MFA section, so that claim no longer counts as supported while Q07 stays Supported through SEC-173.",
+  "questions": {
+    "Q03": { "pick": ["page:network-security#data-center-security", "page:vendor-management#due-diligence"], "terms": ["SOC 2", "ISO 27001", "certification"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Northwind's data centers are reviewed by independent auditors.", "cites": ["page:network-security#data-center-security"], "kept": true } ] } },
+    "Q07": { "pick": ["page:access-control#authentication-and-mfa", "ticket:SEC-173", "page:network-security#remote-access"], "terms": ["single sign-on", "SSO"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "All business applications use single sign-on.", "cites": ["page:network-security#remote-access"], "kept": true },
+        { "text": "The HR and finance applications sign in through the company single sign-on provider.", "cites": ["ticket:SEC-173"], "kept": true } ] } }
+  }
+}

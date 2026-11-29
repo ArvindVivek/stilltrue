@@ -1,0 +1,21 @@
+{
+  "_why": "Recorded judgeChange replies for the 24 test changes, keyed by change id and then by the sent answer being judged ('review key:question id'). An answer not listed gets the default. 'fail' makes the call fail (provider_error). The replies put in the misses a real model makes, so the counts are not all full: C09 and C14 are judged Wording only where they should be flagged, and C18 (a wording change) is judged Needs review. C02 and C07 (initech:Q18) are judged Wording only but the code rule raises them, and C06 fails, which also gives Needs review. C19 and C20 make no call at all (the section text hash is unchanged), and C21 to C24 are ticket reopens decided in code.",
+  "default": "wording_only",
+  "cases": {
+    "C01": { "globex:Q04": "no_longer_true", "globex:Q12": "no_longer_true", "initech:Q04": "no_longer_true" },
+    "C02": { "globex:Q01": "wording_only" },
+    "C03": { "globex:Q02": "no_longer_true" },
+    "C04": { "globex:Q12": "no_longer_true" },
+    "C05": { "initech:Q17": "no_longer_true" },
+    "C06": { "globex:Q25": "fail" },
+    "C07": { "globex:Q18": "needs_review", "initech:Q18": "wording_only" },
+    "C08": { "initech:Q22": "needs_review" },
+    "C09": { "globex:Q09": "wording_only" },
+    "C10": { "globex:Q27": "needs_review" },
+    "C11": { "globex:Q04": "no_longer_true", "globex:Q12": "no_longer_true", "initech:Q04": "no_longer_true" },
+    "C12": { "globex:Q09": "needs_review" },
+    "C13": { "globex:Q12": "needs_review" },
+    "C14": { "globex:Q18": "needs_review", "initech:Q18": "wording_only" },
+    "C18": { "globex:Q25": "needs_review" }
+  }
+}

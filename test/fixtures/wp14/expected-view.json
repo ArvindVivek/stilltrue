@@ -1,0 +1,70 @@
+{
+  "_why": {
+    "claimsSupported": "wp07/gold.json keeps 57 claims over the 40 questions, each citing a source in the question's acceptableSourceKeys (seed/answer-key.json). One gold pick is not among the 40 lexical candidates, so a model could not pick it (see notOffered): Q27's ticket:SEC-249. Q27's claim citing only SEC-249 then cites an id the draft call was not given and is dropped, leaving 56 kept, all acceptable. The wp14 overrides add 1 kept claim to Q03 (citing network-security#data-center-security, not acceptable: Q03 has none) and move 1 of Q07's 2 kept claims to network-security#remote-access (not acceptable). Kept 56 + 1 = 57; supported 56 - 1 = 55.",
+    "notOffered": "Gold picks missing from the 40 lexical candidates (a model is shown only those). Q27: SEC-249 ('Enable static analysis (SAST) on all repositories') for 'automated security scanning on your source code and dependencies'; Q27 stays Supported through SEC-237. Q32, Q36, Q39 are unanswerable and abstain anyway, so only their call counts change: Q32's and Q39's single picks are gone, so they pick nothing and make no draft call; Q36 keeps one pick.",
+    "abstains": "10 questions have expectedStatus no_evidence (Q03 Q08 Q13 Q19 Q24 Q29 Q32 Q36 Q38 Q39). Q03 now keeps a policy claim, so it ends Policy only; the other 9 still end No evidence. 9 of 10.",
+    "realFlagged": "18 real changes: 10 in a cited section (C01-C10), 4 out of section (C11-C14), 4 ticket reopens (C21-C24). A change is flagged when every answer in its flagsSentAnswers ends Needs review or No longer true. C09: globex:Q09 judged Wording only, and the edit adds no number or limiting word ('once a year' is a bare unit), so no rule raise: missed. C14: initech:Q18 judged Wording only, and the changed section (exceptions) is not one it cites, so the rule does not look at it: missed. C02 (AES-256 to AES-128, a number) and C07 initech:Q18 ('except', 'after' added) are judged Wording only but raised to Needs review by the rule; C06 fails the call, which is Needs review. 18 - 2 = 16.",
+    "outOfSection": "C11, C12, C13 flagged by the judge's replies; C14 missed (above). 3 of 4.",
+    "reopens": "C21-C24 are reopened tickets, Needs review in code with no AI call. 4 of 4.",
+    "cosmeticCleared": "6 wording changes (C15-C20). C15, C16, C17 judged Wording only for every answer on the page, and none changes a number or limiting word. C19 (heading case) and C20 (spaces) leave the section text hash the same, so there is no change and no call. C18 judged Needs review for globex:Q25: not cleared. 5 of 6.",
+    "baselines": "flagAny: every one of the 24 edits changes the raw text (C19 changes a heading's case, C20 adds spaces, a reopen changes the status), so 18 of 18 real and 6 of 6 wording changes are flagged. citedOnly: the 10 in-section edits change a line of a cited section and the 4 reopens change the status the answer relied on (14); the 4 out-of-section edits change only the exceptions section, which no sent answer cites (0 of 4). 14 of 18.",
+    "delay": "The test adds 4 change events: event 1000 ms and 3000 ms, sweep 60000 ms, proof 5 ms. Proof events are left out. event: sorted [1000, 3000], even count, median (1000 + 3000) / 2 = 2000, worst 3000, n 2. sweep: median 60000, worst 60000, n 1.",
+    "draftMsPerQuestion": "The test clock moves 400 ms per pick call, 2000 ms per draft call, 800 ms per check call. Picks: 40. Drafts: 35 (Q08, Q24, Q38 have empty gold picks and Q32, Q39 lose theirs, so those 5 make no draft call). Checks: 31 gold questions draft claims, plus Q03 now: 32. (40 x 400 + 35 x 2000 + 32 x 800) / 40 = (16000 + 70000 + 25600) / 40 = 111600 / 40 = 2790.",
+    "costCents": "The fake kit reports costUsd 0 for every call, so 0 cents.",
+    "rows": "40 draft rows plus 24 change rows = 64. Failing: Q03 (expected No evidence, Policy only), C09 and C14 (missed, Wording only), C18 (Needs review on a wording change). The weakest verdict among the answers a real change should flag is shown; for a wording change, the strongest verdict among all judged answers.",
+    "aiCalls": "Draft side: 40 + 35 + 32 = 107. Judge calls: a page change is judged once per sent answer that cites that page (seed/reviews.json): encryption 5 (globex Q01 Q02 Q04 Q12, initech Q04), backup-recovery 2 (globex Q12 Q14), incident-response 2 (globex Q16, initech Q17), logging-monitoring 1 (globex Q25), vulnerability-management 3 (globex Q18, initech Q18 Q20), vendor-management 1 (initech Q22), access-control 2 (globex Q06 Q09), secure-development 1 (globex Q27). C01 C02 C03 C11 C16 on encryption: 5 each; C04 C13 backup-recovery: 2 each; C05 C15 incident-response: 2 each; C06 C18 logging: 1 each; C07 C14 vulnerability: 3 each; C08 vendor: 1; C09 C12 C17 access-control: 2 each; C10 secure-development: 1; C19 C20 none. 25 + 4 + 4 + 2 + 6 + 1 + 6 + 1 = 49. Total 107 + 49 = 156.",
+    "usage": "Every call but the failed C06 judge call returns the fake usage of 100 tokens in and 50 out: 155 x 100 = 15500 in, 155 x 50 = 7750 out."
+  },
+  "counts": {
+    "claimsSupported": [55, 57],
+    "abstains": [9, 10],
+    "cosmeticCleared": [5, 6],
+    "realFlagged": [16, 18],
+    "outOfSection": [3, 4],
+    "reopens": [4, 4]
+  },
+  "baselines": {
+    "flagAny": { "real": [18, 18], "cosmetic": [6, 6] },
+    "citedOnly": { "real": [14, 18], "outOfSection": [0, 4] }
+  },
+  "delay": [
+    { "by": "event", "medianMs": 2000, "worstMs": 3000, "n": 2 },
+    { "by": "sweep", "medianMs": 60000, "worstMs": 60000, "n": 1 }
+  ],
+  "draftMsPerQuestion": 2790,
+  "costCents": 0,
+  "rows": {
+    "total": 64,
+    "failing": {
+      "Q03": { "expected": "No evidence", "got": "Policy only" },
+      "C09": { "expected": "Needs review or No longer true", "got": "Wording only" },
+      "C14": { "expected": "Needs review or No longer true", "got": "Wording only" },
+      "C18": { "expected": "Wording only", "got": "Needs review" }
+    },
+    "got": {
+      "Q06": "Policy only",
+      "Q07": "Supported",
+      "C01": "No longer true",
+      "C02": "Needs review",
+      "C06": "Needs review",
+      "C07": "Needs review",
+      "C19": "Wording only",
+      "C20": "Wording only",
+      "C21": "Needs review"
+    }
+  },
+  "aiCalls": {
+    "total": 156,
+    "judgeByCase": {
+      "C01": 5, "C02": 5, "C03": 5, "C04": 2, "C05": 2, "C06": 1, "C07": 3, "C08": 1, "C09": 2, "C10": 1,
+      "C11": 5, "C12": 2, "C13": 2, "C14": 3, "C15": 2, "C16": 5, "C17": 2, "C18": 1
+    }
+  },
+  "usage": { "tokensIn": 15500, "tokensOut": 7750 },
+  "notOffered": [
+    "Q27 ticket:SEC-249",
+    "Q32 page:business-continuity#communication-during-an-outage",
+    "Q36 page:vulnerability-management#reporting-vulnerabilities",
+    "Q39 page:network-security#network-segmentation"
+  ]
+}
