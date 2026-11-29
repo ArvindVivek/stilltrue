@@ -8,6 +8,7 @@ import { registerIndexJob } from './index/indexJob';
 import { registerDraftJob } from './draft/pipeline';
 import { registerRecordJob, registerRecordResolvers } from './resolvers/record';
 import { registerResolvers } from './resolvers/index';
+import { KIT_RESOLVER_OPTIONS } from './resolvers/setup';
 import { registerSeedJobs } from './seed/seeder';
 import { registerDetectJob } from './watch/detect';
 import { registerSweepJob, sweep as runSweep } from './watch/sweep';
@@ -32,7 +33,7 @@ export function wire(): void {
   registerSweepJob();
   registerResolvers(definitions);
   registerRecordResolvers(definitions);
-  k.registerKitResolvers(definitions);
+  k.registerKitResolvers(definitions, KIT_RESOLVER_OPTIONS);
 }
 
 type Handler = (event: unknown, context: unknown) => Promise<unknown>;

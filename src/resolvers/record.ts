@@ -16,7 +16,7 @@ import { statusFromSourceKinds } from '../draft/status';
 import { pickSources } from '../ai/calls';
 import { sentAnswerId, writeSentRecord } from '../export/export';
 import { parseRecorded, parseSentDate, rowProblem } from '../import/sent';
-import { kit, type JobStep, type JobStepContext } from '../kitAdapter';
+import { kit, ownedBy, type JobStep, type JobStepContext } from '../kitAdapter';
 import { platform } from '../platform';
 
 export const RECORD_JOB = 'st.record';
@@ -118,14 +118,14 @@ function cleanRows(rows: RecordRowInput[], fallbackCustomer: string | null): Rec
   return new Set(cleaned.map((r) => r.ordinal)).size === cleaned.length ? cleaned : cleaned.map((r, i) => ({ ...r, ordinal: i + 1 }));
 }
 
-export async function startRecordResolver(p: { issueKey: string; rows: RecordRowInput[] }): Promise<{ jobId: string }> {
+export async function startRecordResolver(p: { issueKey: string; rows: RecordRowInput[] }, accountId: string | null = null): Promise<{ jobId: string }> {
   await assertCanView(p.issueKey);
   const review = await repo.getReviewByIssue(p.issueKey);
   const rows = cleanRows(p.rows, review?.customer ?? null);
   if (rows.length === 0) throw new Error('There are no rows to record.');
   // Idempotency key (build-plan 3.4): the same paste for the same review is the same job.
   const hash = createHash('sha256').update(JSON.stringify(rows), 'utf8').digest('hex');
-  const { jobId } = await kit().enqueue<RecordPayload>(RECORD_JOB, { issueKey: p.issueKey, rows }, `record:${review?.id ?? p.issueKey}:${hash}`);
+  const { jobId } = await kit().enqueue<RecordPayload>(RECORD_JOB, { issueKey: p.issueKey, rows }, `record:${review?.id ?? p.issueKey}:${hash}`, ownedBy(accountId));
   await platform().kvs.set<IssuePointer>(issueKeyKey(p.issueKey), { jobId, total: rows.length });
   return { jobId };
 }
@@ -324,7 +324,7 @@ export async function saveRecordedResolver(
 
 export function registerRecordResolvers(resolver: Resolver): void {
   resolver.define('parseRecorded', ({ payload }) => parseRecordedResolver(payload));
-  resolver.define('startRecord', ({ payload }) => startRecordResolver(payload));
+  resolver.define('startRecord', ({ payload, context }) => startRecordResolver(payload, (context as { accountId?: string } | undefined)?.accountId ?? null));
   resolver.define('getRecordProposals', ({ payload }) => getRecordProposalsResolver(payload));
   resolver.define('saveRecorded', ({ payload, context }) => saveRecordedResolver(payload, (context as { accountId?: string } | undefined)?.accountId ?? null));
 }

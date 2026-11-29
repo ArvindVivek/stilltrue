@@ -5,7 +5,7 @@
 import type { AlertCard, ChangeCard, DiffData, ImpactRow, ResolverMap } from '../contracts';
 import * as repo from '../db/repo';
 import type { ChangeEventRow, ImpactRecord, ReviewRow, SentAnswerRow } from '../db/repo';
-import { kit } from '../kitAdapter';
+import { kit, ownedBy } from '../kitAdapter';
 import { platform } from '../platform';
 import { getProofView, startProofRun as startProof } from '../proof/proofRun';
 import { createFollowups } from '../tasks/followup';
@@ -199,10 +199,10 @@ export async function markResolved(payload: ResolverMap['markResolved'][0]): Pro
   return { ok: true };
 }
 
-export async function checkNow(): Promise<{ jobId: string }> {
-  return kit().enqueue(SWEEP_JOB, {}, `check:${minuteStamp()}`);
+export async function checkNow(_payload?: unknown, accountId: string | null = null): Promise<{ jobId: string }> {
+  return kit().enqueue(SWEEP_JOB, {}, `check:${minuteStamp()}`, ownedBy(accountId));
 }
 
 export const getSweepStatus = (): Promise<ResolverMap['getSweepStatus'][1]> => readSweepStatus();
-export const startProofRun = (): Promise<ResolverMap['startProofRun'][1]> => startProof();
+export const startProofRun = (_payload?: unknown, accountId: string | null = null): Promise<ResolverMap['startProofRun'][1]> => startProof(accountId);
 export const getProofRun = (): Promise<ResolverMap['getProofRun'][1]> => getProofView();

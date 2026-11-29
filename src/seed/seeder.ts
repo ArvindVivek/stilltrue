@@ -124,10 +124,10 @@ function adf(text: string): Record<string, unknown> {
 }
 
 /** Moves the issue to `target` when it is not there yet and returns its Jira key (SEC-12). Safe to run twice. */
-async function settleIssue(issueId: string, target: string | null): Promise<string> {
+async function settleIssue(issueId: string, target: string | null): Promise<void> {
   const read = await platform().jira(`/rest/api/3/issue/${issueId}?fields=status`);
   if (!read.ok) throw new Error(`seed: could not read issue ${issueId} (status ${read.status})`);
-  const issue = (await read.json()) as { key: string; fields: { status: { name: string } } };
+  const issue = (await read.json()) as { fields: { status: { name: string } } };
   if (target && issue.fields.status.name.toLowerCase() !== target.toLowerCase()) {
     const list = await platform().jira(`/rest/api/3/issue/${issueId}/transitions`);
     if (!list.ok) throw new Error(`seed: could not list transitions (status ${list.status})`);
@@ -137,7 +137,6 @@ async function settleIssue(issueId: string, target: string | null): Promise<stri
     const move = await platform().jira(`/rest/api/3/issue/${issueId}/transitions`, { method: 'POST', body: { transition: { id: hit.id } } });
     if (!move.ok) throw new Error(`seed: could not move issue ${issueId} to ${target} (status ${move.status})`);
   }
-  return issue.key;
 }
 
 /** Adds the comment once: a retried step finds it and skips. */
@@ -183,7 +182,7 @@ const secProjectStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the security project');
-    const id = await tagged(() => kit().ensureProject(SEC_PROJECT_KEY, 'Northwind Security', 'software'));
+    const { id } = await tagged(() => kit().ensureProject(SEC_PROJECT_KEY, 'Northwind Security', 'software'));
     return finish(s, 'sec-project', { [`project:${SEC_PROJECT_KEY}`]: id });
   },
 };
@@ -199,16 +198,17 @@ function ticketStep(index: number): SeedStep {
       const ids: Record<string, string> = {};
       for (const [i, t] of batch.entries()) {
         await ctx.progress(`Creating security tickets: ${index * TICKETS_PER_STEP + i + 1} of ${all.length}`);
-        const issueId = await tagged(() =>
+        const issue = await tagged(() =>
           kit().ensureIssue(ticketExternalKey(t.key), {
             projectKey: SEC_PROJECT_KEY, issueType: 'Task', summary: t.summary,
             description: t.resolution ?? t.summary, labels: ['stilltrue-sample'],
           }),
         );
-        ids[`ticket:${t.key}`] = issueId;
-        // The kit creates issues in the first status. The status, the real Jira key and the last comment are set here.
-        ids[`jirakey:ticket:${t.key}`] = await settleIssue(issueId, t.status === 'To Do' ? null : t.status);
-        if (t.comment) await ensureLastComment(issueId, t.comment);
+        ids[`ticket:${t.key}`] = issue.id;
+        ids[`jirakey:ticket:${t.key}`] = issue.key;
+        // The kit creates issues in the first status. The status and the last comment are set here.
+        await settleIssue(issue.id, t.status === 'To Do' ? null : t.status);
+        if (t.comment) await ensureLastComment(issue.id, t.comment);
       }
       return finish(s, name, ids);
     },
@@ -222,7 +222,7 @@ const dealProjectStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the deals project');
-    const id = await tagged(() => kit().ensureProject(DEAL_PROJECT_KEY, 'Northwind Deals', 'software'));
+    const { id } = await tagged(() => kit().ensureProject(DEAL_PROJECT_KEY, 'Northwind Deals', 'software'));
     return finish(s, 'deal-project', { [`project:${DEAL_PROJECT_KEY}`]: id });
   },
 };
@@ -235,15 +235,16 @@ const reviewIssuesStep: SeedStep = {
     const ids: Record<string, string> = {};
     for (const review of loadSeedContent().reviews) {
       await ctx.progress(`Creating the ${review.customer} review`);
-      const issueId = await tagged(() =>
+      const issue = await tagged(() =>
         kit().ensureIssue(reviewExternalKey(review.key), {
           projectKey: DEAL_PROJECT_KEY, issueType: 'Task', summary: review.summary,
           description: `Sample data. Security questionnaire for ${review.customer}.`, labels: ['stilltrue-sample'],
           ...(accountId ? { extra: { assignee: { accountId } } } : {}),
         }),
       );
-      ids[`review:${review.key}`] = issueId;
-      ids[`jirakey:review:${review.key}`] = await settleIssue(issueId, review.status);
+      ids[`review:${review.key}`] = issue.id;
+      ids[`jirakey:review:${review.key}`] = issue.key;
+      await settleIssue(issue.id, review.status);
     }
     return finish(s, 'review-issues', ids);
   },

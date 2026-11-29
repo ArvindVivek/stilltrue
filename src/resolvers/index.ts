@@ -26,6 +26,14 @@ export const RECORD_KEYS = ['parseRecorded', 'startRecord', 'getRecordProposals'
 /** What the UI shows for an unexpected failure. The cause goes to the console only. */
 export const GENERIC_FAILURE = 'Something went wrong. Try again.';
 
+/** The progress words the `getJob` key returns, the same words the kit gives a caller who did not start a job. */
+export const JOB_PROGRESS_MESSAGE: Record<ResolverMap['getJob'][1]['status'], string> = {
+  queued: 'Waiting to start.',
+  running: 'Working on it.',
+  done: 'All done.',
+  failed: 'Something went wrong. Please try again.',
+};
+
 type Key = Exclude<ResolverKey, (typeof RECORD_KEYS)[number]>;
 type Handler<K extends Key> = (payload: ResolverMap[K][0], accountId: string | null) => Promise<ResolverMap[K][1]>;
 type Handlers = { [K in Key]: Handler<K> };
@@ -34,7 +42,13 @@ export const handlers: Handlers = {
   getPanel: panel.getPanel,
   importQuestions: panel.importQuestions,
   startDraft: panel.startDraft,
-  getJob: (p) => kit().getJob(p.jobId),
+  // Progress only. The kit's getJob also returns the job's saved state and step messages, which the kit's own
+  // `kit.getJob` resolver (the one the UI polls) shows to the job's owner alone (kit v0.1.0 security fix).
+  // This key cannot tell who the owner is, so it never passes either on.
+  getJob: async (p) => {
+    const { status, step, total } = await kit().getJob(p.jobId);
+    return { status, step, total, message: JOB_PROGRESS_MESSAGE[status] };
+  },
   getGrid: grid.getGrid,
   saveAnswer: grid.saveAnswer,
   approve: grid.approve,

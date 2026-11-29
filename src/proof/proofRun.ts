@@ -10,7 +10,7 @@
 // for the AI calls again. The last steps hand the stored results to the kit's runEval, which records
 // the run (that record is what canRerun counts), and write the receipt.
 import type { AnswerStatus, ProofView, Section, SourceRef, Ticket, Verdict } from '../contracts';
-import { kit, setKit, type EvalResult, type JobStep, type JobStepContext, type KitRuntime, type LlmRequest, type LlmResult } from '../kitAdapter';
+import { kit, ownedBy, setKit, type EvalResult, type JobStep, type JobStepContext, type KitRuntime, type LlmRequest, type LlmResult } from '../kitAdapter';
 import { platform, todayIso } from '../platform';
 import { DRAFT_BATCH, EVAL_SET } from '../config';
 import * as repo from '../db/repo';
@@ -490,7 +490,7 @@ export function registerProofJob(): void {
  * A click while a run is queued or running returns that run's job. Run ids are `proof:{date}:{n}`,
  * which is also the enqueue idempotency key, so two clicks at once start one job.
  */
-export async function startProofRun(): Promise<StartProofResult> {
+export async function startProofRun(accountId: string | null = null): Promise<StartProofResult> {
   const [draftOk, changeOk] = [await kit().canRerun(EVAL_SET.draft), await kit().canRerun(EVAL_SET.change)];
   if (!draftOk || !changeOk) return { refused: 'daily_limit' };
   if (await limitReached()) return { limit: true };
@@ -503,7 +503,7 @@ export async function startProofRun(): Promise<StartProofResult> {
   const prefix = `proof:${todayIso()}:`;
   const n = current?.runId.startsWith(prefix) ? Number(current.runId.slice(prefix.length)) + 1 : 1;
   const runId = `${prefix}${n}`;
-  const { jobId } = await kit().enqueue<ProofPayload>(PROOF_JOB, { runId }, runId);
+  const { jobId } = await kit().enqueue<ProofPayload>(PROOF_JOB, { runId }, runId, ownedBy(accountId));
   await kvs.set<CurrentRun>(CURRENT_KEY, { runId, jobId, startedAt: platform().now().toISOString() });
   return { jobId };
 }

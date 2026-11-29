@@ -76,14 +76,22 @@ export const AI_JOB = {
 } as const;
 
 // ---- Proof run ----
-/** Eval set ids. The proof run starts only when the kit's canRerun is true for both (2 runs a day). */
+/** Eval set ids. The proof run starts only when the kit's canRerun is true for both. */
 export const EVAL_SET = { draft: 'st-draft-40', change: 'st-change-24' } as const;
 
 /**
- * Daily token cap per install. Provisional 1,300,000 until measured (design 2.8):
- * 1.2 x (2 proof runs + one 40-question draft + one 40-row record + 10 judgeChange calls).
+ * Proof runs per site per day, given to the kit as `init({ evalRerunsPerDay })` (the kit default is 1).
+ * 2 because a judge may run once, change something, and run again; a third is not needed and costs money
+ * (design 2.8 and screen E).
+ */
+export const PROOF_RUNS_PER_DAY = 2;
+
+/**
+ * Daily token cap per install, given to the kit as `init({ dailyTokens })`. Provisional 1,300,000 until
+ * measured (design 2.8): 1.2 x (2 proof runs + one 40-question draft + one 40-row record + 10 judgeChange calls).
  * Estimate today: 1.2 x (940k + 310k + 170k + 65k) = about 1.78M, so 1.3M is a floor to be reset on Dec 10
- * from the first real proof run. Set as the Forge variable LLM_DAILY_TOKENS_PER_INSTALL (owner item U6).
+ * from the first real proof run (owner item U6). The Forge variable LLM_DAILY_TOKENS_PER_INSTALL still
+ * overrides it without a new build.
  */
 export const PROVISIONAL_DAILY_TOKENS = 1_300_000;
 

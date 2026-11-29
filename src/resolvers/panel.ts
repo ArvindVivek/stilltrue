@@ -6,7 +6,7 @@ import * as repo from '../db/repo';
 import type { ImpactRecord, SentAnswerRow } from '../db/repo';
 import { DRAFT_JOB, type DraftPayload } from '../draft/pipeline';
 import { parseQuestions } from '../import/csv';
-import { kit } from '../kitAdapter';
+import { kit, ownedBy } from '../kitAdapter';
 import { platform } from '../platform';
 import { SAMPLE_REVIEW_PREFIX } from '../seed/seeder';
 import { customerFromSummary, RefusedError, viewIssue } from './access';
@@ -177,7 +177,8 @@ export async function importQuestions(payload: ResolverMap['importQuestions'][0]
   return { reviewId: review.id, count: incoming.length, warnings };
 }
 
-export async function startDraft(payload: ResolverMap['startDraft'][0]): Promise<ResolverMap['startDraft'][1]> {
+/** `accountId` (the caller) becomes the job's owner, the one person `kit.getJob` shows its messages and state to. */
+export async function startDraft(payload: ResolverMap['startDraft'][0], accountId: string | null = null): Promise<ResolverMap['startDraft'][1]> {
   const review = await repo.getReview(payload.reviewId);
   if (!review || !(await viewIssue(review.issueKey))) throw new RefusedError(NOT_AVAILABLE);
 
@@ -191,7 +192,7 @@ export async function startDraft(payload: ResolverMap['startDraft'][0]): Promise
   if (await limitReached()) return { limit: true };
   const key = `draft:${review.id}:${record.importId}${attempt > 0 ? `:${attempt}` : ''}`;
   const payloadOut: DraftPayload = { reviewId: review.id, importId: record.importId };
-  const { jobId } = await kit().enqueue(DRAFT_JOB, payloadOut, key);
+  const { jobId } = await kit().enqueue(DRAFT_JOB, payloadOut, key, ownedBy(accountId));
   await platform().kvs.set<DraftRecord>(draftRecordKey(review.id), { importId: record.importId, attempt, jobId });
   return { jobId };
 }

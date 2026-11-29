@@ -2,8 +2,8 @@
 // each step's returned state is stored, a throwing step is retried twice and then the job fails, and
 // a KitUserError's message becomes the job message) without timers: `drain()` runs queued jobs.
 // LLM replies are scripted per job name (from test/fixtures/llm/ or inline); every request is logged.
-import { PROVISIONAL_DAILY_TOKENS } from '../../src/config';
-import { setKit, type JobStatus, type JobStep, type KitRuntime, type LimitsInfo, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
+import { PROOF_RUNS_PER_DAY, PROVISIONAL_DAILY_TOKENS } from '../../src/config';
+import { setKit, type EnqueueOptions, type JobStatus, type JobStep, type KitRuntime, type LimitsInfo, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
 import type { EvalResult } from '../../src/kitAdapter';
 import { platform } from '../../src/platform';
 
@@ -14,10 +14,11 @@ export class FakeUserError extends Error {
 export type LlmReply = { data: unknown } | { fail: Extract<LlmResult<unknown>, { ok: false }>['reason'] };
 type LlmScript = LlmReply | ((req: LlmRequest) => LlmReply | Promise<LlmReply>);
 
-interface FakeJob { id: string; type: string; payload: unknown; state: unknown; status: JobStatus; }
+/** `owner` is what the caller passed to enqueue (undefined: left out, so the kit would read the invoking user). */
+interface FakeJob { id: string; type: string; payload: unknown; state: unknown; status: JobStatus; owner?: string | null; }
 
-/** The kit allows a first run plus one re-run of an eval set per day. */
-const EVAL_RUNS_PER_DAY = 2;
+/** What the app gives the kit with init({ evalRerunsPerDay }). */
+const EVAL_RUNS_PER_DAY = PROOF_RUNS_PER_DAY;
 /** Matches the kit: attempt 1, then two retries (30 s and 120 s in production). */
 const MAX_ATTEMPTS = 3;
 
@@ -65,7 +66,7 @@ export class FakeKit implements KitRuntime {
     this.steps.set(type, steps as JobStep<unknown, unknown>[]);
   }
 
-  async enqueue<P>(type: string, payload: P, idemKey: string): Promise<{ jobId: string }> {
+  async enqueue<P>(type: string, payload: P, idemKey: string, options?: EnqueueOptions): Promise<{ jobId: string }> {
     const key = `${type}:${idemKey}`;
     const existing = this.idem.get(key);
     if (existing) return { jobId: existing };
@@ -73,7 +74,10 @@ export class FakeKit implements KitRuntime {
     if (!steps) throw new Error(`FakeKit: job type ${type} is not defined`);
     const id = `job-${this.nextId++}`;
     this.idem.set(key, id);
-    this.jobs.set(id, { id, type, payload: structuredClone(payload), state: undefined, status: { status: 'queued', step: 0, total: steps.length, message: '' } });
+    this.jobs.set(id, {
+      id, type, payload: structuredClone(payload), state: undefined, owner: options?.owner,
+      status: { status: 'queued', step: 0, total: steps.length, message: '' },
+    });
     return { jobId: id };
   }
 
@@ -157,13 +161,16 @@ export class FakeKit implements KitRuntime {
     return id;
   }
 
-  async ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<string> {
-    return this.seed('project', `project:${key}`, [name, type], `p-${key}`);
+  /** Like the kit (v0.1.0): `{ id, key }`. */
+  async ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<{ id: string; key: string }> {
+    return { id: this.seed('project', `project:${key}`, [name, type], `p-${key}`), key };
   }
 
-  async ensureIssue(externalKey: string, fields: Parameters<KitRuntime['ensureIssue']>[1]): Promise<string> {
+  /** Like the kit (v0.1.0): `{ id, key }`. The fake's issue id is its Jira key, as the platform fakes answer. */
+  async ensureIssue(externalKey: string, fields: Parameters<KitRuntime['ensureIssue']>[1]): Promise<{ id: string; key: string }> {
     const n = [...this.seeded.values()].filter((s) => s.kind === 'issue').length + 1;
-    return this.seed('issue', externalKey, [fields], `${fields.projectKey}-${n}`);
+    const id = this.seed('issue', externalKey, [fields], `${fields.projectKey}-${n}`);
+    return { id, key: id };
   }
 
   async ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string> {
