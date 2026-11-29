@@ -63,6 +63,8 @@ describe('ProofRunTab', () => {
     const fail = within(table).getByRole('row', { name: 'Retention cut to 30 days' });
     expect(within(fail).getByText('Fail')).toBeInTheDocument();
     expect(within(fail).getAllByRole('cell').map((c) => c.textContent)).toEqual(['Retention cut to 30 days', 'Needs review', 'Wording only', 'Fail']);
+    // On a phone the header row is hidden, so the two verdict cells carry their own labels.
+    expect(within(fail).getAllByRole('cell').map((c) => c.getAttribute('data-label'))).toEqual([null, 'Expected', 'Got', null]);
     expect(within(table).getAllByText('Pass')).toHaveLength(2);
     expectCopyRules();
     expectNoAccentOnStates();
