@@ -20,7 +20,7 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 - Shared kit in `src/kit/` handles the AI provider, caps, jobs, eval runner, seeder helpers and UI states.
 - AI: Anthropic Claude API directly through the kit (`LLM_PROVIDER=claude`). Haiku 5.5 handles drafting and checking; Sonnet 5.5 judges changes. There is a switch to Forge LLM (`forge-llm`) and to `off`.
 - Tests use Vitest and Testing Library. AI tests replay recorded responses from `test/fixtures/llm/`.
-- Requires Node 22 (this Mac has Node 23; owner installs 22 via nvm) and the Forge CLI.
+- Requires Node 22.15+ or 24 and the Forge CLI. On this Mac run the gate with nvm's Node 24.15: `PATH="/Users/arvind/.nvm/versions/node/v24.15.0/bin:/usr/bin:/bin:/usr/sbin:/sbin" npm --prefix "<repo>" run gate`.
 
 ## Commands
 | Command | What it does |
@@ -127,6 +127,12 @@ Environment variables:
 - Commit only when asked. Commits are granular and use the author email from the global settings.
 
 ## Known gotchas (with causes)
+**Local tooling**
+- **UI tests cannot start on Node 23.6.1** ("Failed to start forks worker", `Cannot read properties of undefined (reading 'bind')`). jsdom 31's undici calls `zlib.createZstdDecompress`, added in Node 22.15 and 23.8. Run the gate on Node 24.15 (see Stack).
+- **The Write tool turns `\uXXXX` text into the real character.** To keep an invisible character visible in a test, write the escape with a script or use `String.fromCodePoint`.
+- **The kit provider must strip `maxLength`, `minLength`, `maxItems` and `minItems` above 1 from output schemas, or the API returns HTTP 400.** `eval/run-local.ts` `toProviderSchema` shows the fix; report it to session K.
+- **Forge SQL has no transactions.** Every multi-row write is chunked and keyed so a retried job step adds only the missing rows.
+
 **Claude API**
 - **Sonnet 5.5 rejects a forced `tool_choice` and `thinking: {type: "disabled"}` (HTTP 400).** The kit uses `output_config.format` with a JSON schema plus `output_config.effort`. Thinking still runs on Sonnet 5.5, so `judgeChange` gets 2,500 max output tokens.
 - **No assistant prefill on these models (HTTP 400).** Never end a request with an assistant turn.
