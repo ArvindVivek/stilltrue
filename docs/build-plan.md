@@ -447,7 +447,7 @@ Verdict: ready with changes. All 11 required changes applied; none declined.
 6. **Marketplace rules:** "Marketplace release rules" under section 1; scopes added in design 2.2; S6 part 2 by Dec 8; change watch on in the listed copy by Dec 18.
 7. **U3:** `forge site provision` on Dec 1; milestones, S4, S6 and K1 moved to match; U7 uses `--demo-site`.
 8. **Kit tag and counters:** `v0.1.0` in CLAUDE.md, 3.6 and WP-00; `canRerun` allows 2 per set per day; `st:proofrun` removed from design, CLAUDE.md, 3.6 and WP-14.
-9. **Accent:** rust `#9A3412` / `#E8946A`, measured contrast, in design and CLAUDE.md; WP-00 checks it against the warning and danger tokens.
+9. **Accent:** rust `#7C2D12` / `#E8946A`, measured contrast, in design and CLAUDE.md; WP-00 checks it against the warning and danger tokens (`test/brand.test.ts`). The first light value `#9A3412` failed that check against `text-danger` and was darkened on 2026-11-28.
 10. **Daily cap:** measured rule in design 2.8, CLAUDE.md, 3.6, U6 and risks; 1.3 million is provisional until Dec 10.
 11. **Judge guide:** line 0 says the site needs both Jira and Confluence; README says it too.
 

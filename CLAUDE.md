@@ -112,7 +112,7 @@ Environment variables:
 - No scheduled or looping AI calls. The sweep and the reaper never call the model.
 - Every async view shows a skeleton in its final layout (no stale-then-swap). Errors are themed one-liners; details go to the console.
 - Colors come from `@atlaskit/tokens` only.
-  - Accent is rust: `#9A3412` light (7.31:1 on white, 6.87:1 on `#F7F8F9`, white button text 7.31:1), `#E8946A` dark (6.85:1 on `#1D2125`, dark button text 6.85:1). Used only for the primary button, the selected tab and links.
+  - Accent is rust: `#7C2D12` light (9.37:1 on white, 8.82:1 on `#F8F8F8`, white button text 9.37:1), `#E8946A` dark (6.95:1 on the dark surface `#1F1F21`, dark button text 6.95:1). Used only for the primary button, the selected tab and links. The first light value `#9A3412` was too close to `text-danger` (see design section 1).
   - Rust must never read as a warning: every state shows its icon and lozenge, never color alone, and no state uses the accent. WP-00 checks it against the real Atlaskit warning and danger token values.
   - Layouts are a ledger (sent answers) and a receipt (proof run). Sibling entries must not reuse them.
 - Constants that encode tuning carry a comment saying why that value (design 2.8 has the reasons).

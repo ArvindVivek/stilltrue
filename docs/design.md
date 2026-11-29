@@ -24,7 +24,7 @@ Product, UX and architecture for StillTrue. The design of record is `codegeist-2
 Plus two Rovo surfaces with no UI of our own: the "Can we say…?" agent and the `promises_at_risk` MCP tool.
 
 ### Visual identity (must differ from Day Zero, Closeout, Same Cause)
-- **Accent:** rust `#9A3412` (light) / `#E8946A` (dark), used only for the primary button, the selected tab and links. Teal was dropped on 2026-11-28 because our old `#0B6E6E` was almost the same as Day Zero's `#0F766E`. Measured contrast (WCAG formula, script run 2026-11-28): `#9A3412` on white 7.31:1 and on `#F7F8F9` 6.87:1; white button text on `#9A3412` 7.31:1; `#E8946A` on the dark surface `#1D2125` 6.85:1, and `#1D2125` button text on it 6.85:1. All pass 4.5:1.
+- **Accent:** rust `#7C2D12` (light) / `#E8946A` (dark), used only for the primary button, the selected tab and links. Teal was dropped on 2026-11-28 because our old `#0B6E6E` was almost the same as Day Zero's `#0F766E`. The first light rust `#9A3412` failed the WP-00 check: it sat 11.4 Lab units from `text-danger` `#AE2E24`, so it was darkened to `#7C2D12` (20.7 from `text-danger`, 21.7 from `text-warning`). Measured contrast against the real `@atlaskit/tokens` 20.15.0 values (pinned by `test/brand.test.ts`): `#7C2D12` on `surface` `#FFFFFF` 9.37:1 and on `surface-sunken` `#F8F8F8` 8.82:1; white button text 9.37:1; `#E8946A` on the dark `surface` `#1F1F21` 6.95:1 and on `surface-sunken` `#18191A` 7.44:1, with `#1F1F21` button text 6.95:1. All pass 4.5:1.
 - **Rust must not read as a warning.** Atlaskit's warning and danger colors are also warm (INFERRED from memory: warning text about `#A54800`, danger about `#AE2E24`; WP-00 reads the real token values and re-runs the contrast script). So rust appears only as a button fill, a tab underline and link text, never as a banner or a text color for state. Every at-risk state carries its warning or error icon and an Atlaskit lozenge, so it never depends on color alone. The light and dark screenshot check confirms that the amber alert and the primary button do not look alike.
 - Status colors come from Atlaskit tokens: Needs review uses `color.text.warning`, No longer true uses `color.text.danger`, Wording only and Supported use `color.text.subtle` and `color.text.success`. Day Zero is teal and Closeout is indigo; Main confirms in the pair check that no sibling uses rust.
 - **Layout signature:** a ledger. Every list of sent answers reads like a statement: date on the left, customer, answer text, source chips, state on the right. The Proof run is a receipt (one row per case, expected, got, pass or fail). Neither layout is used by any sibling.
@@ -672,7 +672,7 @@ Uses kit `runEval` / `lastEval` / `canRerun`. The rerun limit is the kit's `canR
 | Watches sources | Yes | No | **Never** (rule) | No |
 | Drafts answers | Yes | No | **Never** (rule) | No |
 | Ticket clock | **No** (72-hour clause is a caption only) | Yes (its ground) | No | No |
-| Accent / layout | Rust (`#9A3412` / `#E8946A`); ledger and receipt | teal | indigo | different |
+| Accent / layout | Rust (`#7C2D12` / `#E8946A`); ledger and receipt | teal | indigo | different |
 | Sample data | Northwind Cloud Security, Globex, Initech | different | different | different |
 | Video opener | The change alert on the deal issue | different | different | different |
 
