@@ -1,0 +1,18 @@
+[
+  "Plain answer with nothing special.",
+  "We encrypt data at rest with AES-256, and keys rotate every 90 days.",
+  "He said \"yes\", then \"no\".",
+  "Line one\nLine two\nLine three",
+  "Windows line one\r\nWindows line two",
+  "=SUM(A1:A9)",
+  "+1 555 0100 is the security hotline",
+  "-5 degrees is not an answer",
+  "@Security-Team owns this",
+  "\tleading tab",
+  "Tabs\tinside\tthe cell",
+  "Semicolons; commas, quotes \" and a line\nbreak together",
+  "Café — résumé “smart quotes” → arrows",
+  "\"Starts with a quote\"",
+  "Ends with a comma,",
+  "  padded with spaces  "
+]
