@@ -225,7 +225,7 @@ function PasteStep(p: PasteStepProps): JSX.Element {
 function ProposingStep(props: { jobId: string; warnings: string[]; onDone: (ok: boolean) => void; onCancel: () => void }): JSX.Element {
   return (
     <div style={{ display: 'grid', gap: token('space.150') }}>
-      <JobProgress jobId={props.jobId} onDone={(outcome) => props.onDone(outcome === 'done')} />
+      <JobProgress jobId={props.jobId} onDone={(job) => props.onDone(job.status === 'done')} />
       <LoadingState layout="cards" rows={4} />
       <div>
         <SecondaryButton onClick={props.onCancel} subtle>Cancel</SecondaryButton>

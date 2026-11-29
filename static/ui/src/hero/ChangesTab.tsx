@@ -6,7 +6,7 @@ import { useState, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { ChangeCard, ImpactRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
-import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton } from '../shared/kitUi';
+import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton, type FinishedJob } from '../shared/kitUi';
 import { SecondaryButton } from '../shared/ui';
 import { useResource } from '../shared/useResource';
 import { DiffView } from './DiffView';
@@ -159,10 +159,10 @@ export function ChangesTab(): JSX.Element {
     }
   };
 
-  const checkDone = (outcome: 'done' | 'failed'): void => {
+  const checkDone = (job: FinishedJob): void => {
     setCheckJob(null);
-    if (outcome === 'failed') {
-      console.error('Check now job failed', checkJob); // the kit's JobProgress hands back the outcome only
+    if (job.status === 'failed') {
+      console.error('Check now job failed', checkJob, job.message);
       setCheckMsg({ kind: 'error', text: CHECK_FAILED });
       return;
     }

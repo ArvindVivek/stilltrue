@@ -36,13 +36,15 @@ describe('SetupTab', () => {
   });
 
   it('shows index status, the Done explanation, the provider in words and the Anthropic disclosure', async () => {
-    mockBridge({ getSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 1200, dailyLimit: 150000, resetsAt: '2026-12-11T00:00:00Z' }) });
+    mockBridge({ getSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 156_000, dailyLimit: 1_300_000, resetsAt: '2026-12-11T00:00:00Z' }) });
+    // The kit shows the reset in the viewer's local time, so the expected text uses the same formatting.
+    const resetsAt = new Date('2026-12-11T00:00:00Z').toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     render(<SetupTab />);
     expect(await screen.findByText('Indexed 12 pages (61 sections) and 30 tickets, 2 min ago.')).toBeInTheDocument();
     expect(screen.getByText(DONE_NOTE)).toBeInTheDocument();
     expect(screen.getByText("Drafts are written by Anthropic's Claude.")).toBeInTheDocument();
     expect(screen.getByText(/sends each question and the text of up to 6 matching policy sections/)).toBeInTheDocument();
-    expect(await screen.findByText('AI used today: 1,200 of 150,000 sample tokens. Resets at midnight UTC.')).toBeInTheDocument();
+    expect(await screen.findByText(`AI used today: 12% of today's limit. Resets at ${resetsAt}.`)).toBeInTheDocument();
   });
 
   it('saves the edited setup with trimmed values and the expert mapping', async () => {

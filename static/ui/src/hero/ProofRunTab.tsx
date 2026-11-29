@@ -6,11 +6,11 @@ import { useState, type CSSProperties, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { ProofView } from '../../../../src/contracts';
 import { call } from '../shared/api';
-import { ErrorState, JobProgress, PrimaryButton } from '../shared/kitUi';
+import { ErrorState, JobProgress, PrimaryButton, SampleLimitReached, type FinishedJob } from '../shared/kitUi';
 import { plural } from '../shared/format';
 import { useResource } from '../shared/useResource';
 import {
-  PROOF_CAP_REFUSED, PROOF_DAILY_REFUSED, baselineSentences, dateTimeText, delaySentences, dollars, draftTimeSentence, proofCountSentences,
+  PROOF_DAILY_REFUSED, baselineSentences, dateTimeText, delaySentences, dollars, draftTimeSentence, proofCountSentences,
 } from './heroText';
 import { InlineError, PassLozenge, SectionHeading, subtleText } from './heroUi';
 
@@ -119,10 +119,10 @@ export function ProofRunTab(): JSX.Element {
     }
   };
 
-  const done = (outcome: 'done' | 'failed'): void => {
+  const done = (job: FinishedJob): void => {
     setJobId(null);
-    if (outcome === 'failed') {
-      console.error('Proof run job failed', jobId); // the kit's JobProgress hands back the outcome only
+    if (job.status === 'failed') {
+      console.error('Proof run job failed', jobId, job.message);
       setMessage(PROOF_RUN_FAILED);
       return;
     }
@@ -130,7 +130,8 @@ export function ProofRunTab(): JSX.Element {
   };
 
   const last = res.status === 'ready' ? res.data : null;
-  const refusedText = refused === 'daily_limit' ? PROOF_DAILY_REFUSED : refused === 'cap' ? PROOF_CAP_REFUSED : null;
+  // At the AI cap the kit's own SampleLimitReached says so, below the button; this line keeps the run limits.
+  const refusedText = refused === 'daily_limit' ? PROOF_DAILY_REFUSED : null;
   const limitsText = `2 runs per site per day.${last ? ` A run costs about ${dollars(last.costCents)} of AI use.` : ''}`;
   const disabled = jobId !== null || starting || refused !== null || res.status === 'loading';
 
@@ -153,6 +154,7 @@ export function ProofRunTab(): JSX.Element {
         <PrimaryButton onClick={() => void start()} disabled={disabled}>Run the proof</PrimaryButton>
         <span style={subtleText}>{refusedText ?? limitsText}</span>
       </div>
+      {refused === 'cap' ? <SampleLimitReached /> : null}
       {message ? <InlineError>{message}</InlineError> : null}
       {body}
     </div>

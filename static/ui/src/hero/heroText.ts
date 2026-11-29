@@ -124,6 +124,5 @@ export function draftTimeSentence(msPerQuestion: number): string {
   return `Draft time, before human review: ${(Math.max(0, msPerQuestion) / 1000).toFixed(1)} s per question.`;
 }
 
-/** Proof-run limits (design screen E). The cap line says what the kit's SampleLimitReached says, for this screen. */
+/** Proof-run limit (design screen E). At the AI cap the screen shows the kit's SampleLimitReached instead. */
 export const PROOF_DAILY_REFUSED = "You've used today's 2 runs. Try again tomorrow.";
-export const PROOF_CAP_REFUSED = "Today's AI limit for this site is used up. It resets at midnight UTC.";

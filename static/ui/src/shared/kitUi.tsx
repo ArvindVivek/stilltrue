@@ -3,10 +3,13 @@
 // one-liners; details go to the console from the caller.
 import type { ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
-import { AppShell as KitAppShell } from '@kit/ui';
+import { AppShell as KitAppShell, type JobProgressProps } from '@kit/ui';
 import { accent, accentText } from './theme';
 
 export { EmptyState, ErrorState, JobProgress, LimitsLine, LoadingState, SampleLimitReached } from '@kit/ui';
+
+/** The finished job JobProgress hands to `onDone` (the kit UI barrel exports no name for it). */
+export type FinishedJob = Parameters<JobProgressProps['onDone']>[0];
 
 /** The kit shell with StillTrue's accent, which follows the Atlassian color mode (theme.ts). */
 export function AppShell(props: { title: string; actions?: ReactNode; children?: ReactNode }) {

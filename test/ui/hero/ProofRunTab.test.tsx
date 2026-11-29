@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ProofView } from '../../../src/contracts';
 import { PROOF_LOAD_ERROR, PROOF_NEVER_RUN, PROOF_RUN_FAILED, PROOF_START_ERROR, ProofRunTab } from '../../../static/ui/src/hero/ProofRunTab';
-import { PROOF_CAP_REFUSED, PROOF_DAILY_REFUSED } from '../../../static/ui/src/hero/heroText';
+import { PROOF_DAILY_REFUSED } from '../../../static/ui/src/hero/heroText';
 import { accentElements, expectCopyRules, expectNoAccentOnStates, expectNoRawError, proofView } from './helpers';
 
 function runButton(): HTMLElement {
@@ -118,7 +118,7 @@ describe('ProofRunTab', () => {
     render(<ProofRunTab />);
     await screen.findByText(PROOF_NEVER_RUN);
     fireEvent.click(runButton());
-    expect(await screen.findByText(PROOF_CAP_REFUSED)).toBeInTheDocument();
+    expect(await screen.findByText(/This sample has used today's AI limit\. Everything else still works\./)).toBeInTheDocument();
     expect(runButton()).toBeDisabled();
   });
 
