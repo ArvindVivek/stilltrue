@@ -278,6 +278,19 @@ describe('st.draft job', () => {
     expect(kit.llmCalls.filter((r) => r.job === AI_JOB.draft && /\((6|7)\)/.test(questionOf(r)))).toHaveLength(4);
   });
 
+  it('skips a question recorded through screen G and leaves the recorded answer as sent', async () => {
+    scriptHappy();
+    const payload = await seedSmall(['Are backups encrypted?', 'Are backup keys rotated?']);
+    const recorded = { id: 'a-rec', questionId: 'q-2', draftText: null, finalText: 'Sent from a sheet.', status: 'supported' as const,
+      approvedBy: 'acc-1', approvedAt: NOW, origin: 'recorded' as const, expertTaskKey: null };
+    await repo.upsertAnswer(recorded);
+    const { jobId } = await kit.enqueue(DRAFT_JOB, payload, draftIdemKey(payload));
+    const { status } = await kit.run(jobId);
+    expect(status.message).toBe('Drafted 1 answer.');
+    expect(memoryTables().answers.find((a) => a.questionId === 'q-2')).toMatchObject({ id: 'a-rec', finalText: 'Sent from a sheet.', origin: 'recorded' });
+    expect(kit.llmCalls.filter((r) => r.job === AI_JOB.draft && questionOf(r).includes('rotated'))).toHaveLength(0);
+  });
+
   it('re-running a finished step writes the same rows', async () => {
     scriptHappy();
     const payload = await seedSmall(['Are backups encrypted?']);

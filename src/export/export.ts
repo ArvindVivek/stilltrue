@@ -36,7 +36,9 @@ export async function exportReview(reviewId: string, format: 'csv' | 'tsv'): Pro
   const questions = await repo.listQuestions(reviewId);
   const questionById = new Map(questions.map((q) => [q.id, q]));
   // Only approved answers leave the building and are recorded. listAnswersForReview is in question order.
-  const approved = (await repo.listAnswersForReview(reviewId)).filter((a) => a.approvedAt !== null && questionById.has(a.questionId));
+  // Recorded answers (screen G) were already sent with another tool and already have their st_sent_answer row.
+  const approved = (await repo.listAnswersForReview(reviewId))
+    .filter((a) => a.origin === 'draft' && a.approvedAt !== null && questionById.has(a.questionId));
 
   // Kept claims and their citations: what the answer rests on, and what the change watch will compare.
   const claims = (await repo.listClaims(approved.map((a) => a.id))).filter((c) => c.kept);

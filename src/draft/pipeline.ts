@@ -209,7 +209,10 @@ async function saveDrafted(d: DraftedQuestion, answerId: string, src: IndexedSou
 async function runBatch(ctx: JobStepContext<DraftPayload, DraftState>, batch: number): Promise<DraftState> {
   const prior: DraftState = ctx.state ?? { done: 0, total: 0 };
   if (prior.stopped) return prior;
-  const questions = await repo.listQuestions(ctx.payload.reviewId);
+  const stored = await repo.listAnswersForReview(ctx.payload.reviewId);
+  // A question recorded through screen G already holds the answer as sent; drafting it would overwrite that record.
+  const recorded = new Set(stored.filter((a) => a.origin === 'recorded').map((a) => a.questionId));
+  const questions = (await repo.listQuestions(ctx.payload.reviewId)).filter((q) => !recorded.has(q.id));
   const total = questions.length;
   const slice = questions.slice(batch * DRAFT_BATCH, (batch + 1) * DRAFT_BATCH);
   if (slice.length === 0) return { ...prior, total };
@@ -217,7 +220,7 @@ async function runBatch(ctx: JobStepContext<DraftPayload, DraftState>, batch: nu
 
   const src = await loadSources();
   // Reuse an answer id already stored for a question, so an upsert never strands the old answer's claims.
-  const existing = new Map((await repo.listAnswersForReview(ctx.payload.reviewId)).map((a) => [a.questionId, a.id]));
+  const existing = new Map(stored.map((a) => [a.questionId, a.id]));
   let done = batch * DRAFT_BATCH;
   for (const q of slice) {
     const drafted = await draftQuestion({ id: q.id, text: q.text }, src.index, src.sourcesById);
@@ -228,7 +231,7 @@ async function runBatch(ctx: JobStepContext<DraftPayload, DraftState>, batch: nu
       await ctx.progress(`${MESSAGE_CAP_REACHED} ${done - 1} of ${total} answers were drafted.`);
       return { done, total, stopped: 'cap_reached' };
     }
-    await ctx.progress(done === total ? `Drafted ${total} answers.` : `Drafting answers: ${done} of ${total}`);
+    await ctx.progress(done === total ? `Drafted ${total} ${total === 1 ? 'answer' : 'answers'}.` : `Drafting answers: ${done} of ${total}`);
   }
   return { done, total };
 }

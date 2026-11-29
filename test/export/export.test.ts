@@ -93,6 +93,16 @@ describe('exportReview', () => {
     expect(parseQuestions(out.content, 'csv').questions).toHaveLength(38);
   });
 
+  it('leaves out answers recorded through screen G: they were already sent and already recorded', async () => {
+    await seed(38);
+    await repo.insertQuestions([question({ id: 'q-rec', reviewId: REVIEW, ordinal: 41, text: 'Recorded question?' })]);
+    await repo.upsertAnswer(answer({ id: 'a-rec', questionId: 'q-rec', finalText: 'Sent from a sheet.', status: 'supported', origin: 'recorded' }));
+    await repo.approveAnswers(['a-rec'], 'user-1', '2026-12-09T09:00:00.000Z');
+    const out = await exportReview(REVIEW, 'csv');
+    expect(out.sentCount).toBe(38);
+    expect(memoryTables().sentAnswers.some((r) => r.answerId === 'a-rec')).toBe(false);
+  });
+
   it('writes the record fields: customer, answer text, origin, state, today from the platform clock', async () => {
     await seed(N);
     const { fileName } = await exportReview(REVIEW, 'csv');
