@@ -1,0 +1,158 @@
+# StillTrue: operating manual for build sessions
+
+StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketplace bonus). Tagline: "Know when answers you already sent to customers go stale." It records which customer was sent each security questionnaire answer (drafted here, or recorded from answers already sent with another tool), and when a cited Confluence page or Jira ticket changes, tells the deal owner which customers were told something that may no longer be true. It also drafts answers from Confluence policies and finished Jira work.
+
+**`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
+
+## Status (keep this true)
+- 2026-11-28: planning docs written. No code yet. Next is WP-00 (scaffold, manifest, contracts, stubs).
+- Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
+  - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
+  - never sign up for anything, create remotes or push.
+
+  The exact owner commands are in build-plan section 9.
+- The kit (`src/kit/`) arrives from session K at tag `v0.1.0` on Dec 1, via `node scripts/sync-kit.mjs --from "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit" --tag v0.1.0` (then `--check` in the gate).
+
+## Stack
+- Forge on `nodejs22.x`, TypeScript strict.
+- Custom UI: React 18 + Atlaskit + `@forge/bridge`. One Vite build with two entries: the issue panel and the global page.
+- Forge SQL for records (tables prefixed `st_`); Forge KVS for counters (keys prefixed `st:`).
+- Shared kit in `src/kit/` handles the AI provider, caps, jobs, eval runner, seeder helpers and UI states.
+- AI: Anthropic Claude API directly through the kit (`LLM_PROVIDER=claude`). Haiku 5.5 handles drafting and checking; Sonnet 5.5 judges changes. There is a switch to Forge LLM (`forge-llm`) and to `off`.
+- Tests use Vitest and Testing Library. AI tests replay recorded responses from `test/fixtures/llm/`.
+- Requires Node 22 (this Mac has Node 23; owner installs 22 via nvm) and the Forge CLI.
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| `npm run gate` | The full gate. Run it after every wave and before saying anything works |
+| `npm test` | `vitest run` |
+| `npm run typecheck` | `tsc --noEmit` for the backend and the UI configs |
+| `npm run lint` | `eslint .` |
+| `npm run build` | `vite build` to `static/ui/dist` |
+| `forge lint` | Validates the manifest and permissions (part of the gate) |
+| `npm run eval` | Local eval with the real models. Needs the key in `/Users/arvind/Documents/Hackathons/Codegeist 2026/.secrets.env`, an owner unlock |
+| `npm run eval:draft` | The draft gold set only (kill gate K2) |
+| `node scripts/set-app-id.mjs listed\|judge` | Rewrites `app.id` in `manifest.yml` (and strips `rovo:mcp` for listed if spike S5 says so) |
+| `node scripts/sync-kit.mjs --from <kit repo> --tag v0.1.0` | Copies the kit at its pinned tag into `src/kit/`; `--check` fails the gate if `src/kit/` differs from the tag |
+
+Report gate results with real numbers, for example "gate: 214/214 tests, typecheck 0, lint 0, build OK, forge lint 0." Never say "tests pass" alone.
+
+## Layout
+```
+manifest.yml               full day-one manifest (every scope and module declared up front; see design 2.2)
+src/index.ts               handler exports (Main owns)
+src/contracts.ts           frozen shared types (Main owns; build-plan 3.2)
+src/config.ts              flags (M2_ENABLED) and tuning constants with why-comments
+src/kit/                   synced kit, READ-ONLY
+src/db/                    migrations and the typed repo
+src/index/                 section splitter, hash, Confluence and Jira indexers
+src/import/                CSV / TSV / paste parser; sent.ts records answers already sent (screen G)
+src/draft/                 lexical prefilter, draft pipeline, status rules
+src/ai/                    prompts, schemas, call wrappers
+src/export/                export and the sent-answer record
+src/watch/                 matcher, detect, rules, triggers, sweep
+src/tasks/                 follow-up Jira tasks (ADF)
+src/proof/                 proof run and baselines
+src/rovo/                  Rovo and MCP actions (code only, no model)
+src/resolvers/             UI resolvers (keys in build-plan 3.3)
+src/seed/, seed/           seeder and sample content (TSV, answer key, 24 changes, NOTICE)
+static/ui/src/             Custom UI; static/ui/src/hero/ is the showpiece (fable)
+test/                      mirrors src/; fixtures per work package
+docs/                      research, design, build plan, video, submission, judge guide, site
+listing/                   Marketplace copy and screenshots
+```
+
+## Kit contract (frozen; never edit `src/kit/`, report needs to Main)
+```ts
+export type ModelTier = 'fast' | 'smart';
+export interface LlmUsage { provider: 'claude' | 'forge-llm'; model: string; tokensIn: number; tokensOut: number; costUsd: number; cached: boolean; ms: number; }
+export interface LlmRequest { job: string; tier: ModelTier; system: string; user: string; schema: JsonSchema; maxOutputTokens: number; cacheKey?: string; }
+export type LlmResult<T> = { ok: true; data: T; usage: LlmUsage } | { ok: false; reason: 'cap_reached' | 'refused' | 'invalid_output' | 'timeout' | 'provider_error' | 'ai_off' };
+export interface LlmProvider { generateJSON<T>(req: LlmRequest): Promise<LlmResult<T>>; }
+export function getLlm(): LlmProvider;
+export function checkAndReserve(installId: string, estTokens: number): Promise<{ allowed: boolean }>;
+export function record(installId: string, usage: LlmUsage): Promise<void>;
+export function defineJob<P, S>(type: string, steps: JobStep<P, S>[]): void;
+export function enqueue<P>(type: string, payload: P, idemKey: string): Promise<{ jobId: string }>;
+export function getJob(jobId: string): Promise<{ status: 'queued'|'running'|'done'|'failed'; step: number; total: number; message: string }>;
+export function reap(): Promise<number>;
+export function runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
+export function lastEval(setId: string): Promise<EvalResult | null>;
+export function canRerun(setId: string): Promise<boolean>;
+export function ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<string>;
+export function ensureIssue(externalKey: string, fields: IssueFields): Promise<string>;
+export function ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
+export function removeAll(seedTag: string): Promise<{ removed: number }>;
+// kit/ui: AppShell, LoadingState, EmptyState, ErrorState, SampleLimitReached, LimitsLine, JobProgress(jobId)
+```
+- Apps never call `checkAndReserve` or `record`; `generateJSON` calls them. `canRerun` is false once `runEval` has counted 2 runs of that set today.
+- This block is a copy. On Dec 1 it is replaced by the paste block that ships with kit tag `v0.1.0`; if they differ, the kit wins and Main updates build-plan 3.2.
+Environment variables:
+- `LLM_PROVIDER`: `claude` by default.
+- `ANTHROPIC_API_KEY`: an encrypted Forge variable only.
+- `LLM_MODEL_FAST`: `claude-haiku-5-5`.
+- `LLM_MODEL_SMART`: `claude-sonnet-5-5`.
+- `LLM_DAILY_TOKENS_PER_INSTALL`: set from measured use (design 2.8: 1.2 × (2 proof runs + one draft + one record + 10 judgeChange)). Provisional 1300000 until the first real proof run on Dec 10; the kit default is 150000.
+- `LLM_MONTHLY_USD_GLOBAL`: 40.
+- `M2_ENABLED`: `false` until Dec 13.
+
+## Conventions
+- US English, plain words, no emojis (icons come from `@atlaskit/icon`). Copy rules are in design section 1; follow them exactly.
+  - Fixed status words: Supported, Policy only, No evidence.
+  - Fixed verdict words: Wording only, Needs review, No longer true.
+  - Say "sent answer", never "promise".
+  - Say "within minutes", never "seconds".
+  - Banned words: "secure", "private", "never leaves", "first", "only" (except in "Policy only" and "Wording only"), and the phrase "audit evidence that must still be true".
+- Whether a source is Policy or Done work is set in code by its source type, never by the model. Answer status is computed in code from the kept claims.
+- The model never clears a change by itself.
+  - A failed AI call means `needs_review`.
+  - `src/watch/rules.ts` turns "wording only" into "needs review" when a number, a date or a limiting word changes.
+  - Every wording-only result stays visible with a Reopen button.
+- No scheduled or looping AI calls. The sweep and the reaper never call the model.
+- Every async view shows a skeleton in its final layout (no stale-then-swap). Errors are themed one-liners; details go to the console.
+- Colors come from `@atlaskit/tokens` only.
+  - Accent is rust: `#9A3412` light (7.31:1 on white, 6.87:1 on `#F7F8F9`, white button text 7.31:1), `#E8946A` dark (6.85:1 on `#1D2125`, dark button text 6.85:1). Used only for the primary button, the selected tab and links.
+  - Rust must never read as a warning: every state shows its icon and lozenge, never color alone, and no state uses the accent. WP-00 checks it against the real Atlaskit warning and danger token values.
+  - Layouts are a ledger (sent answers) and a receipt (proof run). Sibling entries must not reuse them.
+- Constants that encode tuning carry a comment saying why that value (design 2.8 has the reasons).
+- An agent edits only the files its work package owns. Integration seams (`src/index.ts`, `manifest.yml`, `src/config.ts`) belong to Main.
+
+## Shell rules (owner is often AFK; these never prompt)
+- Never `rm` a variable or glob path; use a literal absolute path.
+- No `$VAR`, `$(...)` or unquoted globs in `rm`, `mv`, `cp` or `>` targets.
+- No `cd dir && ...` chains; use absolute paths, `git -C` or `npm --prefix`.
+- Create and edit files only with the Write and Edit tools.
+- Never print secrets.
+- Commit only when asked. Commits are granular and use the author email from the global settings.
+
+## Known gotchas (with causes)
+**Claude API**
+- **Sonnet 5.5 rejects a forced `tool_choice` and `thinking: {type: "disabled"}` (HTTP 400).** The kit uses `output_config.format` with a JSON schema plus `output_config.effort`. Thinking still runs on Sonnet 5.5, so `judgeChange` gets 2,500 max output tokens.
+- **No assistant prefill on these models (HTTP 400).** Never end a request with an assistant turn.
+- **Anthropic citations do not work together with structured output (HTTP 400).** We use our own citation ids in the schema.
+
+**Forge events and the change watch**
+- **Forge events "may take up to 3 minutes" and can be later at peak (ECO-1848), and large payloads can be dropped.** Events are only a speed-up. The hourly sweep and Check now call the same `detect`.
+- **`st_change_event` has a unique key on (`source_ref`, `source_version`).** It dedupes event and sweep finds of the same change. Never remove it.
+- **The Confluence page event has no body**, only `content.id` and `content.version.number`, so `detect` fetches the body itself.
+- **Exactly one follow-up task per (change, review) is enforced by the `st_review_task` primary key, inserted before the Jira create.** On a failed create, delete the row so the step can retry.
+
+**Forge platform and Marketplace**
+- **User-invoked resolvers time out at 25 s.** Anything longer is a kit job (queue consumer, 900 s).
+- **Declare every scope and module on day one.** A scope change after install makes a major version, which needs admin consent on every site; code-only minor versions install automatically. The full list (including the change watch and seeder scopes) is in design 2.2; the release rules are in the build plan's "Marketplace release rules".
+- **A listed Marketplace app cannot be shared by install link.** The judge copy is a second app ID from the same commit, made with `scripts/set-app-id.mjs`.
+
+**Kit limits**
+- **The kit's `canRerun` allows 2 runs per set per day (a first run plus one re-run), which is exactly the proof run's limit.** The proof run is allowed only when `canRerun` is true for both `st-draft-40` and `st-change-24`. There is no app counter.
+- **Sample send dates are offsets, not dates.** The seeder computes `sent_on = today − sentDaysAgo`, so the hero reads "8 days ago" on any install day.
+- **The kit counts tokens, not calls.** The cap of 20 `judgeChange` calls per event is app code (`st:judge:{changeEventId}`).
+
+## Definition of done (per milestone)
+1. `npm run gate` is green, reported with real counts.
+2. The site acceptance list passes (build-plan 6.3).
+3. Light and dark screenshots are judged honestly, including what still looks bad.
+4. A fresh-site install works from the judge guide.
+5. For the final milestone: a video under 4:30.
+
+Say what you verified and what you inferred.
