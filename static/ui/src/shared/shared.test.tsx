@@ -1,5 +1,5 @@
-// @vitest-environment jsdom
-import './jsdomShim'; // first: it runs before any Atlaskit module loads
+// @vitest-environment happy-dom
+import './domShim'; // first: it runs before any Atlaskit module loads
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { countsLine, formatDate, plural, timeAgo } from './format';

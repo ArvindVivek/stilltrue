@@ -1,5 +1,5 @@
 // Test helpers for the UI: a mocked bridge transport and sample payloads. Imported only by *.test.tsx files.
-import './jsdomShim'; // must stay first: it runs before any Atlaskit module loads
+import './domShim'; // must stay first: it runs before any Atlaskit module loads
 import type { GridRow, PanelData, SentRow } from '../../../../src/contracts';
 import { setTransport } from './api';
 import { setNavigator, type Navigator } from './nav';

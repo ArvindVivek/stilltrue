@@ -1,5 +1,5 @@
 // The one way UI code calls the backend (build-plan 3.3). Every resolver key is typed here.
-// Tests swap the transport with `setTransport` (no @forge/bridge in jsdom).
+// Tests swap the transport with `setTransport` (no @forge/bridge in happy-dom).
 // The payload and result types live in src/contracts.ts so the resolvers (WP-09) are typed against the same map.
 import type { NotAvailable, ResolverKey, ResolverMap } from '../../../../src/contracts';
 

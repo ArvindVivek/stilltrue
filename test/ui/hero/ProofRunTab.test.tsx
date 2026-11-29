@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment happy-dom
 import { deferred, mockBridge, resetBridge, type Handler } from '../../../static/ui/src/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -145,6 +145,6 @@ describe('ProofRunTab', () => {
     render(<ProofRunTab />);
     await screen.findByText('Cost of this run: $0.63.');
     const accented = accentElements();
-    expect(accented).toEqual([runButton()]); // positive control: jsdom keeps var(--st-accent) in inline styles
+    expect(accented).toEqual([runButton()]); // positive control: the DOM keeps var(--st-accent) in inline styles
   });
 });
