@@ -91,7 +91,7 @@ Stated limit on this tab, in small text: "StillTrue checks the pages and tickets
   4. "Real changes flagged: 17 of 18 (out-of-section edits: 4 of 4)"
 - "Compared with simpler checks" (rule-only, same 24 changes):
   - "Flag any edit: 18 of 18 real changes flagged, but 6 of 6 cosmetic edits flagged too."
-  - "Watch only the cited sentence: 14 of 18 flagged; misses all 4 edits elsewhere on the page."
+  - "Watch just the cited sentence: 14 of 18 flagged; misses all 4 edits elsewhere on the page."
 - Info lines: "Time to flag a real change on this site: median 2 min 10 s, worst 3 min 40 s (page events); sweep and Check now listed separately." "Draft time, before human review: 3.1 s per question." "Cost of this run: 63 cents."
 - Then the receipt: one row per case, columns Case, Expected, Got, Pass. Failures are shown, not hidden.
 - Targets are never printed on the page. Numbers above are layout examples only.
