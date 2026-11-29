@@ -11,7 +11,7 @@ import { GridSkeleton, LinkButton, SentStateLozenge, mutedText } from '../shared
 import { RecordSent } from '../record/RecordSent';
 import { ReviewGrid } from './ReviewGrid';
 
-const TEMPLATE = 'minmax(0,1.2fr) 110px minmax(0,2fr) 90px 110px minmax(0,1fr) 90px';
+const TEMPLATE = 'minmax(0,1.2fr) 100px minmax(0,0.9fr) minmax(0,2fr) 90px 110px minmax(0,1fr) 90px';
 export const REVIEWS_ERROR = 'Something went wrong loading your reviews. Try again.';
 
 export default function ReviewsTab(props: { initialReviewId?: string | null }): JSX.Element {
@@ -85,9 +85,10 @@ function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => 
       <div role="row" style={{ display: 'grid', gridTemplateColumns: TEMPLATE, gap: token('space.150'), font: token('font.body.small'), fontWeight: 600, color: token('color.text.subtle') }}>
         <span role="columnheader">Customer</span>
         <span role="columnheader">Issue</span>
+        <span role="columnheader">Issue status</span>
         <span role="columnheader">Drafted answers</span>
         <span role="columnheader">Sent</span>
-        <span role="columnheader">Created</span>
+        <span role="columnheader">Last export</span>
         <span role="columnheader">At risk</span>
         <span role="columnheader" />
       </div>
@@ -95,9 +96,10 @@ function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => 
         <div key={r.id} role="row" style={{ display: 'grid', gridTemplateColumns: TEMPLATE, gap: token('space.150'), alignItems: 'center', paddingTop: token('space.100'), borderTop: `1px solid ${token('color.border')}` }}>
           <span role="cell" style={{ ...cell, fontWeight: 600 }}>{r.customer}</span>
           <span role="cell" style={cell}>{r.issueKey}</span>
+          <span role="cell" style={cell}>{r.issueStatus ? r.issueStatus : <span style={mutedText}>Not known</span>}</span>
           <span role="cell" style={cell}>{countsLine(r.counts)}</span>
           <span role="cell" style={cell}>{plural(r.sentCount, 'answer', 'answers')}</span>
-          <span role="cell" style={cell}>{formatDate(r.createdAt)}</span>
+          <span role="cell" style={cell}>{r.lastExportedAt ? formatDate(r.lastExportedAt) : <span style={mutedText}>None</span>}</span>
           <span role="cell" style={{ ...cell, display: 'flex', alignItems: 'center', gap: token('space.075') }}>
             {r.atRisk > 0 ? (
               <>

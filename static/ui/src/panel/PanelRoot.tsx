@@ -17,6 +17,14 @@ import { SentLedger } from './SentLedger';
 
 export const LOAD_ERROR = 'Something went wrong loading this review. Try again.';
 
+/** "Ask Dana Lee (encryption) or Sam Park." (design screen A); null when nobody is known. */
+export function askExpertsText(experts: NonNullable<PanelData['askExperts']>): string | null {
+  const names = experts.map((e) => (e.topic ? `${e.name} (${e.topic})` : e.name));
+  if (names.length === 0) return null;
+  if (names.length <= 2) return `Ask ${names.join(' or ')}.`;
+  return `Ask ${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}.`;
+}
+
 function Header(props: { customer: string | null; sample: boolean }): JSX.Element {
   return (
     <header style={{ display: 'flex', alignItems: 'center', gap: token('space.100'), marginBottom: token('space.150') }}>
@@ -184,7 +192,8 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
         <div style={{ font: token('font.heading.xsmall') }}>{countsLine(data.counts)}</div>
         {needExpert > 0 ? (
           <div style={{ color: token('color.text.subtle') }}>
-            {needExpert === 1 ? '1 question needs an expert.' : `${needExpert} questions need an expert.`} The full grid shows who to ask.
+            {needExpert === 1 ? '1 question needs an expert.' : `${needExpert} questions need an expert.`}{' '}
+            {askExpertsText(data.askExperts ?? []) ?? 'The full grid shows who to ask.'}
           </div>
         ) : null}
         <div>

@@ -15,8 +15,10 @@ vi.mock('../record/RecordSent', () => ({
 }));
 
 const reviews: ReviewSummary[] = [
-  { id: 'r1', issueKey: 'DEAL-1', customer: 'Globex', createdAt: '2026-12-02T12:00:00Z', counts: { supported: 31, policy_only: 5, no_evidence: 4 }, sentCount: 38, atRisk: 2 },
-  { id: 'r2', issueKey: 'DEAL-2', customer: 'Initech', createdAt: '2026-08-10T12:00:00Z', counts: { supported: 20, policy_only: 0, no_evidence: 0 }, sentCount: 20, atRisk: 0 },
+  { id: 'r1', issueKey: 'DEAL-1', customer: 'Globex', createdAt: '2026-11-30T12:00:00Z', counts: { supported: 31, policy_only: 5, no_evidence: 4 }, sentCount: 38, atRisk: 2,
+    issueStatus: 'In Progress', lastExportedAt: '2026-12-02T12:00:00Z' },
+  { id: 'r2', issueKey: 'DEAL-2', customer: 'Initech', createdAt: '2026-08-10T12:00:00Z', counts: { supported: 20, policy_only: 0, no_evidence: 0 }, sentCount: 20, atRisk: 0,
+    issueStatus: 'Done', lastExportedAt: '2026-08-12T12:00:00Z' },
 ];
 
 beforeEach(() => {
@@ -79,10 +81,26 @@ describe('Reviews tab', () => {
     const globex = rows.find((r) => within(r).queryByText('Globex'))!;
     expect(within(globex).getByText('31 supported · 5 policy only · 4 no evidence')).toBeInTheDocument();
     expect(within(globex).getByText('38 answers')).toBeInTheDocument();
-    expect(within(globex).getByText('Dec 2, 2026')).toBeInTheDocument();
+    expect(within(globex).getByText('In Progress')).toBeInTheDocument();
+    expect(within(globex).getByText('Dec 2, 2026')).toBeInTheDocument(); // the last export, not the Nov 30 creation
+    expect(within(globex).queryByText('Nov 30, 2026')).toBeNull();
     expect(within(globex).getByText('Needs review')).toBeInTheDocument();
     const initech = rows.find((r) => within(r).queryByText('Initech'))!;
+    expect(within(initech).getByText('Done')).toBeInTheDocument();
+    expect(within(initech).getByText('Aug 12, 2026')).toBeInTheDocument();
     expect(within(initech).getByText('None')).toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(
+      ['Customer', 'Issue', 'Issue status', 'Drafted answers', 'Sent', 'Last export', 'At risk', ''],
+    );
+  });
+
+  it('says so in words when the issue status or the last export is not known', async () => {
+    mockBridge({ listReviews: () => [{ ...reviews[0], issueStatus: null, lastExportedAt: undefined }] });
+    render(<AppRoot />);
+    await screen.findByText('Globex');
+    const row = screen.getAllByRole('row').find((r) => within(r).queryByText('Globex'))!;
+    expect(within(row).getByText('Not known')).toBeInTheDocument();
+    expect(within(row).getByText('None')).toBeInTheDocument(); // the last export; at risk shows the lozenge
   });
 
   it('shows the empty state when there are no reviews', async () => {

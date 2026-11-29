@@ -33,7 +33,16 @@ export function LedgerRow(props: { row: SentRow }): JSX.Element {
             {row.chips.map((c) => <ChipLink key={chipKey(c)} chip={c} />)}
           </div>
         ) : null}
-        {row.state === 'resolved' ? <div style={mutedText}>Updated and re-sent</div> : null}
+        {row.state === 'at_risk' && row.reason ? <div style={{ color: token('color.text') }}>{row.reason}</div> : null}
+        {row.state === 'resolved' ? (
+          <div style={mutedText}>{row.resolvedOn ? `Updated ${formatDate(row.resolvedOn)}, re-sent` : 'Updated and re-sent'}</div>
+        ) : null}
+        {row.state === 'resolved' && row.oldAnswer ? (
+          <details style={mutedText}>
+            <summary style={{ cursor: 'pointer' }}>Old answer</summary>
+            <div style={{ paddingTop: token('space.050'), whiteSpace: 'pre-wrap' }}>{row.oldAnswer}</div>
+          </details>
+        ) : null}
       </div>
       <div style={{ display: 'grid', gap: token('space.050'), justifyItems: 'end' }}>
         <SentStateLozenge state={row.state} verdict={row.verdict} />

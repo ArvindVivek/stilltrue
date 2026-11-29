@@ -151,10 +151,45 @@ describe('PanelRoot', () => {
     mockBridge({ getPanel: () => panelData({ review, counts: { supported: 31, policy_only: 5, no_evidence: 4 } }) });
     render(<PanelRoot issueKey="DEAL-1" />);
     expect(await screen.findByText('31 supported · 5 policy only · 4 no evidence')).toBeInTheDocument();
-    expect(screen.getByText(/4 questions need an expert\./)).toBeInTheDocument();
+    expect(screen.getByText('4 questions need an expert. The full grid shows who to ask.')).toBeInTheDocument();
     expect(screen.getByText('Globex')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open full grid' }));
     expect(nav.opened).toEqual(['/review/r1']);
+  });
+
+  it('names who to ask about No evidence rows, from the Setup mapping and then the project lead', async () => {
+    mockBridge({
+      getPanel: () => panelData({
+        review, counts: { supported: 31, policy_only: 5, no_evidence: 4 },
+        askExperts: [{ name: 'Dana Lee', topic: 'encryption', count: 3 }, { name: 'Sam Park', topic: null, count: 1 }],
+      }),
+    });
+    render(<PanelRoot issueKey="DEAL-1" />);
+    expect(await screen.findByText('4 questions need an expert. Ask Dana Lee (encryption) or Sam Park.')).toBeInTheDocument();
+  });
+
+  it('shows the reason on an at-risk row, and the update date and old answer on a resolved row', async () => {
+    mockBridge({
+      getPanel: () => panelData({
+        review,
+        counts: { supported: 2, policy_only: 0, no_evidence: 0 },
+        sent: {
+          exportedAt: '2026-12-02T12:00:00Z', count: 2,
+          rows: [
+            sentRow({ state: 'at_risk', verdict: 'no_longer_true', reason: 'Backups are now kept for 30 days, not 90.' }),
+            sentRow({ sentAnswerId: 's2', state: 'resolved', resolvedOn: '2026-12-11', oldAnswer: 'Backups are kept for 90 days.' }),
+          ],
+        },
+      }),
+    });
+    render(<PanelRoot issueKey="DEAL-1" />);
+    await screen.findByText('Sent to Globex on Dec 2, 2026: 2 answers.');
+    const rows = screen.getAllByRole('listitem');
+    expect(within(rows[0]).getByText('Backups are now kept for 30 days, not 90.')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Updated Dec 11, 2026, re-sent')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Old answer')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('Backups are kept for 90 days.')).toBeInTheDocument();
+    expect(within(rows[0]).queryByText('Old answer')).toBeNull();
   });
 
   it('shows the sent ledger with chips, state lozenges and the Recorded tag', async () => {
