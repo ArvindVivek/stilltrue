@@ -14,9 +14,15 @@ export function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** "31 supported · 5 policy only · 4 no evidence" (the fixed status words, lower-cased in a sentence). */
+/**
+ * "31 supported · 5 policy only · 4 no evidence" (the fixed status words, lower-cased in a sentence).
+ * A status with no answers is left out ("9 supported · 1 policy only"), so the line never prints a zero.
+ * With no answers at all it keeps all three, so it is never empty; the callers show a word instead in that case.
+ */
 export function countsLine(counts: Record<AnswerStatus, number>): string {
-  return `${counts.supported} supported · ${counts.policy_only} policy only · ${counts.no_evidence} no evidence`;
+  const all = [`${counts.supported} supported`, `${counts.policy_only} policy only`, `${counts.no_evidence} no evidence`];
+  const some = all.filter((part) => !part.startsWith('0 '));
+  return (some.length > 0 ? some : all).join(' · ');
 }
 
 /** "2 min ago", "3 hours ago", "5 days ago". `now` is a parameter so tests stay deterministic. */

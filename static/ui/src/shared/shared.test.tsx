@@ -16,6 +16,13 @@ describe('format helpers', () => {
     expect(plural(38, 'answer', 'answers')).toBe('38 answers');
     expect(countsLine({ supported: 31, policy_only: 5, no_evidence: 4 })).toBe('31 supported · 5 policy only · 4 no evidence');
   });
+  it('leaves a status with no answers out of the counts, so the line never prints a zero', () => {
+    expect(countsLine({ supported: 9, policy_only: 1, no_evidence: 0 })).toBe('9 supported · 1 policy only');
+    expect(countsLine({ supported: 0, policy_only: 0, no_evidence: 10 })).toBe('10 no evidence');
+    expect(countsLine({ supported: 10, policy_only: 0, no_evidence: 3 })).toBe('10 supported · 3 no evidence');
+    // No answers at all: never an empty line (the screens show "None drafted" before they get here).
+    expect(countsLine({ supported: 0, policy_only: 0, no_evidence: 0 })).toBe('0 supported · 0 policy only · 0 no evidence');
+  });
   it('says how long ago', () => {
     const now = Date.parse('2026-12-10T15:00:00Z');
     expect(timeAgo('2026-12-10T14:58:00Z', now)).toBe('2 min ago');
