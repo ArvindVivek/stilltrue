@@ -6,20 +6,23 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": "^22.15.0 || >=24"
+    "node": ">=22"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.ui.json",
     "lint": "eslint . --max-warnings 0",
     "build": "vite build",
-    "gate": "npm run test && npm run typecheck && npm run lint && npm run build",
+    "kit:check": "node scripts/sync-kit.mjs --check",
+    "sync-kit": "node scripts/sync-kit.mjs --from \"/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit\"",
+    "gate": "npm run kit:check && npm run test && npm run typecheck && npm run lint && npm run build",
     "lint:forge": "forge lint",
     "eval": "tsx eval/run-local.ts all",
     "eval:draft": "tsx eval/run-local.ts draft",
     "eval:spike": "tsx eval/run-local.ts spike"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
     "@atlaskit/button": "25.8.3",
     "@atlaskit/checkbox": "19.3.4",
     "@atlaskit/css": "1.1.10",
@@ -38,6 +41,7 @@
     "@forge/bridge": "7.4.0",
     "@forge/events": "3.0.11",
     "@forge/kvs": "2.1.3",
+    "@forge/llm": "1.1.0",
     "@forge/resolver": "2.0.2",
     "@forge/sql": "4.0.11",
     "react": "19.3.1",
