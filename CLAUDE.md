@@ -5,7 +5,7 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 **`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
 
 ## Status (keep this true)
-- 2026-11-28: planning docs written. No code yet. Next is WP-00 (scaffold, manifest, contracts, stubs).
+- 2026-11-28: the offline core is built against the rc1 kit stub and mocks (WP-00 to WP-18 and WP-23; see `docs/STATUS.md` for the WP table, gate numbers and what is waiting on the kit or a site). Run the gate on Node 24.15: Node 23 cannot start jsdom. Next is the kit sync (Dec 1), then the site checks.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
   - never sign up for anything, create remotes or push.
