@@ -5,13 +5,13 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 **`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
 
 ## Status (keep this true)
-- 2026-11-28: the offline core is built against the rc1 kit stub and mocks (WP-00 to WP-18 and WP-23; see `docs/STATUS.md` for the WP table, gate numbers and what is waiting on the kit or a site). The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next is the kit sync (Dec 1), then the site checks.
+- 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.0-rc1`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit rc1 findings" and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next is the re-sync at kit `v0.1.0`, then the site checks.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
   - never sign up for anything, create remotes or push.
 
   The exact owner commands are in build-plan section 9.
-- The kit (`src/kit/`) arrives from session K at tag `v0.1.0` on Dec 1, via `node scripts/sync-kit.mjs --from "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit" --tag v0.1.0` (then `--check` in the gate).
+- The kit (`src/kit/`) is vendored from session K at tag `v0.1.0-rc1` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.0-rc1`. The gate's first step is `npm run kit:check` (`sync-kit --check`). Re-sync with `--tag v0.1.0` when it ships.
 
 ## Stack
 - Forge on `nodejs22.x`, TypeScript strict.
@@ -34,7 +34,8 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 | `npm run eval` | Local eval with the real models. Needs the key in `/Users/arvind/Documents/Hackathons/Codegeist 2026/.secrets.env`, an owner unlock |
 | `npm run eval:draft` | The draft gold set only (kill gate K2) |
 | `node scripts/set-app-id.mjs listed\|judge` | Rewrites `app.id` in `manifest.yml` (and strips `rovo:mcp` for listed if spike S5 says so) |
-| `node scripts/sync-kit.mjs --from <kit repo> --tag v0.1.0` | Copies the kit at its pinned tag into `src/kit/`; `--check` fails the gate if `src/kit/` differs from the tag |
+| `node <kit repo>/scripts/sync-kit.mjs --to <this repo> --tag <tag>` | Copies the kit at its tag into `src/kit/`; `npm run kit:check` fails the gate if `src/kit/` differs from the tag |
+| `ST_LIVE_CHECK=1 npx vitest run test/live` | One live call per model tier through the real kit (about $0.003). Reads the key from `hackathon-kit/.env`; skipped in the gate |
 
 Report gate results with real numbers, for example "gate: 214/214 tests, typecheck 0, lint 0, build OK, forge lint 0." Never say "tests pass" alone.
 
@@ -130,7 +131,13 @@ Environment variables:
 **Local tooling**
 - **UI tests use happy-dom, not jsdom.** With jsdom 31, 11 UI test files never started on Node 23.6.1 ("Failed to start forks worker", `Cannot read properties of undefined (reading 'bind')` at `jsdom/node_modules/undici/lib/interceptor/decompress.js:78`). The cause: jsdom's undici calls `zlib.createZstdDecompress`, which arrived in Node 22.15 and 23.8. Never add jsdom back. New UI tests start with `// @vitest-environment happy-dom` and import `static/ui/src/shared/domShim.ts` before any Atlaskit module.
 - **The Write tool turns `\uXXXX` text into the real character.** To keep an invisible character visible in a test, write the escape with a script or use `String.fromCodePoint`.
-- **The kit provider must strip `maxLength`, `minLength`, `maxItems` and `minItems` above 1 from output schemas, or the API returns HTTP 400.** `eval/run-local.ts` `toProviderSchema` shows the fix; report it to session K.
+- **Send the kit `KIT_SCHEMAS`, never the raw schemas.** The kit rc1 refuses any schema with `maxItems` (`invalid_output` before a call) and enforces `maxLength` on the answer, which would fail reasons we mean to trim. `src/ai/schemas.ts` `kitSchema` strips both; `conforms` checks them in code. (The Claude API itself returns HTTP 400 on these limits; `eval/run-local.ts` `toProviderSchema` does the same strip.)
+
+**The vendored kit in tests**
+- **The kit barrel imports `@forge/llm`, which throws outside Forge.** `vitest.config.ts` aliases it to a fake. Keep the alias.
+- **The kit UI calls `@forge/bridge` directly** (`kit.getJob`, `kit.limits`, `view.theme.enable`), not the app transport. Tests alias `@forge/bridge` to `test/fakes/forgeBridge.ts`; `mockBridge` feeds both, so UI mocks use the keys `kit.getJob` and `kit.limits`.
+- **The kit's fakes are a copy** in `test/fakes/kit/` (sync-kit does not vendor them). Backend tests mock `@forge/kvs`, `@forge/sql` and `@forge/api` with them, as in `test/ai/kitPath.test.ts`.
+- **`@kit/ui` is an alias** for `src/kit/ui/index.ts` in `vite.config.ts`, `vitest.config.ts` and `tsconfig.ui.json`.
 - **Forge SQL has no transactions.** Every multi-row write is chunked and keyed so a retried job step adds only the missing rows.
 
 **Claude API**
