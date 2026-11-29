@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAX_RECORD_ROWS } from '../../src/config';
 import { MAX_ANSWER_CHARS, parseRecorded, parseSentDate, rowProblem } from '../../src/import/sent';
@@ -136,5 +137,15 @@ describe('parseRecorded', () => {
 
   it('gives a plain warning for an empty paste', () => {
     expect(parseRecorded('  \n ', 'Globex', null)).toEqual({ rows: [], warnings: ['We did not find any rows in that text.'] });
+  });
+
+  it('reads the 10-row demo file (judge guide 4b, video 0:52, acceptance 6.3 step 7) with no problems', () => {
+    const text = readFileSync(new URL('../fixtures/wp23/globex-old.tsv', import.meta.url), 'utf8');
+    const r = parseRecorded(text, 'Globex', '2026-10-29');
+    expect(r.warnings).toEqual(['Left out the heading row.']);
+    expect(r.rows).toHaveLength(10);
+    expect(r.rows.every((x) => x.customer === 'Globex' && x.sentOn === '2026-10-29' && rowProblem(x) === null)).toBe(true);
+    // None of them cites the Encryption Policy, so recording them leaves the demo's "2 answers sent to Globex" unchanged.
+    expect(r.rows.some((x) => /encrypt/i.test(`${x.question} ${x.answer}`))).toBe(false);
   });
 });

@@ -1,0 +1,11 @@
+Question	Answer
+Do you use single sign-on for business applications?	Yes. All business applications use single sign-on, and passwords are at least 14 characters.
+How quickly is access removed when an employee leaves the company?	All of their access is removed within 24 hours of their last working day.
+Do you allow shared accounts on production systems?	No. Shared accounts are not allowed. Access is granted per person through role-based groups.
+What are your recovery point objective and recovery time objective?	The recovery point objective for the core platform is 24 hours and the recovery time objective is 8 hours.
+How often do you scan production systems for vulnerabilities?	Production hosts are scanned every week with authenticated scans, and container images are scanned before release.
+What are your timelines for patching critical, high and medium vulnerabilities?	Critical within 7 days, high within 30 days and medium within 90 days of a fix being available.
+Do all employees receive security awareness training?	Yes. Every employee completes training within 30 days of starting and every year after that.
+Do you run endpoint protection software on employee laptops?	Yes. Company laptops run endpoint protection that users cannot turn off.
+Do you run background checks on new employees?	Yes, where the law allows, before the start date. Contractors with access to customer data are checked as well.
+How do customers request deletion of their data, and how long does it take?	A customer can ask us to delete their data at any time. We complete the request within 30 days and confirm in writing.
