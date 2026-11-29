@@ -417,11 +417,11 @@ Per question:
 #### Record answers you already sent (job `st.record`, batches of 10 rows)
 1. Parse the paste or upload with the questionnaire parser plus the answer, customer and date columns.
 2. Per row: lexical prefilter over the answer text, then `pickSources` (Haiku, the same call and schema as drafting, with the answer text as the query) returns up to 3 ids. On a failed call or `cap_reached`, use the top 3 lexical hits. Results are held in the job state, not in tables.
-3. On [Save to the record] (resolver `saveRecorded`, build-plan 3.3; one transaction per 25 rows): write `st_question`, `st_answer` (`origin = 'recorded'`, `final_text` = the answer as sent, `approved_by` = the confirming user), one kept `st_claim`, one `st_citation` per confirmed source with current `hash_at_cite`, `page_version_at_cite` or `status_at_cite`, and `st_sent_answer` (`origin = 'recorded'`, `sent_on` = the user's date, `exported_at` = now, `export_id` = the record batch id). Status is computed in code from the confirmed source kinds.
+3. On [Save to the record] (resolver `saveRecorded`, build-plan 3.3; idempotent chunks of 25 rows, because Forge SQL has no transactions): write `st_question`, `st_answer` (`origin = 'recorded'`, `final_text` = the answer as sent, `approved_by` = the confirming user), one kept `st_claim`, one `st_citation` per confirmed source with current `hash_at_cite`, `page_version_at_cite` or `status_at_cite`, and `st_sent_answer` (`origin = 'recorded'`, `sent_on` = the user's date, `exported_at` = now, `export_id` = the record batch id). Status is computed in code from the confirmed source kinds.
 4. From then on the change watch treats these rows exactly like exported ones.
 
 #### Export
-Writes CSV/TSV for download, and in one transaction: one `st_sent_answer` per approved answer with `export_id`, `answer_text_sent`, `origin = 'export'` and `sent_on` = today. Citations already hold `hash_at_cite`, `page_version_at_cite`, `status_at_cite` from draft time; export refreshes them to the current index values, so the record reflects what was true at send time.
+Writes CSV/TSV for download, and in idempotent chunks keyed by (export, answer), since Forge SQL has no transactions: one `st_sent_answer` per approved answer with `export_id`, `answer_text_sent`, `origin = 'export'` and `sent_on` = today. Citations already hold `hash_at_cite`, `page_version_at_cite`, `status_at_cite` from draft time; export refreshes them to the current index values, so the record reflects what was true at send time.
 
 ### 2.5 Change watch (M2)
 Three entry points, one function: `detect(sourceKind, sourceRef, detectedBy)`.
