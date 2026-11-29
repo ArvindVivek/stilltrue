@@ -3,13 +3,8 @@
 import type { CSSProperties, JSX, ReactNode } from 'react';
 import Lozenge from '@atlaskit/lozenge';
 import { token } from '@atlaskit/tokens';
-import AddIcon from '@atlaskit/icon/core/add';
-import ArrowRightIcon from '@atlaskit/icon/core/arrow-right';
-import DeleteIcon from '@atlaskit/icon/core/delete';
-import EditIcon from '@atlaskit/icon/core/edit';
-import StatusErrorIcon from '@atlaskit/icon/core/status-error';
-import StatusSuccessIcon from '@atlaskit/icon/core/status-success';
 import type { SectionChangeKind, Verdict } from '../../../../src/contracts';
+import { AddIcon, ArrowRightIcon, DeleteIcon, EditIcon, StatusErrorIcon, StatusSuccessIcon } from '../shared/icons';
 import { openLink } from '../shared/nav';
 import { LinkButton, SentStateLozenge } from '../shared/ui';
 

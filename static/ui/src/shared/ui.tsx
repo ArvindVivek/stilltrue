@@ -5,12 +5,8 @@ import type { CSSProperties, JSX, ReactNode } from 'react';
 import Button from '@atlaskit/button/new';
 import Lozenge from '@atlaskit/lozenge';
 import { token } from '@atlaskit/tokens';
-import CheckCircleIcon from '@atlaskit/icon/core/check-circle';
-import StatusErrorIcon from '@atlaskit/icon/core/status-error';
-import StatusInformationIcon from '@atlaskit/icon/core/status-information';
-import StatusSuccessIcon from '@atlaskit/icon/core/status-success';
-import StatusWarningIcon from '@atlaskit/icon/core/status-warning';
 import type { AnswerStatus, Chip, SentState, Verdict } from '../../../../src/contracts';
+import { CheckCircleIcon, StatusErrorIcon, StatusInformationIcon, StatusSuccessIcon, StatusWarningIcon } from './icons';
 import { openLink } from './nav';
 import { accent } from './theme';
 
@@ -67,7 +63,8 @@ export function ApprovedLozenge(): JSX.Element {
 
 /** "Sample data" in a lozenge wherever sample content appears (design copy rules). */
 export function SampleLozenge(): JSX.Element {
-  return <Lozenge appearance="new">Sample data</Lozenge>;
+  // flexShrink 0: in a flex row next to long text the lozenge shrank to "Sampl..." (Setup, Sample data section).
+  return <span style={{ flexShrink: 0 }}><Lozenge appearance="new">Sample data</Lozenge></span>;
 }
 
 const linkStyle: CSSProperties = {

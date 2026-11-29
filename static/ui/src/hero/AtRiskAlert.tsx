@@ -4,8 +4,8 @@
 // The amber comes from the warning tokens plus the warning icon and a Needs review lozenge, never the accent.
 import type { JSX } from 'react';
 import { token } from '@atlaskit/tokens';
-import StatusWarningIcon from '@atlaskit/icon/core/status-warning';
 import type { AlertCard } from '../../../../src/contracts';
+import { StatusWarningIcon } from '../shared/icons';
 import { openLink } from '../shared/nav';
 import { SecondaryButton, SentStateLozenge } from '../shared/ui';
 import { alertCustomersLine, alertHeadline, foundText } from './heroText';

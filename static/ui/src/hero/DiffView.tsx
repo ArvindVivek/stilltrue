@@ -3,9 +3,9 @@
 // struck through (removed) or underlined (added) as well as tinted, so the marks never rely on color alone.
 import type { CSSProperties, JSX } from 'react';
 import { token } from '@atlaskit/tokens';
-import ArrowLeftIcon from '@atlaskit/icon/core/arrow-left';
 import type { DiffData, SectionChange } from '../../../../src/contracts';
 import { call } from '../shared/api';
+import { ArrowLeftIcon } from '../shared/icons';
 import { ErrorState } from '../shared/kitUi';
 import { openLink } from '../shared/nav';
 import { LinkButton, SecondaryButton } from '../shared/ui';
