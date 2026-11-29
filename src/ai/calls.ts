@@ -109,8 +109,10 @@ export async function draftAnswer(question: string, sources: SourceRef[]): Promi
     const claims: DraftClaim[] = [];
     for (const c of d.claims) {
       const text = c.text.trim();
+      // Design 2.7: a claim citing any id we did not offer is dropped whole, not trimmed to its known ids,
+      // because an invented source means the claim's wording cannot be trusted to rest on the real ones.
+      if (c.citeIds.some((id) => !known.has(id.trim()))) continue;
       const citeIds = mapIds(c.citeIds, known);
-      // A claim whose cited ids were all unknown cites nothing we gave the model: drop it.
       if (text && citeIds.length > 0) claims.push({ text, citeIds });
     }
     const out: DraftOut = { abstain: false, answer, claims: claims.slice(0, MAX_CLAIMS) };

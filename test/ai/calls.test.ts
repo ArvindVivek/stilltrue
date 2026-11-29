@@ -105,11 +105,20 @@ describe('unknown ids are dropped in code', () => {
     expect(ok(await pickSources('q', many)).sourceIds).toHaveLength(SOURCES_PER_QUESTION);
   });
 
-  it('draftAnswer drops unknown cite ids, and drops a claim left with none', async () => {
+  it('draftAnswer drops a claim that cites any unknown id, and keeps claims citing only offered ids', async () => {
     kit.reply(AI_JOB.draft, {
-      data: { abstain: false, answer: 'Yes.', claims: [{ text: 'A.', citeIds: ['S1', 'S7', 'T:FAKE-1'] }, { text: 'B.', citeIds: ['S9'] }, { text: '  ', citeIds: ['S1'] }] },
+      data: {
+        abstain: false,
+        answer: 'Yes.',
+        claims: [
+          { text: 'A.', citeIds: ['S1', 'S7', 'T:FAKE-1'] },
+          { text: 'B.', citeIds: ['S9'] },
+          { text: '  ', citeIds: ['S1'] },
+          { text: 'C.', citeIds: ['S1', ' S1 ', 'P:enc-backups'] },
+        ],
+      },
     });
-    expect(ok(await draftAnswer(i.question, draftSources(i))).claims).toEqual([{ text: 'A.', citeIds: ['P:enc-backups'] }]);
+    expect(ok(await draftAnswer(i.question, draftSources(i))).claims).toEqual([{ text: 'C.', citeIds: ['P:enc-backups'] }]);
   });
 
   it('checkClaims drops results for unknown claim ids and keeps the first of duplicates', async () => {
