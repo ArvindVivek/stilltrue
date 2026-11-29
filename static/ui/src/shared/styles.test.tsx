@@ -49,9 +49,9 @@ describe('the app stylesheet', () => {
     expect(narrow).toMatch(/\.st-cases \.st-body > \[data-label\]::before \{ content: attr\(data-label\); display: inline-block; width: 72px;/);
   });
 
-  it('keeps the shell title compact and gives the kit retry button the accent, with tokens as the colors', () => {
+  it('gives the kit retry button the accent, with tokens as the colors, and leaves the shell header to the kit', () => {
     const css = appCss();
-    expect(css).toMatch(/\[data-testid="kit-app-shell"\] > header h1 \{ font: var\(--ds-font-heading-small/);
+    expect(css).not.toMatch(/kit-app-shell/);
     expect(css).toMatch(/\[data-testid="kit-error-state"\] button \{ background: var\(--st-accent\) !important; \}/);
     expect(css).toMatch(/:root \{ --app-accent: var\(--st-accent\); \}/);
     expect(css.replace(/var\([^()]*(\([^()]*\))?[^()]*\)/g, '')).not.toMatch(/#[0-9a-fA-F]{3,8}\b/); // no color outside a token

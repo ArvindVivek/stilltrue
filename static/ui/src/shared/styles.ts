@@ -19,13 +19,6 @@ export function appCss(): string {
 /* The kit state icons (empty, error) pick up StillTrue's accent on the panel too, where there is no shell. */
 :root { --app-accent: var(${ACCENT_VAR}); }
 
-/* Shell header: Jira already titles the page, so the app title is one compact line with the tagline. */
-[data-testid="kit-app-shell"] > header { display: flex; align-items: flex-start; gap: ${token('space.100')}; margin-bottom: ${token('space.100')} !important; }
-/* The accent bar sits beside the title line (2px down centers its 16px on the 20px line), also when the tagline wraps under it. */
-[data-testid="kit-app-shell"] > header > div[aria-hidden="true"] { width: 4px !important; height: 16px !important; margin: 2px 0 0 !important; flex-shrink: 0; }
-[data-testid="kit-app-shell"] > header > div:last-child { justify-content: flex-start !important; gap: ${token('space.050')} ${token('space.150')} !important; min-width: 0; }
-[data-testid="kit-app-shell"] > header h1 { font: ${token('font.heading.small')} !important; }
-
 /* One primary color: the kit's retry button uses the accent like every other primary button. */
 [data-testid="kit-error-state"] button { background: var(${ACCENT_VAR}) !important; }
 [data-testid="kit-error-state"] button, [data-testid="kit-error-state"] button * { color: var(${ACCENT_TEXT_VAR}) !important; }
@@ -87,7 +80,6 @@ button:disabled::after, button[aria-disabled="true"]::after { border-color: tran
 @media (max-width: ${PHONE}px) {
   .st-impact { grid-template-columns: minmax(0, 1fr); gap: ${token('space.075')}; }
   .st-impact .st-impact-side { display: flex; flex-wrap: wrap; align-items: center; gap: ${token('space.100')}; }
-  [data-testid="kit-app-shell"] { padding: ${token('space.200')} !important; }
 }
 
 /* Proof run receipt: header and rows share one template, so the columns line up. On a phone four columns

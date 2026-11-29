@@ -3,25 +3,26 @@
 // one-liners; details go to the console from the caller.
 import type { ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
-import { AppShell as KitAppShell, type JobProgressProps } from '@kit/ui';
+import { AppShell as KitAppShell, type JobStatus } from '@kit/ui';
 import { accent, accentText } from './theme';
 
 export { EmptyState, ErrorState, JobProgress, LimitsLine, LoadingState, SampleLimitReached } from '@kit/ui';
 
-/** The finished job JobProgress hands to `onDone` (the kit UI barrel exports no name for it). */
-export type FinishedJob = Parameters<JobProgressProps['onDone']>[0];
+/** The finished job JobProgress hands to `onDone`. */
+export type FinishedJob = JobStatus;
 
 /** One line under the app name that says what the app is for. It is the listing tagline, word for word. */
 export const TAGLINE = 'Know when answers you already sent to customers go stale.';
 
 /**
  * The kit shell with StillTrue's accent, which follows the Atlassian color mode (theme.ts). The tagline
- * sits beside the title; styles.ts makes the kit's header one compact line, because Jira already titles the page.
+ * sits beside the title; the kit's compact header is one small line, because Jira already titles the page.
  */
 export function AppShell(props: { title: string; children?: ReactNode }) {
   return (
     <KitAppShell
       accent={accent}
+      compact
       title={props.title}
       actions={<span style={{ color: token('color.text.subtle'), font: token('font.body.small') }}>{TAGLINE}</span>}
     >
