@@ -6,7 +6,7 @@ import { deferred, mockBridge, resetBridge } from '../shared/testing';
 import SetupTab, { DONE_NOTE, JOB_FAILED, SETUP_LOAD_ERROR, SETUP_SAVE_ERROR } from './SetupTab';
 
 const setup: SetupData = {
-  spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-1' }],
+  spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-1', displayName: 'Sam Okafor' }],
   index: { pages: 12, sections: 61, tickets: 30, at: new Date(Date.now() - 2 * 60000).toISOString() }, provider: 'claude', sampleLoaded: false,
 };
 
@@ -48,14 +48,20 @@ describe('SetupTab', () => {
   });
 
   it('saves the edited setup with trimmed values and the expert mapping', async () => {
-    const { calls } = mockBridge({ getSetup: () => setup, saveSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
+    const { calls } = mockBridge({
+      getSetup: () => setup, saveSetup: () => setup, searchUsers: () => [{ accountId: 'acc-2', displayName: 'Dana Lee' }],
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
+    });
     render(<SetupTab />);
     const spaces = await screen.findByLabelText(/Policy spaces/);
     fireEvent.change(spaces, { target: { value: 'NWSEC, POL ' } });
     fireEvent.change(screen.getByLabelText(/Security project/), { target: { value: ' SEC2 ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add a topic' }));
     fireEvent.change(screen.getByLabelText('Topic word 2'), { target: { value: 'backup' } });
-    fireEvent.change(screen.getByLabelText('Jira user ID 2'), { target: { value: 'acc-2' } });
+    // The person is picked by name; the account id is what gets saved.
+    fireEvent.change(screen.getByLabelText('Person 2'), { target: { value: 'dana' } });
+    fireEvent.click(await screen.findByRole('option', { name: 'Dana Lee' }, { timeout: 3000 }));
+    expect(screen.getByRole('button', { name: 'Person 2: Dana Lee. Change' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Add a topic' })); // a blank row is dropped on save
     fireEvent.click(screen.getByRole('button', { name: 'Save setup' }));
     expect(await screen.findByText('Setup saved.')).toBeInTheDocument();
@@ -63,6 +69,27 @@ describe('SetupTab', () => {
       spaces: ['NWSEC', 'POL'], projectKey: 'SEC2', dealProjectKey: 'DEAL',
       expertMap: [{ keyword: 'encryption', accountId: 'acc-1' }, { keyword: 'backup', accountId: 'acc-2' }],
     });
+  });
+
+  it('shows each person by name, never the account id, and says so when Jira no longer knows the person', async () => {
+    const gone: SetupData = { ...setup, expertMap: [...setup.expertMap, { keyword: 'hosting', accountId: '712020:6c0c2a1e-93d1-4a7e', displayName: null }] };
+    mockBridge({ getSetup: () => gone, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    expect(await screen.findByRole('button', { name: 'Person 1: Sam Okafor. Change' })).toHaveTextContent('Sam Okafor');
+    expect(screen.getByRole('button', { name: 'Person 2: Person not found. Change' })).toHaveTextContent('Person not found');
+    expect(document.body.textContent).not.toMatch(/acc-1|712020/);
+    expect(document.body.innerHTML).not.toMatch(/acc-1|712020/); // not in a title or a label either
+  });
+
+  it('keeps a row a person was not picked for out of the save, and a row whose person Jira lost in it', async () => {
+    const gone: SetupData = { ...setup, expertMap: [{ keyword: 'hosting', accountId: 'acc-gone', displayName: null }] };
+    const { calls } = mockBridge({ getSetup: () => gone, saveSetup: () => gone, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a topic' }));
+    fireEvent.change(screen.getByLabelText('Topic word 2'), { target: { value: 'backup' } }); // a word with no person
+    fireEvent.click(screen.getByRole('button', { name: 'Save setup' }));
+    expect(await screen.findByText('Setup saved.')).toBeInTheDocument();
+    expect((calls.find((c) => c.key === 'saveSetup')?.payload as { expertMap: unknown }).expertMap).toEqual([{ keyword: 'hosting', accountId: 'acc-gone' }]);
   });
 
   it('shows a themed one-liner when saving fails', async () => {
@@ -109,7 +136,8 @@ describe('SetupTab', () => {
     mockBridge({ getSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
     expect(await screen.findByText('Topic word')).toBeInTheDocument();
-    expect(screen.getByText('Jira user ID')).toBeInTheDocument();
+    expect(screen.getByText('Person')).toBeInTheDocument();
+    expect(screen.queryByText(/Jira user ID/)).toBeNull();
     expect(screen.getByText(/The index is StillTrue's copy of your policy pages and finished tickets\./)).toBeInTheDocument();
   });
 

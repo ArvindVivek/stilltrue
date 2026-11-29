@@ -12,6 +12,7 @@ import { StatusSuccessIcon } from '../shared/icons';
 import { ErrorState, JobProgress, LimitsLine, PrimaryButton } from '../shared/kitUi';
 import { useResource } from '../shared/useResource';
 import { Banner, Bar, LinkButton, SampleLozenge, SecondaryButton, headText, mutedText } from '../shared/ui';
+import { PersonPicker } from './PersonPicker';
 
 export const SETUP_LOAD_ERROR = 'Something went wrong loading Setup. Try again.';
 export const SETUP_SAVE_ERROR = 'Something went wrong saving Setup. Try again.';
@@ -95,7 +96,10 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
       spaces: spaces.split(',').map((s) => s.trim()).filter((s) => s !== ''),
       projectKey: projectKey.trim() || null,
       dealProjectKey: dealProjectKey.trim() || null,
-      expertMap: expertMap.filter((e) => e.keyword.trim() !== '' && e.accountId.trim() !== ''),
+      // Setup stores the account id. The name is Jira's to keep, so it is not sent back.
+      expertMap: expertMap
+        .filter((e) => e.keyword.trim() !== '' && e.accountId.trim() !== '')
+        .map((e) => ({ keyword: e.keyword, accountId: e.accountId })),
     };
     setSaving(true);
     setSaved(false);
@@ -167,12 +171,12 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
       </Section>
 
       <Section title="Who to ask">
-        <div style={mutedText}>When there is no evidence for a question, the grid says who to ask. Match a topic word to a Jira user. The default is the security project&apos;s lead.</div>
+        <div style={mutedText}>When there is no evidence for a question, the grid says who to ask. Match a topic word to a person in Jira. The default is the security project&apos;s lead.</div>
         {expertMap.length > 0 ? (
           <div style={{ display: 'grid', gap: token('space.100') }}>
             <div className="st-expert" aria-hidden="true" style={headText}>
               <span>Topic word</span>
-              <span>Jira user ID</span>
+              <span>Person</span>
               <span />
             </div>
             {expertMap.map((e, i) => (
@@ -186,14 +190,10 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
                     setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, keyword: v } : x)));
                   }}
                 />
-                <Textfield
-                  aria-label={`Jira user ID ${i + 1}`}
-                  value={e.accountId}
-                  placeholder="Jira user ID"
-                  onChange={(ev) => {
-                    const v = ev.currentTarget.value;
-                    setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, accountId: v } : x)));
-                  }}
+                <PersonPicker
+                  label={`Person ${i + 1}`}
+                  value={e.accountId ? { accountId: e.accountId, displayName: e.displayName ?? null } : null}
+                  onChange={(person) => setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, ...person } : x)))}
                 />
                 <LinkButton onClick={() => setExpertMap((m) => m.filter((_, j) => j !== i))}>Remove</LinkButton>
               </div>
