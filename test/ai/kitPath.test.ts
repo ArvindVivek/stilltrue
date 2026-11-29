@@ -2,14 +2,15 @@
 // SDK), with the kit's fakes for KVS, SQL and Forge fetch. Only the HTTP reply is canned: it carries the
 // recorded answer each call already replays through FakeKit in calls.test.ts, so both paths must agree.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-vi.mock('@forge/kvs', async () => (await import('../fakes/kit/kvs')).kvsModule());
-vi.mock('@forge/sql', async () => (await import('../fakes/kit/sql')).sqlModule());
-vi.mock('@forge/api', async () => (await import('../fakes/kit/api')).apiModule());
-import { fakeApi, type FakeResponse } from '../fakes/kit/api';
-import { fakeKvs } from '../fakes/kit/kvs';
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
+import { fakeApi, fakeKvs, type FakeResponse } from '../../src/kit/testing';
+// Kept deep import: the kit has no public way to run code inside a job step, and the smart tier refuses outside one.
 import { runInJob } from '../../src/kit/internal/context';
 import { kit, setKit, type LlmResult } from '../../src/kitAdapter';
 import { AI_JOB } from '../../src/config';
+import { ANSWER_MAX_CHARS, JUDGE_REASON_MAX_CHARS } from '../../src/ai/schemas';
 import { checkClaims, draftAnswer, judgeChange, pickSources, suggestFix } from '../../src/ai/calls';
 import { installFakeKit } from '../fakes/kit';
 import { draftSources, inputs, recorded } from './fixtures';
@@ -71,7 +72,6 @@ beforeEach(() => {
   fakeApi.installId = INSTALL;
   vi.stubEnv('LLM_PROVIDER', 'claude');
   vi.stubEnv('ANTHROPIC_API_KEY', FAKE_KEY);
-  vi.stubEnv('LLM_DAILY_TOKENS_PER_INSTALL', '1300000');
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -92,7 +92,21 @@ describe('the five calls through the real kit', () => {
     expect(fakeApi.fetchCalls).toHaveLength(1);
     expect(String(fakeApi.fetchCalls[0].url)).toMatch(/api\.anthropic\.com\/v1\/messages$/);
     expect(sentBody().model).toBe(c.tier === 'smart' ? 'claude-sonnet-5-5' : 'claude-haiku-5-5');
+    // The schemas go to the kit as they are; it passes its strict check and drops the limits Claude rejects.
     expect(JSON.stringify(sentBody())).not.toMatch(/maxItems|maxLength/);
+  });
+
+  it('an over-long reason is trimmed by the app, with no kit retry', async () => {
+    answerWith({ verdict: 'needs_review', reason: 'r'.repeat(JUDGE_REASON_MAX_CHARS + 50) });
+    const r = await inJob(() => judgeChange(i.judge));
+    expect(r.ok && r.data.reason).toHaveLength(JUDGE_REASON_MAX_CHARS);
+    expect(fakeApi.fetchCalls).toHaveLength(1);
+  });
+
+  it('an over-long answer gets the kit\'s one corrective retry, then fails as invalid output', async () => {
+    answerWith({ answer: 'x'.repeat(ANSWER_MAX_CHARS + 1) });
+    expect(await suggestFix(i.fix.oldAnswer, i.fix.newSourceText)).toEqual({ ok: false, reason: 'invalid_output' });
+    expect(fakeApi.fetchCalls).toHaveLength(2);
   });
 
   it('counts the tokens against the install, which limits() then reports', async () => {

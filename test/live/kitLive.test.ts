@@ -6,10 +6,11 @@
 //   ST_LIVE_CHECK=1 npx vitest run test/live
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-vi.mock('@forge/kvs', async () => (await import('../fakes/kit/kvs')).kvsModule());
-vi.mock('@forge/sql', async () => (await import('../fakes/kit/sql')).sqlModule());
-vi.mock('@forge/api', async () => (await import('../fakes/kit/api')).apiModule());
-import { fakeApi } from '../fakes/kit/api';
+vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
+vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
+vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
+import { fakeApi } from '../../src/kit/testing';
+// Kept deep import: the kit has no public way to run code inside a job step, and the smart tier refuses outside one.
 import { runInJob } from '../../src/kit/internal/context';
 import { kit, setKit } from '../../src/kitAdapter';
 import { draftAnswer, judgeChange } from '../../src/ai/calls';
@@ -39,7 +40,6 @@ beforeAll(() => {
   fakeApi.fetchHandler = (url, init) => globalThis.fetch(url, init as RequestInit) as never;
   vi.stubEnv('LLM_PROVIDER', 'claude');
   vi.stubEnv('ANTHROPIC_API_KEY', key);
-  vi.stubEnv('LLM_DAILY_TOKENS_PER_INSTALL', '1300000');
   for (const m of ['log', 'warn', 'error'] as const) {
     vi.spyOn(console, m).mockImplementation((...a: unknown[]) => { lines.push(a.map(String).join(' ')); });
   }
@@ -77,6 +77,7 @@ describe.skipIf(!LIVE)('live kit check (ST_LIVE_CHECK=1)', () => {
     const limits = await kit().limits();
     process.stdout.write(`LIVE limits: usedTokens=${limits.usedTokens} dailyLimit=${limits.dailyLimit}\n`);
     expect(limits.usedTokens).toBeGreaterThan(0);
+    expect(limits.dailyLimit).toBe(1_300_000); // from init({ dailyTokens }) in src/kitAdapter.ts, no env var
     expect(lines.join('\n')).not.toContain(key);
   });
 });

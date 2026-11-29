@@ -30,20 +30,22 @@ describe('schemas', () => {
     }
   });
 
-  it('carries the limits from design 2.7 and config', () => {
+  // The kit retries an answer that breaks a schema limit, so only the answers carry one. The limits on what
+  // calls.ts trims (id lists, claims, reasons) live in the validators; 'enforces maxLength, ...' below pins them.
+  it('carries the design 2.7 limits on the answers, and none on what calls.ts trims', () => {
     const p = PICK_SCHEMA.properties as Record<string, JsonSchema>;
-    expect(p.sourceIds.maxItems).toBe(SOURCES_PER_QUESTION);
-    expect(p.terms.maxItems).toBe(MAX_TERMS);
+    expect(p.sourceIds.maxItems).toBeUndefined();
+    expect(p.terms.maxItems).toBeUndefined();
     const d = DRAFT_SCHEMA.properties as Record<string, JsonSchema>;
     expect(d.answer.maxLength).toBe(ANSWER_MAX_CHARS);
-    expect(d.claims.maxItems).toBe(MAX_CLAIMS);
+    expect(d.claims.maxItems).toBeUndefined();
     const claim = (d.claims.items as JsonSchema).properties as Record<string, JsonSchema>;
     expect(claim.citeIds.minItems).toBe(1);
     const r = ((CHECK_SCHEMA.properties as Record<string, JsonSchema>).results.items as JsonSchema).properties as Record<string, JsonSchema>;
-    expect(r.reason.maxLength).toBe(CHECK_REASON_MAX_CHARS);
+    expect(r.reason.maxLength).toBeUndefined();
     const j = JUDGE_SCHEMA.properties as Record<string, JsonSchema>;
     expect(j.verdict.enum).toEqual(['wording_only', 'needs_review', 'no_longer_true']);
-    expect(j.reason.maxLength).toBe(JUDGE_REASON_MAX_CHARS);
+    expect(j.reason.maxLength).toBeUndefined();
     expect((FIX_SCHEMA.properties as Record<string, JsonSchema>).answer.maxLength).toBe(ANSWER_MAX_CHARS);
   });
 });
@@ -89,6 +91,8 @@ describe('validators are strict', () => {
     expect(isFixOut({ answer: 'x'.repeat(ANSWER_MAX_CHARS) })).toBe(true);
     expect(isFixOut({ answer: 'x'.repeat(ANSWER_MAX_CHARS + 1) })).toBe(false);
     expect(isJudgeOut({ verdict: 'needs_review', reason: 'r'.repeat(JUDGE_REASON_MAX_CHARS + 1) })).toBe(false);
+    expect(isCheckOut({ results: [{ claimId: 'c1', kept: true, reason: 'r'.repeat(CHECK_REASON_MAX_CHARS) }] })).toBe(true);
+    expect(isCheckOut({ results: [{ claimId: 'c1', kept: true, reason: 'r'.repeat(CHECK_REASON_MAX_CHARS + 1) }] })).toBe(false);
     expect(isPickOut({ sourceIds: Array.from({ length: SOURCES_PER_QUESTION + 1 }, (_, i) => `S${i}`), terms: [] })).toBe(false);
     expect(isPickOut({ sourceIds: [], terms: Array.from({ length: MAX_TERMS + 1 }, () => 't') })).toBe(false);
     const claims = Array.from({ length: MAX_CLAIMS + 1 }, () => ({ text: 't', citeIds: ['S1'] }));
