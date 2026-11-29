@@ -69,9 +69,9 @@ States, in the order a user meets them:
 - A claim removed by the check pass shows crossed out in the draft with the reason: "Removed: the cited text does not say this."
 - Bulk actions: "Approve all supported", "Approve selected". Approve records the user and time.
 - [Export] gives CSV and TSV ("paste back into your sheet"). Export writes the sent-answer record. A banner before export: "Export records what you send to Globex, so StillTrue can warn you if it changes."
-- Above the table: the review's name, one summary sentence ("40 answers: 31 supported · 5 policy only · 4 no evidence."), and "12 of 40 approved" beside the bulk actions.
+- Above the table: the review's name, one summary sentence ("40 answers: 31 supported · 5 policy only · 4 no evidence."), and "12 of 40 approved" beside the bulk actions. A status with no answers is left out of the counts ("10 answers: 9 supported · 1 policy only."), here, on the panel and on the Reviews tab, so the line never prints a zero.
 - Loading: the frame stays (back link, legend, column headers) with 10 skeleton rows in the grid layout, so nothing jumps when the answers land. Empty: "No questions yet. Paste them on the review issue." with [Open {issue key}].
-- Narrow page (under 760px): each answer becomes a card: number, question, status and Approve first, then the answer box, then the sources.
+- Narrow page (under 760px): each answer becomes a card: number, question, status and Approve first, then the answer box, then the sources. The header above the cards is tightened, and nothing in it is hidden: the export line loses its box and sits as small text under its two buttons, and each legend line is the lozenge with its help text beside it.
 - A failed save shows one line with [Try again] next to the table; the typed text is kept.
 
 #### C. Reviews tab (list)
@@ -84,6 +84,8 @@ Three parts, top to bottom:
 1. **Check for changes**, one line at the top: "Last checked 11:02 (hourly): 12 pages and 30 tickets. [Check now]". Check now runs the same detect function as events and the sweep, as a job with progress (the progress card sits right under the strip, above the lists), and ends with "Check finished. The lists below are up to date."
 2. **At risk** (default), with a count beside the heading ("1 change affects 2 sent answers."): one card per change event. "Encryption Policy changed on {date, time}. Found by: page edit event, 2 min after the edit." Under it, one line per affected sent answer: customer, question, verdict, reason, Jira task link. Buttons: [See the change] (section diff, old and new side by side, changed words marked) and [Mark resolved].
 3. **Checked, wording only**: changes the meaning check judged cosmetic. Each shows the diff, the reason ("Punctuation changed. The meaning is the same.") and [Reopen], which sets Needs review and opens the task. Nothing is ever cleared silently; this list is the proof.
+
+Load errors: when neither list loads, the tab shows one error for the whole page, "Could not load the changes. Please try again.", with one [Try again] that reloads everything. When one list loads and the other does not, the failed list shows a one-line strip with [Try again] inside its own section and the rest of the page stays.
 
 Stated limit at the foot of this tab, in small text: "StillTrue checks the pages and tickets your answers cite. A contradiction on a page no answer cites is not caught."
 
@@ -105,7 +107,7 @@ Stated limit at the foot of this tab, in small text: "StillTrue checks the pages
 
 #### F. Setup tab
 - Policy space(s) picker and security project picker (with "Done" status category explained: "We count a ticket as finished work when Jira marks it Done.").
-- Expert mapping: topic keyword → Jira user (e.g., "encryption" → security lead). Default: the security project's lead.
+- Expert mapping ("Who to ask"): topic keyword → Jira user (e.g., "encryption" → security lead). Default: the security project's lead. The person is chosen with a people picker: type a name, and Jira's user search (run as the viewer, through the `searchUsers` resolver) lists up to 8 people as an initials badge and a name. The screen shows names and stores account ids; an account id is never shown. A person Jira no longer knows reads "Person not found". While a search runs the list shows skeleton rows; a failed search is one line with [Try again]; no match reads "No one found with that name." Avatar pictures are left out (they would need an image permission in the manifest).
 - Index status: "Indexed 12 pages (61 sections) and 30 tickets, 2 min ago." [Re-index], with one line on what the index is: "The index is StillTrue's copy of your policy pages and finished tickets. Re-index after you change the spaces or the project above."
 - A job started here (Re-index, sample data) shows its progress, or its one-line failure with [Try again], inside the section that started it.
 - Sample data: [Load sample data] / [Remove sample data], with what it creates.

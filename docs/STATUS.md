@@ -1,14 +1,18 @@
 # StillTrue build status
 
-Updated 2026-11-28. This is the offline build on the real vendored kit, `forge-agent-kit` tag `v0.1.1`, in
+Updated 2026-11-29. This is the offline build on the real vendored kit, `forge-agent-kit` tag `v0.1.1`, in
 `src/kit/`. There is no Atlassian site. AI runs through the kit (`getLlm`, caps, the Claude adapter); tests use the
 kit's own fakes from `src/kit/testing` for KVS, SQL, Forge fetch and the bridge, and never need a key.
 
 ## Gate now
 `npm run gate` runs `sync-kit --check`, tests, typecheck, lint with 0 warnings, and the build.
-- At `35f1478` (the UI polish pass; the docs commit after it changes no code): kit check clean, 875 tests passed and
-  3 skipped (the live check, without `ST_LIVE_CHECK=1`), in 56 test files passed and 1 skipped. That is all 57 test
-  files on disk. Typecheck 0 errors, lint 0 problems, build OK, exit 0 on Node 23.6.1 (`/opt/homebrew/bin/node`).
+- At `c628180` (the second polish pass; the screenshot and docs commits after it change no code): kit check clean,
+  907 tests passed and 3 skipped (the live check, without `ST_LIVE_CHECK=1`), in 57 test files passed and 1 skipped.
+  That is all 58 test files on disk. Typecheck 0 errors, lint 0 problems, build OK, exit 0 on Node 23.6.1
+  (`/opt/homebrew/bin/node`). One gate run on that tree and one at `d567b29` (906 passed), both exit 0; the gate did
+  not run on each commit in between.
+- Earlier, at `35f1478` (the first UI polish pass): 875 tests passed and 3 skipped, in 56 test files passed and 1
+  skipped, all 57 test files then on disk. Typecheck 0 errors, lint 0 problems, build OK, exit 0 on Node 23.6.1.
 - One of four gate runs on that tree failed with exit 1: `test/tasks/adf.test.ts` "shrinks a huge description under
   the Jira limit and stays valid" hit the 5 s test timeout. It takes 1.1 s alone, and a sibling repo's tests were
   running then (load average 13.7), so the likely cause is a busy CPU; not proven. The runs before and after passed.
@@ -102,6 +106,10 @@ Remaining kit issues (reported, not edited):
 - `forge lint` (spike S1): the CLI stops on a one-time analytics consent prompt that needs a TTY. The owner runs it once.
 - `forge register` for both app IDs (U4), then `node scripts/set-app-id.mjs listed|judge` with `app-ids.json`.
 - Rovo and MCP user context: per-user checks use `asUser` and fail closed. Confirm on a site.
+- The Setup people picker: `searchUsers` calls `GET /rest/api/3/user/search?query=&maxResults=20` as the viewer, and
+  `getSetup` reads names with `GET /rest/api/3/user/bulk?accountId=...` as the app. Both are written from the API's
+  documented shape and tested against fakes, never against a site. Confirm on a site that a search lists people, that
+  the names show after a reload, and that `read:jira-user` (already in the manifest) is enough for both calls.
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
@@ -127,13 +135,16 @@ Remaining kit issues (reported, not edited):
 - WP-16: `AlertCard` has no `sourceKind`, tasks arrive as a key with no title, `ImpactRow` has no sent date, and the
   UI cannot tell ahead of time that the proof runs are used up.
 
-## Screens (captured offline, 2026-11-28)
-`npm run screens [-- --only=panel,grid]` writes `docs/screens/<scene>-<light|dark>.png` at 2x: 69 states, 138 images.
+## Screens (captured offline, 2026-11-29)
+`npm run screens [-- --only=panel,grid]` writes `docs/screens/<scene>-<light|dark>.png` at 2x: 75 states, 150 images.
 It needs no Forge. It builds the UI with `STILLTRUE_MOCK=1`, which makes `vite.config.ts` alias `@forge/bridge` to
 `static/ui/src/mock/bridge.ts`; the fake data is `static/ui/src/mock/backend.ts`, typed against the frozen `ResolverMap`.
 The page reads `?module=panel|app&issue=&path=&state=`. States: loading, error, empty, cap (AI limit), ai-off, daily
 (proof run refused), running, job-failed, save-error, grid-empty, notsetup, notavailable, paste, drafting, drafted, sent,
-sent-quiet. The script also measures text contrast (bar 4.5:1) against the real rendered background and flags cut-off
+sent-quiet, list-error (the At risk list alone fails), people-loading and people-error (the Setup people search hangs
+or fails). The sample numbers agree across screens, and `test/ui/mockBackend.test.ts` pins that: Reviews says 4 answers
+at risk (Globex 2, Initech 2), Changes says 2 changes affect 4 sent answers, and the Globex panel lists 5 sent answers
+with 2 at risk. The script also measures text contrast (bar 4.5:1) against the real rendered background and flags cut-off
 text, sideways scroll and page errors; it exits 1 on any. Disabled buttons are listed but do not fail it. Playwright
 comes from the Kitchen Labs install through `NODE_PATH` (it is not a repo dependency). The app has no modal dialogs;
 the "confirm" screen is step 3 of Record answers already sent (`panel-record-confirm`). These shots are mock data, not
@@ -164,20 +175,55 @@ What changed:
 - **Setup.** Five plain sections, labeled who-to-ask columns, and job progress inside the section that started it.
 - **Record flow.** Notices are banners; a row with a problem shows an icon with its red text.
 
-What still looks weak:
-- Setup shows raw Jira account IDs under "Jira user ID". It needs a user picker, or names from the back end.
-- The Changes load error shows two centered error blocks, each with its own Try again, so the page has two primary
-  buttons and a lot of empty space.
-- The phone grid spends about 480 px on the header, the export box and the legend before the first answer.
-- "9 supported · 1 policy only · 0 no evidence" prints a zero (the pinned `countsLine`).
-- The words "grid" and "Index" stay (tests and docs pin them). The AI disclosure on Setup ends "on Setup".
-- Row-level errors in Changes are small red text with an icon, not banners.
+What looked weak after that pass: raw Jira account IDs on Setup, two error blocks on the Changes load error, about
+480 px of header before the first answer on the phone grid, and a printed zero in "9 supported · 1 policy only · 0 no
+evidence". The second pass below fixed those four. The rest of that list is carried into the list below.
 
 Kit needs (reported, not edited; today these are CSS overrides in `shared/styles.ts` or direct bridge calls):
-- `AppShell`: an option for a compact title and a tagline slot.
-- `ErrorState`: the retry button should follow `--app-accent`, and a compact inline variant would fix the Changes error.
+- `ErrorState`: the retry button should follow `--app-accent`.
 - `JobProgress`: a borderless variant, so it can sit inside a card.
 - A public way to read the limits and the reset time (`AiLimitNote` calls `kit.limits` on the bridge itself).
+
+### Second polish pass (2026-11-29, `20bbb92`..`c628180`)
+The changed screens were opened and judged in light and dark, at 1280 and 390 px. `npm run screens` exits 0 on the
+final code: 75 states, 150 images, no enabled text under 4.5:1, no sideways scroll, no page errors.
+
+What changed:
+- **Setup, Who to ask.** The second column was a text box holding a raw Jira account id. It is now a people picker
+  (`static/ui/src/app/PersonPicker.tsx`): a chosen person is an initials badge and a name in a field; pressing it opens
+  a search box that lists people from Jira by name. The list shows skeleton rows while it searches, one line with Try
+  again when the search fails, and "No one found with that name." when nothing matches. The screen never shows an
+  account id; a person Jira no longer knows reads "Person not found" and is kept on save. Account ids are what is
+  stored. New resolver key `searchUsers` (Jira user search as the viewer) and the optional contract field
+  `SetupData.expertMap[].displayName` (read from Jira on each `getSetup`, never stored). `read:jira-user` was already
+  in the manifest, so `manifest.yml` is unchanged and there is no scope change.
+- **Changes load error.** One themed error for the page with one Try again, in place of two centered blocks. When one
+  list loads and the other fails, the failed list shows a one-line strip inside its own section
+  (`app-changes-list-error`).
+- **Phone grid.** The export line has no box and sits as small text under its buttons, and each legend line is the
+  lozenge with its help text beside it. Nothing is hidden. The 390 px page is 2,372 px tall, was 2,508. Measured on
+  the capture, the first answer card starts 387 px under the tab bar, was about 523.
+- **Counts line.** A status with no answers is left out: "9 supported · 1 policy only".
+- **Sample story.** The mock numbers now agree across Reviews, Changes and the Globex panel. The sample changes carry
+  fixed dates (Dec 6 and Dec 8) that come after the exports (Dec 2 and Dec 4); they were offsets from now, so a
+  capture taken in November showed a change dated before its answers were sent.
+
+What still looks weak:
+- The people picker has no avatar pictures, only initials (pictures need an image permission in the manifest). Its
+  open list covers "Add a topic" and "Save setup" while it is open, and on a phone it grows to the left over the Topic
+  word column, because the Person field there is about 166 px wide.
+- The picker's Jira calls have never run on a site (see "Waiting on a site or account").
+- The phone grid still spends 387 px under the tab bar before the first answer. The three legend lines are the
+  largest part (about 120 px), and they stay because they explain the status words.
+- The Changes page error is one centered block on an empty page (the kit's `ErrorState`).
+- The AI disclosure on Setup ends "An admin can switch drafting to Atlassian's built-in AI on Setup", but Setup has no
+  control for that; the switch is the `LLM_PROVIDER` variable. The text is fixed by design 2.9 and quoted in the judge
+  guide, so it was left for the owner to decide.
+- The words "grid" and "Index" stay (tests and docs pin them).
+- Row-level errors in Changes are a small red line with an icon beside the row, not banners.
+- Sample data gaps that are left: the grid shows 8 drafted answers with 1 approved while Reviews says 5 were sent, and
+  Setup says the sample has two reviews while the mock Reviews tab lists three.
+- These are mock captures. The listing screenshots (WP-20) still need a live site.
 
 ## Next
 The site checks (build-plan 6.3), once the owner lifts the no-cloud rule. WP-20 screenshots from a live site; the

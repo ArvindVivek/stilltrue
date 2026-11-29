@@ -6,9 +6,10 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 
 ## Status (keep this true)
 - 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.1`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit v0.1.0" section (workarounds kept, kit issues left) and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next are the site checks.
+- 2026-11-29: second UI polish pass (`20bbb92`..`c628180`). Setup's "Who to ask" is a people picker that shows names and stores account ids; it added the resolver key `searchUsers` and the optional `SetupData.expertMap[].displayName` to the contract (build-plan 3.2 and 3.3). It uses `read:jira-user`, which the manifest already had, so there is no scope change. Its two Jira user calls are tested against fakes and not yet on a site. The Changes tab shows one error when nothing loads, the phone grid header is 136 px shorter, and the counts line leaves out a status with no answers. Gate: 907 tests passed, 3 skipped, 58 test files. `npm run screens`: 75 states, 150 images, exit 0. What still looks weak is listed in `docs/STATUS.md`.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
-  - never sign up for anything, create remotes or push.
+  - never sign up for anything or create remotes. The private `origin` remote already exists and `main` tracks it; push `main` to it when the owner's brief says to, and not otherwise.
 
   The exact owner commands are in build-plan section 9.
 - The kit (`src/kit/`) is vendored from session K at tag `v0.1.1` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.1`. The gate's first step is `npm run kit:check` (`sync-kit --check`).
@@ -157,6 +158,13 @@ Environment variables:
 - **User-invoked resolvers time out at 25 s.** Anything longer is a kit job (queue consumer, 900 s).
 - **Declare every scope and module on day one.** A scope change after install makes a major version, which needs admin consent on every site; code-only minor versions install automatically. The full list (including the change watch and seeder scopes) is in design 2.2; the release rules are in the build plan's "Marketplace release rules".
 - **A listed Marketplace app cannot be shared by install link.** The judge copy is a second app ID from the same commit, made with `scripts/set-app-id.mjs`.
+- **The Setup people picker shows initials, not avatar pictures.** Custom UI blocks images from other hosts unless the manifest lists them under `permissions.external.images`, and a manifest permission change makes a major version. The picker itself (`static/ui/src/app/PersonPicker.tsx`) is our own combobox on `@atlaskit/textfield`, so it adds no dependency.
+
+**Screens and sample data**
+- **The mock's change dates are fixed (Dec 6 and Dec 8, 2026) and must stay later than the sent dates (Dec 2 and Dec 4).** They were offsets from now, so a capture taken in November showed a change dated before its answers were sent, and every Changes capture changed on each run. `test/ui/mockBackend.test.ts` pins the order. Only Setup's "Indexed ... 3 hours ago" is still an offset, and it prints the same words on every run.
+- **A changed PNG is not proof that the layout changed; open it.** Two runs on the same code gave the same bytes for 34 of 36 Changes and Reviews captures; `app-changes-reopen-error-dark` and `app-changes-resolve-error-light` differed (a button caught mid hover is the likely cause, not proven). A capture with a focused text box can differ too (seen on `panel-paste-filled` and `panel-record-pasted`; the likely cause is the blinking caret, not proven).
+- **The mock sample numbers must agree across screens** (Reviews at-risk counts, the lines on Changes, the panel alert and its sent list). `test/ui/mockBackend.test.ts` fails when they drift, because a reviewer reads the screens side by side.
+- **In `test/resolvers/resolvers.test.ts`, `TestPlatform` answers the Jira routes itself**, so `FakePlatform.calls` never records them. Assert on its own logs (`userCalls` for the user search and bulk routes).
 
 **Kit limits**
 - **The kit's `canRerun` allows `evalRerunsPerDay` runs per set per day; `init()` sets it to 2 (`PROOF_RUNS_PER_DAY`, a first run plus one re-run), which is exactly the proof run's limit.** The proof run is allowed only when `canRerun` is true for both `st-draft-40` and `st-change-24`. There is no app counter.
