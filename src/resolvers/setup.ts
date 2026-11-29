@@ -1,7 +1,7 @@
-// WP-09: Setup (screen F) and the kit-job starters behind it: getSetup, saveSetup, reindex, loadSample,
+// WP-09: Setup (screen F) and the kit-job starters behind it: getSetup, saveSetup, searchUsers, reindex, loadSample,
 // removeSample, getUsage. Setup lives in KVS under `st:setup`; `clearSetup()` is for the seeder's Remove.
 import { KVS_KEY } from '../config';
-import type { ResolverMap, SetupData } from '../contracts';
+import type { ResolverMap, SetupData, UserOption } from '../contracts';
 import * as repo from '../db/repo';
 import { INDEX_JOB, type IndexPayload } from '../index/indexJob';
 import { kit, ownedBy, type KitResolverOptions, type LimitsInfo } from '../kitAdapter';
@@ -47,10 +47,72 @@ async function providerNow(): Promise<SetupData['provider']> {
 
 export async function getSetup(): Promise<SetupData> {
   const [setup, index, reviews, provider] = await Promise.all([loadSetup(), repo.countIndex(), repo.listReviews(), providerNow()]);
+  const names = await displayNames(setup.expertMap.map((e) => e.accountId));
   return {
-    spaces: setup.spaces, projectKey: setup.projectKey, dealProjectKey: setup.dealProjectKey, expertMap: setup.expertMap,
+    spaces: setup.spaces, projectKey: setup.projectKey, dealProjectKey: setup.dealProjectKey,
+    // Setup stores account ids; the screen shows names. A person Jira no longer knows comes back as null.
+    expertMap: setup.expertMap.map((e) => ({ keyword: e.keyword, accountId: e.accountId, displayName: names.get(e.accountId) ?? null })),
     index, provider, sampleLoaded: reviews.some((r) => r.id.startsWith(SAMPLE_REVIEW_PREFIX)),
   };
+}
+
+// ---- People (the "Who to ask" picker) ----
+type Raw = Record<string, unknown>;
+const rec = (v: unknown): Raw => (v && typeof v === 'object' ? (v as Raw) : {});
+
+/**
+ * The Jira names of these accounts, from one bulk read (the same app read the grid uses to name who to ask).
+ * A failure gives no names instead of an error: Setup still loads, and the screen says the person was not found.
+ */
+async function displayNames(accountIds: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const ids = [...new Set(accountIds.map((id) => id.trim()).filter(Boolean))];
+  if (ids.length === 0) return out;
+  try {
+    // maxResults is spelled out because Jira's default page is 10 and Setup holds up to MAX_EXPERTS people.
+    const query = ids.map((id) => `accountId=${encodeURIComponent(id)}`).join('&');
+    const res = await platform().jira(`/rest/api/3/user/bulk?maxResults=${ids.length}&${query}`);
+    if (!res.ok) throw new Error(`Jira user lookup failed (status ${res.status})`);
+    const values = rec(await res.json()).values;
+    for (const v of Array.isArray(values) ? values : []) {
+      const u = rec(v);
+      if (typeof u.accountId === 'string' && typeof u.displayName === 'string' && u.displayName.trim()) out.set(u.accountId, u.displayName.trim());
+    }
+  } catch (e) {
+    console.error('StillTrue: user name lookup failed', e);
+  }
+  return out;
+}
+
+/** People shown per search. A short list reads at a glance; a longer name narrows it. */
+export const MAX_PEOPLE = 8;
+/** People asked of Jira per search: more than are shown, because app and switched-off accounts are dropped after. */
+const SEARCH_PAGE = 20;
+/** No one's name is longer than this; it keeps a pasted paragraph out of the Jira URL. */
+const MAX_QUERY = 60;
+
+/**
+ * Jira's user search for the Setup people picker. It runs as the calling user, so a person sees only the
+ * people Jira would show them anyway. It returns names and account ids and nothing else (no email, no avatar).
+ */
+export async function searchUsers(input: ResolverMap['searchUsers'][0]): Promise<UserOption[]> {
+  const query = String(input?.query ?? '').trim().slice(0, MAX_QUERY);
+  if (!query) return [];
+  const res = await platform().jira(`/rest/api/3/user/search?query=${encodeURIComponent(query)}&maxResults=${SEARCH_PAGE}`, { asUser: true });
+  if (!res.ok) throw new Error(`Jira user search failed (status ${res.status})`);
+  const body = await res.json();
+  const out: UserOption[] = [];
+  for (const item of Array.isArray(body) ? body : []) {
+    const u = rec(item);
+    const accountId = typeof u.accountId === 'string' ? u.accountId : '';
+    const displayName = typeof u.displayName === 'string' ? u.displayName.trim() : '';
+    // People only: Jira's search also returns app and customer accounts, and accounts that are switched off.
+    const person = u.active !== false && (typeof u.accountType !== 'string' || u.accountType === 'atlassian');
+    if (!accountId || !displayName || !person || out.some((x) => x.accountId === accountId)) continue;
+    out.push({ accountId, displayName });
+    if (out.length === MAX_PEOPLE) break;
+  }
+  return out;
 }
 
 // Jira project keys are 2 to 10 characters, start with a letter and use capitals, digits and underscores.

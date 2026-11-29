@@ -24,6 +24,14 @@ class TestPlatform extends FakePlatform {
   visible = new Set(['DEAL-1', 'DEAL-2']);
   admin = true;
   issueStatus: Record<string, string> = { 'DEAL-1': 'In Progress', 'DEAL-2': 'Done' };
+  /** The accounts Jira knows by name (the bulk user read). */
+  people: Record<string, string> = { 'acc-sam': 'Sam Security', 'acc-lead': 'Priya Lead' };
+  bulkStatus = 200;
+  /** What Jira's user search answers. */
+  searchBody: unknown = [];
+  searchStatus = 200;
+  /** The bulk user reads and user searches, in order (this class answers them itself, so `calls` never sees them). */
+  readonly userCalls: { path: string; opts: RequestOptions }[] = [];
   override jira(path: string, opts: RequestOptions = {}): Promise<HttpResponse> {
     const issue = /^\/rest\/api\/3\/issue\/([^?]+)/.exec(path);
     if (issue) {
@@ -37,6 +45,16 @@ class TestPlatform extends FakePlatform {
       return Promise.resolve(jsonResponse({ issues: keys.map((k) => this.issueBody(k)) }));
     }
     if (path.startsWith('/rest/api/3/mypermissions')) return Promise.resolve(jsonResponse({ permissions: { ADMINISTER: { havePermission: this.admin } } }));
+    if (path.startsWith('/rest/api/3/user/bulk')) {
+      this.userCalls.push({ path, opts });
+      if (this.bulkStatus !== 200) return Promise.resolve(jsonResponse({}, this.bulkStatus));
+      const ids = new URL(`https://x${path}`).searchParams.getAll('accountId');
+      return Promise.resolve(jsonResponse({ values: ids.filter((id) => id in this.people).map((id) => ({ accountId: id, displayName: this.people[id] })) }));
+    }
+    if (path.startsWith('/rest/api/3/user/search')) {
+      this.userCalls.push({ path, opts });
+      return Promise.resolve(jsonResponse(this.searchBody, this.searchStatus));
+    }
     if (path.startsWith('/rest/api/3/user')) {
       const id = new URL(`https://x${path}`).searchParams.get('accountId');
       return Promise.resolve(jsonResponse({ displayName: id === 'acc-lead' ? 'Priya Lead' : 'Sam Security' }));
@@ -134,11 +152,11 @@ describe('registration', () => {
       getPanel: true, importQuestions: true, startDraft: true, getJob: true, getGrid: true, saveAnswer: true, approve: true, exportReview: true,
       parseRecorded: true, startRecord: true, getRecordProposals: true, saveRecorded: true, listReviews: true, listChanges: true, getDiff: true,
       reopenImpact: true, markResolved: true, checkNow: true, getSweepStatus: true, startProofRun: true, getProofRun: true, getSetup: true,
-      saveSetup: true, reindex: true, loadSample: true, removeSample: true, getUsage: true,
+      saveSetup: true, searchUsers: true, reindex: true, loadSample: true, removeSample: true, getUsage: true,
     };
     expect([...RESOLVER_KEYS].sort()).toEqual(Object.keys(contract).sort());
     const expected = RESOLVER_KEYS.filter((k) => !(RECORD_KEYS as readonly string[]).includes(k));
-    expect(expected).toHaveLength(27 - 4);
+    expect(expected).toHaveLength(28 - 4); // 27 keys plus searchUsers (the Setup people picker)
     expect([...resolver.defs.keys()].sort()).toEqual([...expected].sort());
     expect(Object.keys(handlers).sort()).toEqual([...expected].sort());
   });
@@ -207,6 +225,86 @@ describe('Setup', () => {
   it('refuses keys that are not keys', async () => {
     await expect(call('saveSetup', { ...SETUP, projectKey: 'not a key!' })).rejects.toThrow(/project keys/);
     await expect(call('saveSetup', { ...SETUP, spaces: ['a b'] })).rejects.toThrow(/project keys/);
+  });
+
+  it('returns each person by name, stores account ids and nothing else, and reads the names in one call', async () => {
+    const input = { ...SETUP, expertMap: [
+      { keyword: 'encryption', accountId: 'acc-sam', displayName: 'A name the screen sent' },
+      { keyword: 'backups', accountId: 'acc-lead' },
+      { keyword: 'hosting', accountId: 'acc-gone' },
+      { keyword: 'keys', accountId: 'acc-sam' },
+    ] };
+    const out = (await call('saveSetup', input)) as { expertMap: unknown[] };
+    expect(out.expertMap).toEqual([
+      { keyword: 'encryption', accountId: 'acc-sam', displayName: 'Sam Security' },
+      { keyword: 'backups', accountId: 'acc-lead', displayName: 'Priya Lead' },
+      { keyword: 'hosting', accountId: 'acc-gone', displayName: null }, // Jira no longer knows this account
+      { keyword: 'keys', accountId: 'acc-sam', displayName: 'Sam Security' },
+    ]);
+    expect((p.store.get('st:setup') as { expertMap: unknown[] }).expertMap).toEqual([
+      { keyword: 'encryption', accountId: 'acc-sam' }, { keyword: 'backups', accountId: 'acc-lead' },
+      { keyword: 'hosting', accountId: 'acc-gone' }, { keyword: 'keys', accountId: 'acc-sam' },
+    ]);
+    const bulk = p.userCalls.filter((c) => c.path.startsWith('/rest/api/3/user/bulk'));
+    expect(bulk).toHaveLength(1);
+    expect(bulk[0]!.path).toBe('/rest/api/3/user/bulk?maxResults=3&accountId=acc-sam&accountId=acc-lead&accountId=acc-gone');
+  });
+
+  it('still loads Setup, with no names, when the name lookup fails, and asks Jira nothing when no one is mapped', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await call('saveSetup', { ...SETUP, expertMap: [] });
+    expect(p.userCalls.some((c) => c.path.startsWith('/rest/api/3/user/bulk'))).toBe(false);
+    await call('saveSetup', SETUP);
+    p.bulkStatus = 500;
+    expect(await call('getSetup')).toMatchObject({ spaces: ['NWSEC'], expertMap: [{ keyword: 'encryption', accountId: 'acc-sam', displayName: null }] });
+    expect(spy).toHaveBeenCalled();
+  });
+});
+
+describe('searchUsers (the Setup people picker)', () => {
+  const person = (n: number, over: Record<string, unknown> = {}): Record<string, unknown> => (
+    { accountId: `acc-${n}`, displayName: `Person ${n}`, active: true, accountType: 'atlassian', emailAddress: `p${n}@example.com`, ...over }
+  );
+
+  it('searches Jira as the calling user and returns names and account ids, nothing else', async () => {
+    p.searchBody = [person(1, { displayName: ' Dana Lee ' }), person(2, { displayName: 'Dan Ortiz' })];
+    expect(await call('searchUsers', { query: '  dan & co ' })).toEqual([
+      { accountId: 'acc-1', displayName: 'Dana Lee' }, { accountId: 'acc-2', displayName: 'Dan Ortiz' },
+    ]);
+    const search = p.userCalls.filter((c) => c.path.startsWith('/rest/api/3/user/search'));
+    expect(search).toHaveLength(1);
+    expect(search[0]!.path).toBe('/rest/api/3/user/search?query=dan%20%26%20co&maxResults=20');
+    expect(search[0]!.opts.asUser).toBe(true);
+  });
+
+  it('leaves out apps, customers, switched-off accounts, nameless accounts and repeats, and shows at most 8 people', async () => {
+    p.searchBody = [
+      person(1, { accountType: 'app', displayName: 'Automation for Jira' }),
+      person(2, { accountType: 'customer' }),
+      person(3, { active: false }),
+      person(4, { displayName: '  ' }),
+      { displayName: 'No account id' },
+      'not a user',
+      ...Array.from({ length: 12 }, (_, i) => person(10 + i)),
+      person(10),
+    ];
+    const out = (await call('searchUsers', { query: 'person' })) as { accountId: string }[];
+    expect(out.map((u) => u.accountId)).toEqual(['acc-10', 'acc-11', 'acc-12', 'acc-13', 'acc-14', 'acc-15', 'acc-16', 'acc-17']);
+  });
+
+  it('asks Jira nothing for a blank search, and cuts a pasted paragraph down to a name', async () => {
+    expect(await call('searchUsers', { query: '   ' })).toEqual([]);
+    expect(await call('searchUsers', {})).toEqual([]);
+    expect(p.userCalls.some((c) => c.path.startsWith('/rest/api/3/user/search'))).toBe(false);
+    await call('searchUsers', { query: 'x'.repeat(500) });
+    expect(p.userCalls.at(-1)!.path).toBe(`/rest/api/3/user/search?query=${'x'.repeat(60)}&maxResults=20`);
+  });
+
+  it('turns a Jira failure into the one plain sentence, never the status', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    p.searchStatus = 403;
+    await expect(call('searchUsers', { query: 'dana' })).rejects.toThrow(GENERIC_FAILURE);
+    expect(spy).toHaveBeenCalled();
   });
 
   it('clearSetup deletes every Setup key', async () => {

@@ -173,9 +173,11 @@ export interface ProofView { ranAt: string; counts: { claimsSupported: [number, 
   delay: { by: DetectedBy; medianMs: number; worstMs: number; n: number }[]; draftMsPerQuestion: number; costCents: number;
   rows: { caseId: string; label: string; expected: string; got: string; pass: boolean }[]; }
 export interface SetupData { spaces: string[]; projectKey: string | null; dealProjectKey: string | null;
-  expertMap: { keyword: string; accountId: string }[]; index: { pages: number; sections: number; tickets: number; at: string | null };
+  expertMap: { keyword: string; accountId: string; displayName?: string | null }[]; index: { pages: number; sections: number; tickets: number; at: string | null };
   provider: 'claude' | 'forge-llm' | 'off'; sampleLoaded: boolean; }
+export interface UserOption { accountId: string; displayName: string; }
 ```
+`displayName` and `UserOption` were added on 2026-11-29 for the Setup people picker. `displayName` is read from Jira on each `getSetup` and is never stored; it is null when Jira no longer knows the account. `SetupInput.expertMap` still carries `keyword` and `accountId` only.
 
 ### 3.3 Resolver keys (WP-09 implements; WP-10 and WP-16 call them through `static/ui/src/shared/api.ts`)
 The typed map is `ResolverMap` in `src/contracts.ts` (moved there from `api.ts` on 2026-11-28 so resolvers and UI share it). The same day added optional fields for screens A and C: `PanelData.askExperts`, `SentRow.reason`, `resolvedOn` and `oldAnswer`, and `ReviewSummary.issueStatus` and `lastExportedAt`.
@@ -203,6 +205,7 @@ The typed map is `ResolverMap` in `src/contracts.ts` (moved there from `api.ts` 
 | `startProofRun` | `{}` | `{ jobId }` or `{ refused: 'daily_limit' }` or `{ limit: true }` |
 | `getProofRun` | `{}` | `ProofView \| null` |
 | `getSetup` / `saveSetup` | `{}` / `SetupInput` | `SetupData` |
+| `searchUsers` | `{ query }` | `UserOption[]` (Jira user search as the viewer; people only, at most 8; uses the `read:jira-user` scope the manifest already had) |
 | `reindex`, `loadSample`, `removeSample` | `{}` | `{ jobId }` |
 | `getUsage` | `{}` | kit usage for `LimitsLine` |
 

@@ -16,7 +16,7 @@ export const RESOLVER_KEYS = [
   'getPanel', 'importQuestions', 'startDraft', 'getJob', 'getGrid', 'saveAnswer', 'approve', 'exportReview',
   'parseRecorded', 'startRecord', 'getRecordProposals', 'saveRecorded',
   'listReviews', 'listChanges', 'getDiff', 'reopenImpact', 'markResolved', 'checkNow', 'getSweepStatus',
-  'startProofRun', 'getProofRun', 'getSetup', 'saveSetup', 'reindex', 'loadSample', 'removeSample', 'getUsage',
+  'startProofRun', 'getProofRun', 'getSetup', 'saveSetup', 'searchUsers', 'reindex', 'loadSample', 'removeSample', 'getUsage',
 ] as const;
 export type ResolverKey = (typeof RESOLVER_KEYS)[number];
 
@@ -64,6 +64,7 @@ export const handlers: Handlers = {
   getProofRun: changes.getProofRun,
   getSetup: setup.getSetup,
   saveSetup: setup.saveSetup,
+  searchUsers: setup.searchUsers,
   reindex: setup.reindex,
   loadSample: setup.loadSample,
   removeSample: setup.removeSample,

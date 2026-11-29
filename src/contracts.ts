@@ -52,8 +52,12 @@ export interface ProofView { ranAt: string; counts: { claimsSupported: [number, 
   delay: { by: DetectedBy; medianMs: number; worstMs: number; n: number }[]; draftMsPerQuestion: number; costCents: number;
   rows: { caseId: string; label: string; expected: string; got: string; pass: boolean }[]; }
 export interface SetupData { spaces: string[]; projectKey: string | null; dealProjectKey: string | null;
-  expertMap: { keyword: string; accountId: string }[]; index: { pages: number; sections: number; tickets: number; at: string | null };
+  // displayName added 2026-11-28 (Setup people picker): the person's Jira name, or null when Jira no longer knows the account.
+  expertMap: { keyword: string; accountId: string; displayName?: string | null }[];
+  index: { pages: number; sections: number; tickets: number; at: string | null };
   provider: 'claude' | 'forge-llm' | 'off'; sampleLoaded: boolean; }
+/** One person in the Setup people picker. The picker shows the name and stores the account id. Added 2026-11-28. */
+export interface UserOption { accountId: string; displayName: string; }
 
 // Resolver map (build-plan 3.3). Moved here from static/ui/src/shared/api.ts on 2026-11-28 so WP-09's resolvers and
 // the UI are typed against one map. Key is the resolver name; the tuple is [payload, result].
@@ -89,6 +93,7 @@ export interface ResolverMap {
   getProofRun: [Record<string, never>, ProofView | null];
   getSetup: [Record<string, never>, SetupData];
   saveSetup: [SetupInput, SetupData];
+  searchUsers: [{ query: string }, UserOption[]]; // added 2026-11-28: Jira's user search, as the calling user
   reindex: [Record<string, never>, { jobId: string }];
   loadSample: [Record<string, never>, { jobId: string }];
   removeSample: [Record<string, never>, { jobId: string }];
