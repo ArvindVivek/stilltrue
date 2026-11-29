@@ -30,11 +30,8 @@ function helpFor(row: GridRow): string {
   return LEGEND.find((l) => l.status === row.status)?.help ?? '';
 }
 
-const frame = { display: 'grid', gap: token('space.200') } as const;
-const boxed = {
-  display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: `${token('space.100')} ${token('space.200')}`,
-  padding: `${token('space.150')} ${token('space.200')}`, border: `1px solid ${token('color.border')}`, borderRadius: token('radius.medium'),
-} as const;
+// The frame, the export box and the legend are laid out in styles.ts (.st-grid-frame, .st-export, .st-legend),
+// where they tighten on a narrow page so the first answer shows sooner.
 const buttonRow = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100') } as const;
 
 /** The three status words, each explained once. The same on the loading and the loaded grid. */
@@ -42,7 +39,7 @@ function Legend(): JSX.Element {
   return (
     <ul aria-label="Status legend" className="st-legend" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {LEGEND.map((l) => (
-        <li key={l.status} style={{ display: 'grid', gap: token('space.050'), alignContent: 'start', justifyItems: 'start' }}>
+        <li key={l.status}>
           <StatusLozenge status={l.status} />
           <span style={mutedText}>{l.help}</span>
         </li>
@@ -56,14 +53,18 @@ const HEADERS = ['#', 'Question', 'Answer', 'Status', 'Sources', 'Approve'];
 /** The grid before its data lands: the real frame, legend and column headers, with gray bars where the answers go. */
 function GridLoading(): JSX.Element {
   return (
-    <div style={frame}>
+    <div className="st-grid-frame">
       {/* 24px and 20px lines, the heights of the title and the summary sentence they stand in for. */}
       <div style={{ display: 'grid', gap: token('space.050') }}>
         <div style={{ height: 24, display: 'flex', alignItems: 'center' }}><Bar w={220} h={20} /></div>
         <div style={{ height: 20, display: 'flex', alignItems: 'center' }}><Bar w={340} h={14} /></div>
       </div>
-      <div style={boxed}>
-        <Bar w={460} h={16} />
+      <div className="st-export">
+        {/* One line on a wide page; on a narrow one the sentence is two small lines, so a second bar shows there. */}
+        <div className="st-export-text" style={{ display: 'grid', gap: token('space.050'), padding: '2px 0' }}>
+          <Bar w={460} h={12} />
+          <div className="st-narrow-only"><Bar w="60%" h={12} /></div>
+        </div>
         <div style={buttonRow}><Bar w={96} h={32} /><Bar w={96} h={32} /></div>
       </div>
       <Legend />
@@ -128,7 +129,7 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
 
   if (rows.length === 0) {
     return (
-      <div style={frame}>
+      <div className="st-grid-frame">
         <Title review={review} />
         <EmptyState
           title="This review is empty"
@@ -204,14 +205,14 @@ function GridBody(props: { review: { id: string; customer: string; issueKey: str
   const approvedCount = rows.filter((r) => r.approved).length;
 
   return (
-    <div style={frame}>
+    <div className="st-grid-frame">
       <div style={{ display: 'grid', gap: token('space.050') }}>
         <Title review={review} />
         <div style={{ color: token('color.text.subtle') }}>{`${plural(rows.length, 'answer', 'answers')}: ${countsLine(counts)}.`}</div>
       </div>
 
-      <div style={boxed}>
-        <span style={{ flex: '1 1 320px', minWidth: 0 }}>{`Export records what you send to ${review.customer}, so StillTrue can warn you if it changes.`}</span>
+      <div className="st-export">
+        <span className="st-export-text">{`Export records what you send to ${review.customer}, so StillTrue can warn you if it changes.`}</span>
         <div style={buttonRow}>
           <PrimaryButton onClick={() => void doExport('csv')} disabled={busy}>Export CSV</PrimaryButton>
           <SecondaryButton onClick={() => void doExport('tsv')} isDisabled={busy}>Export TSV</SecondaryButton>

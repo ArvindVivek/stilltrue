@@ -57,9 +57,26 @@ button:disabled::after, button[aria-disabled="true"]::after { border-color: tran
   .st-answers .st-c-approve { grid-area: approve; justify-self: end; }
 }
 
-/* Status legend: three columns side by side, stacked on a narrow page. */
+/* Grid header (screen B): the export box, then the three status words, each over its meaning, side by side.
+   On a narrow page everything above the answers is tightened, because a phone shows about 660 px at a time
+   and the first answer has to be in it: the export box drops its border and its sentence becomes a small line
+   under the buttons, each status word sits beside its meaning instead of over it, and the gaps shrink. Nothing
+   is hidden. On a 390 px phone the first answer starts about 130 px higher than before. */
+.st-grid-frame { display: grid; gap: ${token('space.200')}; }
+.st-export { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: ${token('space.100')} ${token('space.200')}; padding: ${token('space.150')} ${token('space.200')}; border: 1px solid ${border}; border-radius: ${token('radius.medium')}; }
+.st-export .st-export-text { flex: 1 1 320px; min-width: 0; }
 .st-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: ${token('space.150')} ${token('space.300')}; }
-@media (max-width: ${GRID_STACK}px) { .st-legend { grid-template-columns: minmax(0, 1fr); } }
+.st-legend li { display: grid; gap: ${token('space.050')}; align-content: start; justify-items: start; }
+.st-narrow-only { display: none; }
+@media (max-width: ${GRID_STACK}px) {
+  .st-grid-frame { gap: ${token('space.150')}; }
+  .st-export { padding: 0; border: 0; border-radius: 0; gap: ${token('space.075')}; }
+  .st-export .st-export-text { order: 2; flex-basis: 100%; color: ${subtle}; font: ${token('font.body.small')}; }
+  .st-legend { grid-template-columns: minmax(0, 1fr); gap: ${token('space.100')}; }
+  /* 112px holds the widest status word with its icon ("No evidence"), so the three meanings start on one line. */
+  .st-legend li { grid-template-columns: 112px minmax(0, 1fr); gap: ${token('space.100')}; align-items: start; }
+  .st-narrow-only { display: block; }
+}
 
 /* Reviews (screen C): an eight-column ledger on a wide page, one labeled card per review on a narrow one. */
 .st-reviews .st-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 76px minmax(0, 0.9fr) minmax(0, 2fr) 92px 100px minmax(0, 1.2fr) 84px; gap: ${token('space.150')}; align-items: center; }
@@ -99,6 +116,9 @@ button:disabled::after, button[aria-disabled="true"]::after { border-color: tran
 /* Setup: one who-to-ask row is a topic word, the person and Remove. The last column is a fixed width so the
    column labels, which have no Remove, still sit over their fields. */
 .st-expert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 64px; gap: ${token('space.100')}; align-items: center; }
+/* The chosen person is a button that looks like a field, so it gets a field's hover and a focus ring. */
+.st-person-field:hover { background: ${token('color.background.input.hovered')} !important; }
+.st-person-field:focus-visible { ${focus} }
 `;
 }
 

@@ -42,6 +42,30 @@ describe('the app stylesheet', () => {
     expect(narrow).toMatch(/\.st-impact \{ grid-template-columns: minmax\(0, 1fr\)/);
   });
 
+  it('tightens the grid header on a narrow page, so the first answer shows sooner, and hides none of it', () => {
+    const css = appCss();
+    // The rules inside the width queries, without the rules around them.
+    const narrow = [...css.matchAll(/@media[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)].map((m) => m[1]).join('\n');
+    expect(narrow).toMatch(/\.st-grid-frame \{ gap: var\(--ds-space-150/);
+    expect(narrow).toMatch(/\.st-export \{ padding: 0; border: 0;/);
+    expect(narrow).toMatch(/\.st-export \.st-export-text \{ order: 2; flex-basis: 100%; color: var\(--ds-text-subtle[^;]*; font: var\(--ds-font-body-small/);
+    expect(narrow).toMatch(/\.st-legend \{ grid-template-columns: minmax\(0, 1fr\);/);
+    expect(narrow).toMatch(/\.st-legend li \{ grid-template-columns: 112px minmax\(0, 1fr\);/);
+    // On a narrow page the only things hidden are the column headers, which a card per row does not need.
+    const hidden = [...narrow.matchAll(/([^{}]+)\{[^{}]*display: none;[^{}]*\}/g)].map((m) => m[1]!.trim());
+    expect(hidden).toEqual(['.st-answers .st-head', '.st-reviews .st-head', '.st-cases .st-head']);
+    // A wide page keeps the bordered export box and the three legend columns.
+    expect(css).toMatch(/\.st-export \{ display: flex; [^}]*border: 1px solid var\(--ds-border/);
+    expect(css).toMatch(/\.st-legend \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    expect(css).toMatch(/\.st-legend li \{ display: grid; [^}]*justify-items: start; \}/);
+  });
+
+  it('gives the chosen person on Setup a field\'s hover and a focus ring', () => {
+    const css = appCss();
+    expect(css).toMatch(/\.st-person-field:hover \{ background: var\(--ds-background-input-hovered/);
+    expect(css).toMatch(/\.st-person-field:focus-visible \{ outline: 2px solid var\(--ds-border-focused/);
+  });
+
   it('gives each proof case its name and result, then labeled expected and got lines, on a phone', () => {
     const narrow = appCss().split('@media').slice(1).join('@media');
     expect(narrow).toMatch(/\.st-cases \.st-head \{ display: none; \}/);
