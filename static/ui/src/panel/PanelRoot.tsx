@@ -160,8 +160,8 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
           <JobProgress
             key={activeJobId}
             jobId={activeJobId}
-            onDone={(job) => {
-              if (job.status === 'failed') {
+            onDone={(outcome) => {
+              if (outcome === 'failed') {
                 state.setDraftFailed(true);
                 return;
               }

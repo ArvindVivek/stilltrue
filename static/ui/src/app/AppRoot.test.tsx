@@ -31,7 +31,7 @@ describe('AppRoot tabs', () => {
     mockBridge({
       listReviews: () => reviews,
       getSetup: () => ({ spaces: [], projectKey: null, dealProjectKey: null, expertMap: [], index: { pages: 0, sections: 0, tickets: 0, at: null }, provider: 'off', sampleLoaded: false }),
-      getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }),
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     render(<AppRoot />);
     const tabs = screen.getAllByRole('tab').map((t) => t.textContent);

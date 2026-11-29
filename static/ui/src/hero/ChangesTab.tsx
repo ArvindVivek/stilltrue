@@ -4,7 +4,7 @@
 // silently), then Check now with the last sweep line and the stated limit.
 import { useState, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
-import type { ChangeCard, ImpactRow, JobView } from '../../../../src/contracts';
+import type { ChangeCard, ImpactRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
 import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton } from '../shared/kitUi';
 import { SecondaryButton } from '../shared/ui';
@@ -159,10 +159,10 @@ export function ChangesTab(): JSX.Element {
     }
   };
 
-  const checkDone = (job: JobView): void => {
+  const checkDone = (outcome: 'done' | 'failed'): void => {
     setCheckJob(null);
-    if (job.status === 'failed') {
-      console.error('Check now job failed', job.message);
+    if (outcome === 'failed') {
+      console.error('Check now job failed', checkJob); // the kit's JobProgress hands back the outcome only
       setCheckMsg({ kind: 'error', text: CHECK_FAILED });
       return;
     }

@@ -1,20 +1,26 @@
 // Test helpers for the UI: a mocked bridge transport and sample payloads. Imported only by *.test.tsx files.
 import './domShim'; // must stay first: it runs before any Atlaskit module loads
 import type { GridRow, PanelData, SentRow } from '../../../../src/contracts';
+import { setBridgeInvoke } from '../../../../test/fakes/forgeBridge';
 import { setTransport } from './api';
 import { setNavigator, type Navigator } from './nav';
 
 export type Handler = (payload: unknown) => unknown;
 
-/** Installs a transport that answers each resolver key from `handlers` and records every call. */
+/**
+ * Answers each resolver key from `handlers` and records every call, in order. It covers both the app's transport
+ * and the bridge's own invoke, which the kit UI uses for `kit.getJob` and `kit.limits`.
+ */
 export function mockBridge(handlers: Record<string, Handler>): { calls: { key: string; payload: unknown }[] } {
   const calls: { key: string; payload: unknown }[] = [];
-  setTransport(async (key, payload) => {
+  const answer = async (key: string, payload: unknown): Promise<unknown> => {
     calls.push({ key, payload });
     const h = handlers[key];
     if (!h) throw new Error(`no mock for ${key}`);
     return h(payload);
-  });
+  };
+  setTransport(answer);
+  setBridgeInvoke(answer);
   return { calls };
 }
 
@@ -30,6 +36,7 @@ export function mockNavigator(): { opened: string[]; links: string[] } {
 
 export function resetBridge(): void {
   setTransport(null);
+  setBridgeInvoke(null);
   setNavigator(null);
 }
 

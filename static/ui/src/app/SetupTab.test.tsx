@@ -36,17 +36,17 @@ describe('SetupTab', () => {
   });
 
   it('shows index status, the Done explanation, the provider in words and the Anthropic disclosure', async () => {
-    mockBridge({ getSetup: () => setup, getUsage: () => ({ tokensUsedToday: 1200, tokensPerDay: 150000, resetsAt: '2026-12-11T00:00:00Z' }) });
+    mockBridge({ getSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 1200, dailyLimit: 150000, resetsAt: '2026-12-11T00:00:00Z' }) });
     render(<SetupTab />);
     expect(await screen.findByText('Indexed 12 pages (61 sections) and 30 tickets, 2 min ago.')).toBeInTheDocument();
     expect(screen.getByText(DONE_NOTE)).toBeInTheDocument();
     expect(screen.getByText("Drafts are written by Anthropic's Claude.")).toBeInTheDocument();
     expect(screen.getByText(/sends each question and the text of up to 6 matching policy sections/)).toBeInTheDocument();
-    expect(await screen.findByText("Today's AI use: 1,200 of 150,000 tokens.")).toBeInTheDocument();
+    expect(await screen.findByText('AI used today: 1,200 of 150,000 sample tokens. Resets at midnight UTC.')).toBeInTheDocument();
   });
 
   it('saves the edited setup with trimmed values and the expert mapping', async () => {
-    const { calls } = mockBridge({ getSetup: () => setup, saveSetup: () => setup, getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    const { calls } = mockBridge({ getSetup: () => setup, saveSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
     const spaces = await screen.findByLabelText(/Policy spaces/);
     fireEvent.change(spaces, { target: { value: 'NWSEC, POL ' } });
@@ -64,7 +64,7 @@ describe('SetupTab', () => {
   });
 
   it('shows a themed one-liner when saving fails', async () => {
-    mockBridge({ getSetup: () => setup, saveSetup: () => { throw new Error('PERMISSION_DENIED admin only'); }, getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    mockBridge({ getSetup: () => setup, saveSetup: () => { throw new Error('PERMISSION_DENIED admin only'); }, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Save setup' }));
     expect(await screen.findByText(SETUP_SAVE_ERROR)).toBeInTheDocument();
@@ -76,8 +76,8 @@ describe('SetupTab', () => {
     mockBridge({
       getSetup: () => { loads++; return setup; },
       reindex: () => ({ jobId: 'j1' }),
-      getJob: () => ({ status: 'done', step: 3, total: 3, message: 'Indexed' }),
-      getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }),
+      'kit.getJob': () => ({ status: 'done', step: 3, total: 3, message: 'Indexed' }),
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     render(<SetupTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
@@ -89,8 +89,8 @@ describe('SetupTab', () => {
     const { calls } = mockBridge({
       getSetup: () => setup,
       loadSample: () => ({ jobId: 'j2' }),
-      getJob: () => new Promise(() => undefined), // stays running
-      getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }),
+      'kit.getJob': () => new Promise(() => undefined), // stays running
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     const { unmount } = render(<SetupTab />);
     fireEvent.click(await screen.findByRole('button', { name: 'Load sample data' }));
@@ -98,7 +98,7 @@ describe('SetupTab', () => {
     expect(calls.some((c) => c.key === 'loadSample')).toBe(true);
     unmount();
 
-    mockBridge({ getSetup: () => ({ ...setup, sampleLoaded: true }), getUsage: () => ({ tokensUsedToday: 0, tokensPerDay: 1, resetsAt: '' }) });
+    mockBridge({ getSetup: () => ({ ...setup, sampleLoaded: true }), 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
     expect(await screen.findByRole('button', { name: 'Remove sample data' })).toBeInTheDocument();
     expect(screen.getAllByText('Sample data')).toHaveLength(2); // the section heading and the lozenge

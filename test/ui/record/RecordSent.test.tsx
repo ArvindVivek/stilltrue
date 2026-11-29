@@ -21,7 +21,7 @@ function handlers(proposals: RecordProposal[], over: Record<string, Handler> = {
   return {
     parseRecorded: () => ({ rows: rowsOf(proposals.length), warnings: [] }),
     startRecord: () => ({ jobId: 'job-1' }),
-    getJob: () => ({ status: 'done', step: 10, total: 10, message: 'Found sources.' }),
+    'kit.getJob': () => ({ status: 'done', step: 10, total: 10, message: 'Found sources.' }),
     getRecordProposals: () => proposals,
     saveRecorded: (p) => ({ saved: (p as { rows: { confirmed: Chip[] }[] }).rows.filter((r) => r.confirmed.length > 0).length, unwatched: (p as { rows: { confirmed: Chip[] }[] }).rows.filter((r) => r.confirmed.length === 0).length }),
     ...over,
@@ -52,7 +52,7 @@ describe('RecordSent', () => {
   it('sends the paste with the defaults, shows a skeleton and progress, then one row per proposal', async () => {
     const proposals = [proposal(1), proposal(2), proposal(3)];
     const job = deferred<unknown>();
-    const bridge = mockBridge(handlers(proposals, { getJob: () => job.promise }));
+    const bridge = mockBridge(handlers(proposals, { 'kit.getJob': () => job.promise }));
     render(<RecordSent issueKey="DEAL-1" customer="Globex" onClose={() => undefined} />);
     fireEvent.change(screen.getByLabelText('Sent on, when a row has no date'), { target: { value: '2026-11-20' } });
     await paste();
@@ -159,7 +159,7 @@ describe('RecordSent', () => {
   });
 
   it('goes back to the paste with the text kept when the job fails', async () => {
-    mockBridge(handlers([proposal(1)], { getJob: () => ({ status: 'failed', step: 2, total: 10, message: 'x' }) }));
+    mockBridge(handlers([proposal(1)], { 'kit.getJob': () => ({ status: 'failed', step: 2, total: 10, message: 'x' }) }));
     render(<RecordSent issueKey="DEAL-1" customer="Globex" onClose={() => undefined} />);
     await paste('Question 1?\tAnswer 1.');
     expect(await screen.findByText(PROPOSE_ERROR)).toBeInTheDocument();

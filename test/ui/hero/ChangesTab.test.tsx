@@ -176,7 +176,7 @@ describe('ChangesTab', () => {
       listChanges: lists(() => (checked ? [changeCard({ changeEventId: 'ce9', sourceTitle: 'Backup Runbook' })] : []), () => []),
       getSweepStatus: () => (checked ? { lastAt: '2026-12-10T15:05:00Z', pagesChecked: 13, ticketsChecked: 31 } : sweepStatus),
       checkNow: () => ({ jobId: 'job-1' }),
-      getJob: () => job.promise,
+      'kit.getJob': () => job.promise,
     }));
     render(<ChangesTab />);
     await screen.findByText(/12 pages and 30 tickets/);
@@ -191,14 +191,14 @@ describe('ChangesTab', () => {
     expect(await within(section('At risk')).findByText(/^Backup Runbook changed on /)).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByRole('button', { name: 'Check now' })).not.toBeDisabled();
-    expect(bridge.calls.filter((c) => c.key === 'getJob')).toEqual([{ key: 'getJob', payload: { jobId: 'job-1' } }]);
+    expect(bridge.calls.filter((c) => c.key === 'kit.getJob')).toEqual([{ key: 'kit.getJob', payload: { jobId: 'job-1' } }]);
   });
 
   it('says so in one line when the Check now job fails or cannot start', async () => {
     let start = 0;
     mockBridge(handlers({
       checkNow: () => { if (start++ === 0) throw new Error('kit enqueue failed'); return { jobId: 'job-2' }; },
-      getJob: () => ({ status: 'failed', step: 1, total: 3, message: 'Error: timeout' }),
+      'kit.getJob': () => ({ status: 'failed', step: 1, total: 3, message: 'Error: timeout' }),
     }));
     render(<ChangesTab />);
     fireEvent.click(screen.getByRole('button', { name: 'Check now' }));

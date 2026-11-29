@@ -85,7 +85,7 @@ describe('ProofRunTab', () => {
     const bridge = mockBridge({
       getProofRun: () => (ran ? proofView({ costCents: 71 }) : proofView()),
       startProofRun: () => ({ jobId: 'proof-1' }),
-      getJob: () => job.promise,
+      'kit.getJob': () => job.promise,
     });
     render(<ProofRunTab />);
     await screen.findByText('Cost of this run: $0.63.');
@@ -99,7 +99,7 @@ describe('ProofRunTab', () => {
     job.resolve({ status: 'done', step: 4, total: 4, message: 'Done' });
     expect(await screen.findByText('Cost of this run: $0.71.')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(bridge.calls.map((c) => c.key)).toEqual(['getProofRun', 'startProofRun', 'getJob', 'getProofRun']);
+    expect(bridge.calls.map((c) => c.key)).toEqual(['getProofRun', 'startProofRun', 'kit.getJob', 'getProofRun']);
   });
 
   it('disables the start button with a plain reason when today\'s 2 runs are used', async () => {
@@ -127,7 +127,7 @@ describe('ProofRunTab', () => {
     const handlers: Record<string, Handler> = {
       getProofRun: () => null,
       startProofRun: () => { if (n++ === 0) throw new Error('kit enqueue failed'); return { jobId: 'proof-2' }; },
-      getJob: () => ({ status: 'failed', step: 2, total: 4, message: 'Error: provider_error' }),
+      'kit.getJob': () => ({ status: 'failed', step: 2, total: 4, message: 'Error: provider_error' }),
     };
     mockBridge(handlers);
     render(<ProofRunTab />);

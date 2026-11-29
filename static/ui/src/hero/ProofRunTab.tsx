@@ -4,7 +4,7 @@
 // shown, not hidden. Targets are never printed. The last result stays on screen with its date.
 import { useState, type CSSProperties, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
-import type { JobView, ProofView } from '../../../../src/contracts';
+import type { ProofView } from '../../../../src/contracts';
 import { call } from '../shared/api';
 import { ErrorState, JobProgress, PrimaryButton } from '../shared/kitUi';
 import { plural } from '../shared/format';
@@ -119,10 +119,10 @@ export function ProofRunTab(): JSX.Element {
     }
   };
 
-  const done = (job: JobView): void => {
+  const done = (outcome: 'done' | 'failed'): void => {
     setJobId(null);
-    if (job.status === 'failed') {
-      console.error('Proof run job failed', job.message);
+    if (outcome === 'failed') {
+      console.error('Proof run job failed', jobId); // the kit's JobProgress hands back the outcome only
       setMessage(PROOF_RUN_FAILED);
       return;
     }

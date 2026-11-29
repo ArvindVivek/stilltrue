@@ -158,9 +158,9 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
         <JobProgress
           key={jobId}
           jobId={jobId}
-          onDone={(job) => {
+          onDone={(outcome) => {
             setJobId(null);
-            if (job.status === 'failed') setJobFailed(true);
+            if (outcome === 'failed') setJobFailed(true);
             props.refresh();
           }}
         />

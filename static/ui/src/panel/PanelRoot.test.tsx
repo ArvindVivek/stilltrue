@@ -90,7 +90,7 @@ describe('PanelRoot', () => {
       getPanel: () => panelData(),
       importQuestions: () => ({ reviewId: 'r1', count: 2, warnings: ['1 blank line was skipped.'] }),
       startDraft: () => ({ jobId: 'j1' }),
-      getJob: () => ({ status: 'running', step: 15, total: 40, message: 'Drafting answers: 15 of 40' }),
+      'kit.getJob': () => ({ status: 'running', step: 15, total: 40, message: 'Drafting answers: 15 of 40' }),
     });
     render(<PanelRoot issueKey="DEAL-1" />);
     await screen.findByText('Draft answers');
@@ -114,7 +114,7 @@ describe('PanelRoot', () => {
     await screen.findByText('Draft answers');
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Q one' } });
     fireEvent.click(screen.getByRole('button', { name: 'Draft answers' }));
-    expect(await screen.findByText(/AI limit for this site is used up/)).toBeInTheDocument();
+    expect(await screen.findByText(/This sample has used today's AI limit\./)).toBeInTheDocument();
   });
 
   it('shows a themed error when the import fails', async () => {
@@ -136,7 +136,7 @@ describe('PanelRoot', () => {
       getPanel: () => (done
         ? panelData({ review, counts: { supported: 31, policy_only: 5, no_evidence: 4 }, jobId: 'j9' })
         : panelData({ review, jobId: 'j9' })),
-      getJob: () => {
+      'kit.getJob': () => {
         done = true;
         return { status: 'done', step: 40, total: 40, message: 'Drafting answers: 40 of 40' };
       },

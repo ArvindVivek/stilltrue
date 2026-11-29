@@ -11,6 +11,8 @@ export default defineConfig({
   root,
   base: './',
   plugins: [react()],
+  // The vendored kit's UI states (src/kit/ui, contract C14).
+  resolve: { alias: { '@kit/ui': resolve(import.meta.dirname, 'src/kit/ui/index.ts') } },
   build: {
     outDir: resolve(root, 'dist'),
     emptyOutDir: true,
