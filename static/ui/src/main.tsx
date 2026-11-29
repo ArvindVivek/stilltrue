@@ -2,17 +2,39 @@
 // own code-split chunk. Shows a skeleton in the panel layout until the context is known.
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LoadingState } from './shared/kitUi';
+import { token } from '@atlaskit/tokens';
 import { parseAppPath } from './shared/nav';
+import { installStyles } from './shared/styles';
 import { installAccent } from './shared/theme';
 
 const PanelRoot = lazy(() => import('./panel/PanelRoot'));
 const AppRoot = lazy(() => import('./app/AppRoot'));
 
+/**
+ * The first paint, before the page knows which module it is: a few gray lines in the panel's frame, the
+ * same shape as the panel's own skeleton (shared/ui PanelSkeleton). Plain divs, so this chunk stays small.
+ */
+function FirstPaint() {
+  const bar = (width: string, height: number) => (
+    <div style={{ width, maxWidth: '100%', height, background: token('color.skeleton'), borderRadius: token('radius.small') }} />
+  );
+  return (
+    <div role="status" aria-label="Loading" style={{ display: 'grid', gap: token('space.150'), padding: token('space.200') }}>
+      {bar('96px', 16)}
+      {bar('46%', 14)}
+      {bar('78%', 18)}
+      {bar('100%', 8)}
+      {bar('88%', 16)}
+      {bar('132px', 32)}
+    </div>
+  );
+}
+
 async function start(): Promise<void> {
   installAccent();
+  installStyles();
   const root = createRoot(document.getElementById('root')!);
-  root.render(<LoadingState layout="list" rows={4} />);
+  root.render(<FirstPaint />);
   let moduleKey = 'stilltrue-panel';
   let issueKey: string | null = null;
   let appPath: string | null = null;
@@ -28,7 +50,7 @@ async function start(): Promise<void> {
   }
   root.render(
     <StrictMode>
-      <Suspense fallback={<LoadingState layout="list" rows={4} />}>
+      <Suspense fallback={<FirstPaint />}>
         {moduleKey === 'stilltrue-app' ? <AppRoot initialRoute={parseAppPath(appPath)} /> : <PanelRoot issueKey={issueKey ?? ''} />}
       </Suspense>
     </StrictMode>,

@@ -6,7 +6,7 @@ import Button from '@atlaskit/button/new';
 import Lozenge from '@atlaskit/lozenge';
 import { token } from '@atlaskit/tokens';
 import type { AnswerStatus, Chip, SentState, Verdict } from '../../../../src/contracts';
-import { CheckCircleIcon, StatusErrorIcon, StatusInformationIcon, StatusSuccessIcon, StatusWarningIcon } from './icons';
+import { ArrowLeftIcon, CheckCircleIcon, StatusErrorIcon, StatusInformationIcon, StatusSuccessIcon, StatusWarningIcon } from './icons';
 import { openLink } from './nav';
 import { accent } from './theme';
 
@@ -69,11 +69,60 @@ export function SampleLozenge(): JSX.Element {
 
 const linkStyle: CSSProperties = {
   color: accent, background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', textDecoration: 'underline',
+  textUnderlineOffset: 2, textAlign: 'left',
 };
 
 /** A link-styled button (accent). */
 export function LinkButton(props: { onClick: () => void; children: ReactNode }): JSX.Element {
-  return <button type="button" onClick={props.onClick} style={linkStyle}>{props.children}</button>;
+  return <button type="button" className="st-link" onClick={props.onClick} style={linkStyle}>{props.children}</button>;
+}
+
+/** The way back out of a detail view: an arrow and the name of the place it returns to. */
+export function BackLink(props: { onClick: () => void; children: string }): JSX.Element {
+  return (
+    <button type="button" className="st-link" onClick={props.onClick} style={{ ...linkStyle, display: 'inline-flex', alignItems: 'center', gap: token('space.050') }}>
+      <ArrowLeftIcon label="" color="currentColor" size="small" />
+      {props.children}
+    </button>
+  );
+}
+
+type Tone = 'info' | 'success' | 'warning' | 'danger';
+const TONES: Record<Tone, { icon: IconComponent; iconColor: IconColor; background: string }> = {
+  info: { icon: StatusInformationIcon, iconColor: token('color.icon.information'), background: token('color.background.information') },
+  success: { icon: StatusSuccessIcon, iconColor: token('color.icon.success'), background: token('color.background.success') },
+  warning: { icon: StatusWarningIcon, iconColor: token('color.icon.warning'), background: token('color.background.warning') },
+  danger: { icon: StatusErrorIcon, iconColor: token('color.icon.danger'), background: token('color.background.danger') },
+};
+
+/**
+ * One message in a soft tinted strip: an icon, a sentence and an optional action on the right. It keeps a
+ * message next to the thing it is about, where a full-height centered state would push the page down.
+ * The tone is carried by the icon and the words; the text itself stays the normal text color.
+ */
+export function Banner(props: { tone: Tone; children: ReactNode; action?: ReactNode; role?: 'status' | 'alert' }): JSX.Element {
+  const tone = TONES[props.tone];
+  const Icon = tone.icon;
+  return (
+    <div
+      role={props.role}
+      style={{
+        display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: `${token('space.100')} ${token('space.150')}`,
+        padding: `${token('space.100')} ${token('space.150')}`, borderRadius: token('radius.medium'), background: tone.background, color: token('color.text'),
+      }}
+    >
+      <span style={{ display: 'flex', alignItems: 'flex-start', gap: token('space.100'), flex: '1 1 240px', minWidth: 0 }}>
+        <span style={{ display: 'inline-flex', flexShrink: 0, paddingTop: 2 }}><Icon label="" color={tone.iconColor} /></span>
+        <span style={{ minWidth: 0 }}>{props.children}</span>
+      </span>
+      {props.action ?? null}
+    </div>
+  );
+}
+
+/** One gray bar of a loading skeleton. Each screen lays these out in its final shape, so nothing jumps when data lands. */
+export function Bar(props: { w?: number | string; h?: number }): JSX.Element {
+  return <div style={{ height: props.h ?? 16, width: props.w ?? '100%', maxWidth: '100%', background: token('color.skeleton'), borderRadius: token('radius.small') }} />;
 }
 
 /** A source chip. The word Policy or Done work comes from the chip kind (set in code), never from the model. */
@@ -93,9 +142,11 @@ export function ChipLink(props: { chip: Chip }): JSX.Element {
         e.preventDefault();
         openLink(chip.href);
       }}
+      className="st-chip"
+      // A quiet pill: the shape says "link", so it needs no underline or border, and a row of three stays calm.
       style={{
-        color: accent, textDecoration: 'underline', border: `1px solid ${token('color.border')}`, borderRadius: token('radius.small'),
-        padding: `0 ${token('space.075')}`, font: token('font.body.small'), background: token('color.background.neutral.subtle'),
+        color: accent, textDecoration: 'none', borderRadius: token('radius.small'), display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere',
+        padding: `${token('space.025')} ${token('space.075')}`, font: token('font.body.small'), background: token('color.background.neutral'),
       }}
     >
       {chipText(chip)}
@@ -111,19 +162,23 @@ export function SecondaryButton(props: { onClick: () => void; children: ReactNod
   );
 }
 
-/** A skeleton with the same column template as the real grid, so the layout does not jump when data arrives. */
-export function GridSkeleton(props: { template: string; rows: number; label?: string }): JSX.Element {
+/**
+ * The panel before its data lands, and while a draft runs: the lines of the summary it turns into.
+ * main.tsx shows the same lines before the page knows which module it is, so the first paint does not change shape.
+ */
+export function PanelSkeleton(): JSX.Element {
   return (
-    <div role="status" aria-label={props.label ?? 'Loading'} style={{ display: 'grid', gap: token('space.100') }}>
-      {Array.from({ length: props.rows }, (_, i) => (
-        <div key={i} style={{ display: 'grid', gridTemplateColumns: props.template, gap: token('space.150'), alignItems: 'center' }}>
-          {props.template.split(' ').map((_c, j) => (
-            <div key={j} style={{ height: 28, background: token('color.skeleton'), borderRadius: token('radius.small') }} />
-          ))}
-        </div>
-      ))}
+    <div role="status" aria-label="Loading" style={{ display: 'grid', gap: token('space.150') }}>
+      <Bar w="46%" h={14} />
+      <Bar w="78%" h={18} />
+      <Bar h={8} />
+      <Bar w="88%" />
+      <Bar w={132} h={32} />
     </div>
   );
 }
+
+/** The small gray column header text of a table. */
+export const headText: CSSProperties = { font: token('font.body.small'), fontWeight: 600, color: token('color.text.subtle') };
 
 export const mutedText: CSSProperties = { color: token('color.text.subtle'), font: token('font.body.small') };

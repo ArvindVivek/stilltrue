@@ -11,22 +11,39 @@ export { EmptyState, ErrorState, JobProgress, LimitsLine, LoadingState, SampleLi
 /** The finished job JobProgress hands to `onDone` (the kit UI barrel exports no name for it). */
 export type FinishedJob = Parameters<JobProgressProps['onDone']>[0];
 
-/** The kit shell with StillTrue's accent, which follows the Atlassian color mode (theme.ts). */
-export function AppShell(props: { title: string; actions?: ReactNode; children?: ReactNode }) {
-  return <KitAppShell accent={accent} title={props.title} actions={props.actions}>{props.children}</KitAppShell>;
+/** One line under the app name that says what the app is for. It is the listing tagline, word for word. */
+export const TAGLINE = 'Know when answers you already sent to customers go stale.';
+
+/**
+ * The kit shell with StillTrue's accent, which follows the Atlassian color mode (theme.ts). The tagline
+ * sits beside the title; styles.ts makes the kit's header one compact line, because Jira already titles the page.
+ */
+export function AppShell(props: { title: string; children?: ReactNode }) {
+  return (
+    <KitAppShell
+      accent={accent}
+      title={props.title}
+      actions={<span style={{ color: token('color.text.subtle'), font: token('font.body.small') }}>{TAGLINE}</span>}
+    >
+      {props.children}
+    </KitAppShell>
+  );
 }
 
-/** The accent-filled primary button: the accent's only filled use. */
+/** The accent-filled primary button: the accent's only filled use. Disabled, it is flat gray like every disabled button. */
 export function PrimaryButton(props: { onClick: () => void; children: ReactNode; disabled?: boolean }) {
   return (
     <button
       type="button"
+      className="st-primary"
       onClick={props.onClick}
       disabled={props.disabled}
       style={{
-        background: accent, color: accentText, border: 'none', borderRadius: token('radius.small'),
+        background: props.disabled ? token('color.background.disabled') : accent,
+        color: props.disabled ? token('color.text.disabled') : accentText,
+        border: 'none', borderRadius: token('radius.small'), minHeight: 32, whiteSpace: 'nowrap',
         padding: `${token('space.075')} ${token('space.150')}`, font: token('font.body'), fontWeight: 600,
-        cursor: props.disabled ? 'not-allowed' : 'pointer', opacity: props.disabled ? 0.5 : 1,
+        cursor: props.disabled ? 'not-allowed' : 'pointer',
       }}
     >
       {props.children}
