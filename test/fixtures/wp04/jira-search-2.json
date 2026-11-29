@@ -1,0 +1,285 @@
+{
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20026",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20026",
+      "key": "SEC-397",
+      "fields": {
+        "summary": "Build the vendor security review intake form",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Build the vendor security review intake form"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30026",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Draft form is ready for the procurement team to try."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20026/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20027",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20027",
+      "key": "SEC-421",
+      "fields": {
+        "summary": "Schedule the annual disaster recovery failover test",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "To Do",
+          "id": "10002",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Schedule the annual disaster recovery failover test"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20027/comment",
+          "maxResults": 1048576,
+          "total": 0,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20028",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20028",
+      "key": "SEC-429",
+      "fields": {
+        "summary": "Automate customer data deletion requests",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "To Do",
+          "id": "10002",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Automate customer data deletion requests"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30028",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Requests are handled by hand today."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20028/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20029",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20029",
+      "key": "SEC-436",
+      "fields": {
+        "summary": "Evaluate a bug bounty program",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "To Do",
+          "id": "10002",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Evaluate a bug bounty program"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20029/comment",
+          "maxResults": 1048576,
+          "total": 0,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20030",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20030",
+      "key": "SEC-444",
+      "fields": {
+        "summary": "Add a privacy review step to the feature template",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "To Do",
+          "id": "10002",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Add a privacy review step to the feature template"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20030/comment",
+          "maxResults": 1048576,
+          "total": 0,
+          "startAt": 0
+        }
+      }
+    }
+  ],
+  "isLast": true
+}

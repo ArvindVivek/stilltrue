@@ -1,0 +1,67 @@
+{
+  "results": [
+    {
+      "id": "10011",
+      "status": "current",
+      "title": "Personnel Security Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 10,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-20T14:30:00.000Z",
+        "message": "",
+        "number": 3,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets the security steps Northwind takes when people join, work at and leave the company.</p><h2>Background checks</h2><p>Where the law allows, Northwind runs a background check on every new employee before their start date. Contractors with access to customer data are checked as well.</p><h2>Security awareness training</h2><p>All employees complete security awareness training within 30 days of starting and every year after that. Managers follow up on late completions.</p><h2>Confidentiality</h2><p>Employees and contractors sign a confidentiality agreement before they get access to company systems.</p><h2>Acceptable use of devices</h2><p>Company laptops are managed through device management, use full-disk encryption and run endpoint protection that users cannot turn off. Personal devices are not allowed to reach production systems.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10011/Personnel%2BSecurity%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10011",
+        "tinyui": "/x/10011"
+      }
+    },
+    {
+      "id": "10012",
+      "status": "current",
+      "title": "Network and Physical Security Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 11,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-21T14:30:00.000Z",
+        "message": "",
+        "number": 2,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind protects its networks, its offices and the data centers that host its service.</p><h2>Network segmentation</h2><p>Production runs in its own virtual network, separate from the corporate network. Databases are not reachable from the internet, and security groups deny traffic by default.</p><h2>Perimeter protection</h2><p>A web application firewall sits in front of public applications, and the cloud provider's DDoS protection is switched on. Administrative access to the firewall console requires MFA. Firewall rules are reviewed twice a year.</p><h2>Remote access</h2><p>Staff reach internal systems through a VPN that needs a device certificate and single sign-on.</p><h2>Office security</h2><p>Offices use badge access. Visitors sign in at reception, wear a badge and are escorted. No customer data is stored in offices.</p><h2>Data center security</h2><p>Northwind runs on a major cloud provider and relies on the provider's physical controls and independent audit reports for data center security.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10012/Network%2Band%2BPhysical%2BSecurity%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10012",
+        "tinyui": "/x/10012"
+      }
+    }
+  ],
+  "_links": {
+    "base": "https://northwind.atlassian.net/wiki"
+  }
+}

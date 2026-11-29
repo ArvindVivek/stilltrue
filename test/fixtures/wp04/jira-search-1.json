@@ -1,0 +1,1880 @@
+{
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20001",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20001",
+      "key": "SEC-118",
+      "fields": {
+        "summary": "Rotate backup encryption keys",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-05-24T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Rotated all backup encryption keys in the cloud key management service and confirmed that restores still work."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30001",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Next rotation is due in 12 months. Old key versions are scheduled for deletion after 30 days."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-05-24T15:00:00.000+0000",
+              "updated": "2026-05-24T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20001/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20002",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20002",
+      "key": "SEC-131",
+      "fields": {
+        "summary": "Enable TLS 1.3 on public load balancers",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-08-22T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "TLS 1.3 is on for all public load balancers. TLS 1.0 and 1.1 are disabled."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30002",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Checked with an external scan. The test site rates the configuration A."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-08-22T15:00:00.000+0000",
+              "updated": "2026-08-22T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20002/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20003",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20003",
+      "key": "SEC-147",
+      "fields": {
+        "summary": "Encrypt production database volumes with managed KMS keys",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-04-24T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "All production database volumes are encrypted with AES-256 using managed keys."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30003",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Old unencrypted volumes were copied to encrypted volumes during the maintenance window and then deleted."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-04-24T15:00:00.000+0000",
+              "updated": "2026-04-24T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20003/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20004",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20004",
+      "key": "SEC-152",
+      "fields": {
+        "summary": "Enforce full-disk encryption on all laptops through device management",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-06-23T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Full-disk encryption is enforced on every company laptop, and all laptops report as encrypted."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30004",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Laptops that fall out of compliance are blocked from the VPN until they are fixed."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-06-23T15:00:00.000+0000",
+              "updated": "2026-06-23T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20004/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20005",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20005",
+      "key": "SEC-160",
+      "fields": {
+        "summary": "Enforce MFA on firewall admin console",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-09-06T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "MFA is now required for every administrator sign-in to the firewall management console."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30005",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Scope is the firewall console only. Servers and endpoints are tracked in SEC-322."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-09-06T15:00:00.000+0000",
+              "updated": "2026-09-06T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20005/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20006",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20006",
+      "key": "SEC-173",
+      "fields": {
+        "summary": "Connect HR and finance apps to single sign-on",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-08-12T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The HR and finance applications now sign in through the company single sign-on provider."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30006",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Local passwords for these apps are switched off."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-08-12T15:00:00.000+0000",
+              "updated": "2026-08-12T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20006/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20007",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20007",
+      "key": "SEC-188",
+      "fields": {
+        "summary": "Quarterly access review for production systems, Q3",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-10-31T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "System owners reviewed access to production systems and removed 14 accounts that were no longer needed."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30007",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The Q4 review is scheduled for January."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-10-31T15:00:00.000+0000",
+              "updated": "2026-10-31T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20007/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20008",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20008",
+      "key": "SEC-195",
+      "fields": {
+        "summary": "Centralize audit logs and alerts in the log platform",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-07-13T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Audit logs from production systems go to the central log platform. Alert rules for failed sign-ins, new admin accounts and firewall changes are active."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30008",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Alerts page the on-call engineer."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-07-13T15:00:00.000+0000",
+              "updated": "2026-07-13T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20008/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20009",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20009",
+      "key": "SEC-204",
+      "fields": {
+        "summary": "Extend security log retention to 12 months",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-07-28T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Security log retention is set to 12 months and the setting is locked against changes."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30009",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The extra storage cost was approved by finance."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-07-28T15:00:00.000+0000",
+              "updated": "2026-07-28T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20009/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20010",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20010",
+      "key": "SEC-219",
+      "fields": {
+        "summary": "Run Q3 backup restore test",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-11-05T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Restored the production database from last night's backup into a clean environment. The restore finished in 5 hours, inside the 8-hour recovery time objective."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30010",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Restore steps and timings are recorded in the runbook."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-11-05T15:00:00.000+0000",
+              "updated": "2026-11-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20010/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20011",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20011",
+      "key": "SEC-226",
+      "fields": {
+        "summary": "Copy daily database backups to a second region",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-06-03T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Daily production database backups are copied to a second region automatically."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30011",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Copy lag is under 2 hours."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-06-03T15:00:00.000+0000",
+              "updated": "2026-06-03T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20011/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20012",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20012",
+      "key": "SEC-237",
+      "fields": {
+        "summary": "Enable dependency scanning in CI",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-05-14T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Dependency scanning runs on every pull request and blocks the merge on critical findings."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30012",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Owners of old repositories were asked to clear their existing findings."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-05-14T15:00:00.000+0000",
+              "updated": "2026-05-14T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20012/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20013",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20013",
+      "key": "SEC-249",
+      "fields": {
+        "summary": "Enable static analysis (SAST) on all repositories",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-05-19T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Static analysis runs on all 23 repositories on every pull request."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30013",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The false-positive rate is reviewed every month."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-05-19T15:00:00.000+0000",
+              "updated": "2026-05-19T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20013/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20014",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20014",
+      "key": "SEC-258",
+      "fields": {
+        "summary": "Tabletop incident response exercise, Q2",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-07-03T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "The team ran a tabletop exercise on a customer data exposure and updated the incident response plan with 6 actions."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30014",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "All 6 actions are closed."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-07-03T15:00:00.000+0000",
+              "updated": "2026-07-03T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20014/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20015",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20015",
+      "key": "SEC-267",
+      "fields": {
+        "summary": "Security review of top 10 vendors",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-08-02T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Completed security reviews of the 10 Tier 1 vendors. Two vendors were asked for remediation plans."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30015",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The next reassessment is due in 12 months."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-08-02T15:00:00.000+0000",
+              "updated": "2026-08-02T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20015/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20016",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20016",
+      "key": "SEC-278",
+      "fields": {
+        "summary": "Remove shared admin accounts",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-05-04T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Shared admin accounts were removed and replaced with named accounts."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30016",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Named accounts were checked again in the Q2 access review."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-05-04T15:00:00.000+0000",
+              "updated": "2026-05-04T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20016/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20017",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20017",
+      "key": "SEC-289",
+      "fields": {
+        "summary": "Weekly vulnerability scan of production hosts",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-06-13T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Authenticated vulnerability scans of production hosts run every week and the results go to the security team."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30017",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The first scan found 31 medium findings, all fixed within 90 days."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-06-13T15:00:00.000+0000",
+              "updated": "2026-06-13T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20017/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20018",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20018",
+      "key": "SEC-301",
+      "fields": {
+        "summary": "Deploy endpoint protection to all laptops",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-07-18T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Endpoint protection is installed on all company laptops and users cannot turn it off."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30018",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The coverage report shows every managed laptop."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-07-18T15:00:00.000+0000",
+              "updated": "2026-07-18T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20018/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20019",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20019",
+      "key": "SEC-336",
+      "fields": {
+        "summary": "Complete security awareness training for all staff",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-06-18T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "All employees completed security awareness training."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30019",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "New hires get a reminder on day 20 of their first month."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-06-18T15:00:00.000+0000",
+              "updated": "2026-06-18T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20019/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20020",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20020",
+      "key": "SEC-412",
+      "fields": {
+        "summary": "Pen-test: fix critical finding in auth service",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "Done",
+          "id": "10003",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "resolution": {
+          "self": "https://northwind.atlassian.net/rest/api/3/resolution/10000",
+          "id": "10000",
+          "name": "Done",
+          "description": "Work has been completed on this issue."
+        },
+        "resolutiondate": "2026-07-13T15:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Fixed the critical finding from the annual external penetration test (a session token that stayed valid after a password reset). The testing firm confirmed the fix in a retest."
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30020",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Retest passed. No other critical findings are open."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-07-13T15:00:00.000+0000",
+              "updated": "2026-07-13T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20020/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20021",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20021",
+      "key": "SEC-322",
+      "fields": {
+        "summary": "Roll out MFA to production servers",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Roll out MFA to production servers"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30021",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Pilot is running on 5 of 40 servers. The rollout waits for the bastion host change."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20021/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20022",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20022",
+      "key": "SEC-345",
+      "fields": {
+        "summary": "Automate access removal when employees leave",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Automate access removal when employees leave"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30022",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "The connector to the HR system is built. Testing with HR starts next week."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20022/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20023",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20023",
+      "key": "SEC-358",
+      "fields": {
+        "summary": "Migrate legacy archive backups to the encrypted store",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Migrate legacy archive backups to the encrypted store"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30023",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Archives created before 2024 are still in the old bucket and are not yet encrypted. About 60 percent are copied."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20023/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20024",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20024",
+      "key": "SEC-371",
+      "fields": {
+        "summary": "Add failed-backup alerts to the on-call tool",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Add failed-backup alerts to the on-call tool"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30024",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Alert rule is written and waiting for review."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20024/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,customfield_10010.requestTypePractice,renderedFields",
+      "id": "20025",
+      "self": "https://northwind.atlassian.net/rest/api/3/issue/20025",
+      "key": "SEC-384",
+      "fields": {
+        "summary": "Send Linux server logs to the central log platform",
+        "status": {
+          "self": "https://northwind.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "name": "In Progress",
+          "id": "10004",
+          "statusCategory": {
+            "self": "https://northwind.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "resolution": null,
+        "resolutiondate": null,
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Send Linux server logs to the central log platform"
+                }
+              ]
+            }
+          ]
+        },
+        "comment": {
+          "comments": [
+            {
+              "id": "30025",
+              "author": {
+                "accountId": "712020:0f3d-seed",
+                "displayName": "Sam Rivera"
+              },
+              "body": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Half of the Linux servers are connected."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "created": "2026-12-05T15:00:00.000+0000",
+              "updated": "2026-12-05T15:00:00.000+0000"
+            }
+          ],
+          "self": "https://northwind.atlassian.net/rest/api/3/issue/20025/comment",
+          "maxResults": 1048576,
+          "total": 1,
+          "startAt": 0
+        }
+      }
+    }
+  ],
+  "nextPageToken": "Ch0jU0VDLTE5NA=="
+}

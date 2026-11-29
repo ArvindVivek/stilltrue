@@ -1,0 +1,308 @@
+{
+  "results": [
+    {
+      "id": "10001",
+      "status": "current",
+      "title": "Encryption Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 0,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-10T14:30:00.000Z",
+        "message": "",
+        "number": 1,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind protects customer data and company data with encryption. It applies to all production systems, employee devices and backups, and to every employee and contractor who handles them.</p><h2>Data in transit</h2><p>All connections from customers, partners and the public internet to Northwind services use TLS 1.2 or higher. TLS 1.3 is enabled on all public load balancers. Older protocol versions and weak cipher suites are disabled.</p><p>Traffic between internal services is also encrypted with mutual TLS. Certificates are issued automatically and renewed every 90 days.</p><h2>Data at rest</h2><p>Production databases and object storage are encrypted with AES-256 using keys held in the cloud key management service. Encryption is switched on by default for every new volume and bucket.</p><p>Employee laptops use full-disk encryption (FileVault on Mac, BitLocker on Windows), enforced through device management.</p><h2>Backups</h2><p>All backups are encrypted with AES-256 before they leave the production network. Backup encryption keys are separate from the keys that protect live data, and only the platform team can use them.</p><h2>Key management</h2><p>Encryption keys are created and stored in the cloud key management service. Keys that protect customer data and backups are rotated every 12 months. Key use is logged, and access to keys is limited to the platform team.</p><h2>Exceptions</h2><p>Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10001/Encryption%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10001",
+        "tinyui": "/x/10001"
+      }
+    },
+    {
+      "id": "10002",
+      "status": "current",
+      "title": "Access Control Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 1,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-11T14:30:00.000Z",
+        "message": "",
+        "number": 3,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets who can reach Northwind systems and customer data, and how that access is granted, checked and removed. It applies to all employees, contractors and service accounts.</p><h2>Account provisioning</h2><p>Access is granted through a ticket approved by the person's manager and the system owner. People get the smallest set of permissions their role needs, assigned through role-based groups. Shared accounts are not allowed.</p><h2>Authentication and MFA</h2><p>All business applications use single sign-on. Passwords are at least 14 characters and are checked against lists of known breached passwords.</p><p>MFA is required on all servers and endpoints. Administrator accounts always use MFA.</p><h2>Privileged access</h2><p>Administrators use separate admin accounts, not their daily accounts. Production access goes through the company VPN and a bastion host, and is granted for the time it is needed.</p><h2>Access reviews</h2><p>System owners review who has access to their systems every quarter. Reviews cover employees, contractors and service accounts. Reviewers remove access that is no longer needed, and the results are recorded in Jira.</p><h2>Offboarding</h2><p>When someone leaves, HR tells IT on their last working day, and all of their access is removed within 24 hours. Devices are returned and wiped before they are reused.</p><h2>Exceptions</h2><p>Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10002/Access%2BControl%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10002",
+        "tinyui": "/x/10002"
+      }
+    },
+    {
+      "id": "10003",
+      "status": "current",
+      "title": "Backup and Recovery Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 2,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-12T14:30:00.000Z",
+        "message": "",
+        "number": 2,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind backs up production data and how fast it can be restored. It covers the core platform databases and object storage.</p><h2>Backup schedule</h2><p>Production databases are backed up daily. Each backup is copied to a second region. Object storage keeps previous versions of every file for 35 days, and backups are kept for 35 days.</p><h2>Backup protection</h2><p>Backups live in a separate cloud account with restricted access and deletion protection. Encryption of backups follows the Encryption Policy.</p><h2>Restore testing</h2><p>A restore from backup is tested every quarter, and the time it takes is recorded. A failed test is raised as a Jira ticket and fixed before the next quarter.</p><h2>Recovery objectives</h2><p>The recovery point objective (RPO) for the core platform is 24 hours. The recovery time objective (RTO) is 8 hours.</p><h2>Monitoring backups</h2><p>A failed backup job sends an alert to the on-call engineer, who fixes it the same day.</p><h2>Exceptions</h2><p>Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10003/Backup%2Band%2BRecovery%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10003",
+        "tinyui": "/x/10003"
+      }
+    },
+    {
+      "id": "10004",
+      "status": "current",
+      "title": "Incident Response Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 3,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-13T14:30:00.000Z",
+        "message": "",
+        "number": 1,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind finds, handles and learns from security incidents. It applies to every employee and contractor and to all production systems.</p><h2>Roles</h2><p>The on-call engineer is the incident commander until the security lead takes over. The security lead decides how serious the incident is. The communications lead writes every message to customers.</p><h2>Severity levels</h2><p>SEV1 means customer data is exposed or the whole platform is down. SEV2 means a major feature is down or data may be at risk. SEV3 means a small problem with a workaround.</p><h2>Detection and triage</h2><p>Alerts reach the on-call engineer around the clock. For a SEV1 incident, the on-call engineer acknowledges the alert within 15 minutes and opens a response channel.</p><h2>Customer notification</h2><p>If a breach of customer data is confirmed, Northwind tells the affected customers without undue delay and within 72 hours. Notices go by e-mail to the customer's security contact and say what happened, what data is involved and what Northwind is doing about it.</p><h2>Post-incident review</h2><p>A blameless review is held within 5 business days of every SEV1 and SEV2 incident. Follow-up actions are tracked in Jira until they are closed.</p><h2>Testing the plan</h2><p>The incident response plan is tested with a tabletop exercise at least once a year. The plan is updated with what the exercise showed.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10004/Incident%2BResponse%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10004",
+        "tinyui": "/x/10004"
+      }
+    },
+    {
+      "id": "10005",
+      "status": "current",
+      "title": "Vulnerability Management Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 4,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-14T14:30:00.000Z",
+        "message": "",
+        "number": 3,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind finds and fixes weaknesses in its systems and software. It covers production hosts, container images and the code Northwind writes.</p><h2>Vulnerability scanning</h2><p>Production hosts are scanned for vulnerabilities every week with authenticated scans. Container images are scanned in the build pipeline before release.</p><h2>Patch timelines</h2><p>Critical vulnerabilities are patched within 7 days, high within 30 days and medium within 90 days of a fix being available.</p><h2>Penetration testing</h2><p>An independent firm performs an external penetration test at least once a year. Critical findings are fixed within 14 days, and the fix is checked by a retest.</p><h2>Third-party components</h2><p>Dependency scanning runs on every pull request. A known critical vulnerability in a dependency blocks the release until it is fixed or an exception is approved.</p><h2>Reporting vulnerabilities</h2><p>Anyone can report a vulnerability to security@northwind.example. Northwind acknowledges reports within 3 business days and tells the reporter when the issue is fixed.</p><h2>Exceptions</h2><p>Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10005/Vulnerability%2BManagement%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10005",
+        "tinyui": "/x/10005"
+      }
+    },
+    {
+      "id": "10006",
+      "status": "current",
+      "title": "Vendor Management Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 5,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-15T14:30:00.000Z",
+        "message": "",
+        "number": 2,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind chooses and checks the vendors that handle its data or support its operations.</p><h2>Vendor tiers</h2><p>Tier 1 vendors store or process customer data. Tier 2 vendors support internal operations and have no access to customer data.</p><h2>Due diligence</h2><p>Every Tier 1 vendor gets a security review before a contract is signed. The review covers the vendor's latest independent audit report or a completed security questionnaire, and the findings are recorded.</p><h2>Contracts and subprocessors</h2><p>Contracts with Tier 1 vendors include confidentiality terms and a duty to tell Northwind about a breach within 72 hours. Northwind publishes a list of subprocessors and gives customers 30 days notice before adding a new one.</p><h2>Ongoing monitoring</h2><p>Tier 1 vendors are reassessed once a year. Vendors that no longer meet Northwind's requirements get a remediation plan or are replaced.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10006/Vendor%2BManagement%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10006",
+        "tinyui": "/x/10006"
+      }
+    },
+    {
+      "id": "10007",
+      "status": "current",
+      "title": "Logging and Monitoring Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 6,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-16T14:30:00.000Z",
+        "message": "",
+        "number": 1,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets what Northwind records about its systems and how it watches those records for problems.</p><h2>What is logged</h2><p>Production systems log sign-ins, administrator actions, changes to production configuration and access to customer data stores.</p><h2>Log protection and retention</h2><p>Logs are sent to a central log platform. Security logs are retained for 12 months. Only the security team and on-call engineers can read logs, and no one can edit them.</p><h2>Monitoring and alerting</h2><p>Alerts fire for repeated failed sign-ins, new administrator accounts, changes to firewall rules and unusual data downloads. Alerts go to the on-call engineer. The security team reviews open alerts every business day.</p><h2>Log integrity and time</h2><p>All systems sync their clocks to a trusted time source so events line up across logs.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10007/Logging%2Band%2BMonitoring%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10007",
+        "tinyui": "/x/10007"
+      }
+    },
+    {
+      "id": "10008",
+      "status": "current",
+      "title": "Business Continuity Plan",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 7,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-17T14:30:00.000Z",
+        "message": "",
+        "number": 3,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This plan sets how Northwind keeps its service running, or brings it back, after a major disruption.</p><h2>Critical services</h2><p>The core platform (web app and API) is the critical service, with a recovery time objective of 8 hours. Internal tools are restored after it.</p><h2>Disaster recovery</h2><p>The core platform runs in two availability zones. Backups are copied to a second region so the platform can be rebuilt there. Failover to the second region is tested once a year.</p><h2>Communication during an outage</h2><p>A public status page is updated within 1 hour of a confirmed major outage. Affected customers get an update at least every 4 hours until it is resolved.</p><h2>Plan maintenance</h2><p>The Head of Operations owns this plan and reviews it every year and after every major incident.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10008/Business%2BContinuity%2BPlan",
+        "editui": "/pages/resumedraft.action?draftId=10008",
+        "tinyui": "/x/10008"
+      }
+    },
+    {
+      "id": "10009",
+      "status": "current",
+      "title": "Secure Development Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 8,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-18T14:30:00.000Z",
+        "message": "",
+        "number": 2,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how Northwind builds, tests and releases software. It applies to every engineer and every repository.</p><h2>Code review</h2><p>Every change is reviewed by a second engineer before it is merged. The main branch is protected, so nobody can push to it directly.</p><h2>Automated testing and scanning</h2><p>Unit tests run on every pull request. Static analysis (SAST) runs on all repositories, and dependency scanning runs on every pull request. A failing check blocks the merge.</p><h2>Secrets</h2><p>Secrets are kept in a managed vault, never in source code. Secret scanning runs on every push.</p><h2>Environments</h2><p>Development, staging and production are separate environments with separate access. Production customer data is not copied into development or staging.</p><h2>Release and change management</h2><p>Production changes go through the automated release pipeline. Emergency changes can skip approval but are reviewed within 2 business days.</p><h2>Developer training</h2><p>Engineers complete secure coding training every year.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10009/Secure%2BDevelopment%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10009",
+        "tinyui": "/x/10009"
+      }
+    },
+    {
+      "id": "10010",
+      "status": "current",
+      "title": "Data Retention and Privacy Policy",
+      "spaceId": "98304",
+      "parentId": "10000",
+      "parentType": "page",
+      "position": 9,
+      "authorId": "712020:0f3d-seed",
+      "ownerId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "version": {
+        "createdAt": "2026-11-19T14:30:00.000Z",
+        "message": "",
+        "number": 1,
+        "minorEdit": false,
+        "authorId": "712020:0f3d-seed"
+      },
+      "body": {
+        "storage": {
+          "representation": "storage",
+          "value": "<ac:structured-macro ac:name=\"info\" ac:schema-version=\"1\"><ac:rich-text-body><p>Sample data. Northwind is a made-up company. StillTrue created this page, and Remove sample data deletes it.</p></ac:rich-text-body></ac:structured-macro><h2>Purpose and scope</h2><p>This policy sets how long Northwind keeps data, where it keeps it and how it handles personal data.</p><h2>Retention periods</h2><p>Customer data is kept while the contract is active and deleted within 90 days after it ends. Security logs are kept for 12 months. Backups are kept for 35 days.</p><h2>Deletion requests</h2><p>A customer can ask Northwind to delete their data at any time. Northwind completes the request within 30 days and confirms in writing.</p><h2>Data location</h2><p>Customer data is stored in the United States or the European Union, in the region the customer chooses when the account is created.</p><h2>Personal data</h2><p>Northwind processes personal data only on the customer's instructions and offers a data processing agreement. The Head of Security is the contact for privacy questions.</p><h2>Privacy review</h2><p>A new feature that collects or uses personal data gets a privacy review before release.</p>"
+        }
+      },
+      "_links": {
+        "webui": "/spaces/NWSEC/pages/10010/Data%2BRetention%2Band%2BPrivacy%2BPolicy",
+        "editui": "/pages/resumedraft.action?draftId=10010",
+        "tinyui": "/x/10010"
+      }
+    }
+  ],
+  "_links": {
+    "next": "/wiki/api/v2/spaces/98304/pages?body-format=storage&status=current&limit=10&cursor=eyJpZCI6MTAwMTB9",
+    "base": "https://northwind.atlassian.net/wiki"
+  }
+}

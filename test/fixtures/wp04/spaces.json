@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "id": "98304",
+      "key": "NWSEC",
+      "name": "Northwind Cloud Security",
+      "type": "global",
+      "status": "current",
+      "authorId": "712020:0f3d-seed",
+      "createdAt": "2026-11-02T09:00:00.000Z",
+      "homepageId": "10000",
+      "description": null,
+      "_links": {
+        "webui": "/spaces/NWSEC"
+      }
+    }
+  ],
+  "_links": {
+    "base": "https://northwind.atlassian.net/wiki"
+  }
+}
