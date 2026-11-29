@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ChangeCard } from '../../../src/contracts';
 import {
-  AT_RISK_LOAD_ERROR, CHECK_FAILED, CHECK_START_ERROR, ChangesTab, REOPEN_ERROR, RESOLVE_ERROR, STATED_LIMIT, SWEEP_LOAD_ERROR,
+  AT_RISK_LOAD_ERROR, CHANGES_LOAD_ERROR, CHECK_FAILED, CHECK_START_ERROR, ChangesTab, REOPEN_ERROR, RESOLVE_ERROR, STATED_LIMIT, SWEEP_LOAD_ERROR,
   WORDING_LOAD_ERROR, affectsLine, mergeMoved, sweepLine,
 } from '../../../static/ui/src/hero/ChangesTab';
 import { changeCard, diffData, expectCopyRules, expectNoAccentOnStates, expectNoRawError, impact, wordingCard } from './helpers';
@@ -116,24 +116,102 @@ describe('ChangesTab', () => {
     expectNoAccentOnStates();
   });
 
-  it('shows themed one-liners per list on error, never the raw error, and retries', async () => {
+  it('shows one themed error for the page when neither list loads, never the raw error, and one Try again reloads it all', async () => {
     let fail = true;
-    mockBridge(handlers({
+    const bridge = mockBridge(handlers({
       listChanges: (p) => {
         if (fail) throw new Error('SQLSTATE 42S02 st_change_event');
-        return lists(() => [changeCard()], () => [])(p);
+        return lists(() => [changeCard()], () => [wordingCard()])(p);
+      },
+      getSweepStatus: () => {
+        if (fail) throw new Error('boom');
+        return sweepStatus;
+      },
+    }));
+    render(<ChangesTab />);
+    expect(await screen.findByText(CHANGES_LOAD_ERROR)).toBeInTheDocument();
+    // One error, one retry: not a block per list, and no second primary button beside it.
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(screen.queryByText(AT_RISK_LOAD_ERROR)).toBeNull();
+    expect(screen.queryByText(WORDING_LOAD_ERROR)).toBeNull();
+    expect(screen.queryByText(SWEEP_LOAD_ERROR)).toBeNull();
+    expectNoRawError();
+    expectNoAccentOnStates();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    // The retry shows the page's skeleton in its final layout, then all three loads land.
+    expect(screen.getByRole('heading', { name: 'At risk' })).toBeInTheDocument();
+    expect(screen.getAllByRole('status', { name: 'Loading' })).toHaveLength(3);
+    expect(await within(section('At risk')).findByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+    expect(await within(section('Checked: wording only')).findByRole('button', { name: 'Reopen Initech: Do you enforce MFA?' })).toBeInTheDocument();
+    expect(await screen.findByText(/^Last checked .* \(hourly\): 12 pages and 30 tickets\.$/)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(bridge.calls.filter((c) => c.key === 'listChanges')).toHaveLength(4);
+    expect(bridge.calls.filter((c) => c.key === 'getSweepStatus')).toHaveLength(2);
+  });
+
+  it('keeps the list that loaded and shows a one-line error with Try again in the section that did not', async () => {
+    let fail = true;
+    const bridge = mockBridge(handlers({
+      listChanges: (p) => {
+        if (fail && (p as { list: string }).list === 'at_risk') throw new Error('SQLSTATE 42S02 st_change_event');
+        return lists(() => [changeCard()], () => [wordingCard()])(p);
+      },
+    }));
+    render(<ChangesTab />);
+    const alert = await within(section('At risk')).findByRole('alert');
+    expect(alert).toHaveTextContent(AT_RISK_LOAD_ERROR);
+    expect(alert).not.toHaveAttribute('data-testid', 'kit-error-state'); // a strip in the section, not a centered block
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.queryByText(CHANGES_LOAD_ERROR)).toBeNull();
+    expect(within(section('Checked: wording only')).getByRole('button', { name: 'Reopen Initech: Do you enforce MFA?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeInTheDocument();
+    expectNoRawError();
+    expectNoAccentOnStates();
+    fail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await within(section('At risk')).findByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+    // Only the list that failed was asked for again.
+    expect(bridge.calls.filter((c) => c.key === 'listChanges').map((c) => (c.payload as { list: string }).list).sort()).toEqual(['at_risk', 'at_risk', 'wording_only']);
+  });
+
+  it('does the same for the wording-only list, and the last-check line fails quietly without an alert', async () => {
+    mockBridge(handlers({
+      listChanges: (p) => {
+        if ((p as { list: string }).list === 'wording_only') throw new Error('boom');
+        return [changeCard()];
       },
       getSweepStatus: () => { throw new Error('boom'); },
     }));
     render(<ChangesTab />);
-    expect(await screen.findByText(AT_RISK_LOAD_ERROR)).toBeInTheDocument();
-    expect(await screen.findByText(WORDING_LOAD_ERROR)).toBeInTheDocument();
+    const alert = await within(section('Checked: wording only')).findByRole('alert');
+    expect(alert).toHaveTextContent(WORDING_LOAD_ERROR);
+    expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     expect(await screen.findByText(SWEEP_LOAD_ERROR)).toBeInTheDocument();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(within(section('At risk')).getByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
     expectNoRawError();
-    expectNoAccentOnStates();
-    fail = false;
-    fireEvent.click(within(section('At risk')).getByRole('button', { name: 'Try again' }));
-    expect(await within(section('At risk')).findByText('Why: Legacy archives are now excluded.')).toBeInTheDocument();
+  });
+
+  it('holds a failed list in its skeleton until the other list answers, so no section error flashes before the page error', async () => {
+    const wording = deferred<ChangeCard[]>();
+    mockBridge(handlers({
+      listChanges: (p) => {
+        if ((p as { list: string }).list === 'at_risk') throw new Error('boom');
+        return wording.promise;
+      },
+    }));
+    render(<ChangesTab />);
+    await screen.findByText(/^Last checked /);
+    await waitFor(() => expect(console.error).toHaveBeenCalled()); // the At risk load has failed by now
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(within(section('At risk')).getByRole('status', { name: 'Loading' })).toBeInTheDocument();
+    wording.reject(new Error('boom'));
+    expect(await screen.findByText(CHANGES_LOAD_ERROR)).toBeInTheDocument();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
   });
 
   it('Reopen moves the answer to At risk at once and shows the new task key', async () => {

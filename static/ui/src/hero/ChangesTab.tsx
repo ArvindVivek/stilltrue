@@ -8,12 +8,14 @@ import { token } from '@atlaskit/tokens';
 import type { ChangeCard, ImpactRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
 import { EmptyState, ErrorState, JobProgress, PrimaryButton, type FinishedJob } from '../shared/kitUi';
-import { Bar, SecondaryButton } from '../shared/ui';
+import { Banner, Bar, SecondaryButton } from '../shared/ui';
 import { useResource } from '../shared/useResource';
 import { DiffView } from './DiffView';
 import { dateTimeText, foundText } from './heroText';
 import { InlineError, SectionHeading, TaskLink, VerdictLozenge, cardStyle, subtleText } from './heroUi';
 
+/** Neither list loaded: one error for the page, like every other tab. */
+export const CHANGES_LOAD_ERROR = 'Could not load the changes. Please try again.';
 export const AT_RISK_LOAD_ERROR = 'Could not load the changes at risk. Please try again.';
 export const WORDING_LOAD_ERROR = 'Could not load the wording-only changes. Please try again.';
 export const RESOLVE_ERROR = 'Could not mark this change resolved. Please try again.';
@@ -108,7 +110,14 @@ function ListBody(props: {
   renderCard: (c: ChangeCard) => JSX.Element;
 }): JSX.Element {
   if (props.status === 'loading') return <CardsLoading />;
-  if (props.status === 'error') return <ErrorState title={props.errorText} onRetry={props.onRetry} />;
+  // One list failed and the other loaded: a strip in this section, so the list that did load keeps the page.
+  if (props.status === 'error') {
+    return (
+      <Banner tone="danger" role="alert" action={<SecondaryButton onClick={props.onRetry}>Try again</SecondaryButton>}>
+        {props.errorText}
+      </Banner>
+    );
+  }
   if (props.cards.length === 0) {
     if (!props.quietEmpty) return <EmptyState title={props.empty.title} body={props.empty.body} />;
     return (
@@ -208,6 +217,18 @@ export function ChangesTab(): JSX.Element {
     sweep.refresh();
   };
 
+  // When neither list loads, the page shows one error with one Try again, not an error block per list.
+  const bothFailed = atRisk.status === 'error' && wording.status === 'error';
+  const reloadAll = (): void => {
+    atRisk.reload();
+    wording.reload();
+    if (sweep.status === 'error') sweep.reload();
+  };
+  // A list that failed keeps its skeleton until the other list answers, so a section error never shows for a
+  // moment and then jumps to the page error.
+  const listsSettled = atRisk.status !== 'loading' && wording.status !== 'loading';
+  const shown = (status: 'loading' | 'error' | 'ready'): 'loading' | 'error' | 'ready' => (status === 'error' && !listsSettled ? 'loading' : status);
+
   const movedIds = new Set(moved.map((m) => m.impact.impactId));
   const atRiskCards = atRisk.status === 'ready' ? mergeMoved(atRisk.data, moved).filter((c) => !resolved.includes(c.changeEventId)) : [];
   const wordingCards = wording.status === 'ready'
@@ -259,6 +280,8 @@ export function ChangesTab(): JSX.Element {
     </article>
   );
 
+  if (bothFailed) return <ErrorState title={CHANGES_LOAD_ERROR} onRetry={reloadAll} />;
+
   return (
     <div style={{ display: 'grid', gap: token('space.300') }}>
       {diffId ? <DiffView changeEventId={diffId} onClose={() => setDiffId(null)} /> : null}
@@ -288,7 +311,7 @@ export function ChangesTab(): JSX.Element {
             {atRiskCards.length > 0 ? <span style={subtleText}>{affectsLine(atRiskCards)}</span> : null}
           </div>
           <ListBody
-            status={atRisk.status}
+            status={shown(atRisk.status)}
             cards={atRiskCards}
             errorText={AT_RISK_LOAD_ERROR}
             onRetry={atRisk.reload}
@@ -312,7 +335,7 @@ export function ChangesTab(): JSX.Element {
             </div>
           ) : null}
           <ListBody
-            status={wording.status}
+            status={shown(wording.status)}
             cards={wordingCards}
             errorText={WORDING_LOAD_ERROR}
             onRetry={wording.reload}
