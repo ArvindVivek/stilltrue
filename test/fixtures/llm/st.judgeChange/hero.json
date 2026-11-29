@@ -1,0 +1,1 @@
+{ "data": { "verdict": "no_longer_true", "reason": "The new text adds an exception: legacy archives created before 2024 are not encrypted, contradicting 'All backups are encrypted.' It also drops the explicit AES-256 mention. The 12-month key rotation is unchanged." } }

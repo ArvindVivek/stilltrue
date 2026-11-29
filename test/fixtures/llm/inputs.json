@@ -1,0 +1,69 @@
+{
+  "_note": "Inputs for the five AI calls, shared by test/ai and the eval spike (eval/run-local.ts spike). The happy and hero replies in st.*/ folders were recorded from the live spike on 2026-11-28 (Haiku 5.5 at effort low, Sonnet 5.5 at effort medium); draft/abstain and judgeChange/cosmetic are hand-written. The judge input carries a customer on purpose: judgeUser must ignore it.",
+  "question": "Are backups encrypted at rest?",
+  "candidates": [
+    {
+      "ref": { "id": "P:enc-backups", "kind": "policy", "title": "Encryption Policy › Backups", "text": "All backups are encrypted with AES-256 at rest. Backup encryption keys are stored in the cloud key management service and rotated every 12 months." },
+      "score": 9.1,
+      "snippet": "Backups: All backups are encrypted with AES-256 at rest. Backup encryption keys are stored in the cloud key management service and rotated every 12 months."
+    },
+    {
+      "ref": { "id": "P:bcp-schedule", "kind": "policy", "title": "Backup and Recovery › Schedule", "text": "Production databases are backed up every 6 hours. Backups are kept for 35 days in a second region." },
+      "score": 6.4,
+      "snippet": "Schedule: Production databases are backed up every 6 hours. Backups are kept for 35 days in a second region."
+    },
+    {
+      "ref": { "id": "T:SEC-207", "kind": "done_work", "title": "SEC-207 Enable encryption for backup storage buckets", "text": "Turned on default AES-256 encryption for every backup storage bucket and verified it with a storage audit. Resolution: Done." },
+      "score": 5.8,
+      "snippet": "SEC-207 Enable encryption for backup storage buckets: Turned on default AES-256 encryption for every backup storage bucket and verified it with a storage audit."
+    },
+    {
+      "ref": { "id": "P:acc-mfa", "kind": "policy", "title": "Access Control › Multi-factor authentication", "text": "MFA is required on all servers and endpoints." },
+      "score": 1.2,
+      "snippet": "Multi-factor authentication: MFA is required on all servers and endpoints."
+    }
+  ],
+  "claims": [
+    { "id": "cl-1", "text": "All backups are encrypted with AES-256 at rest.", "citeIds": ["P:enc-backups", "T:SEC-207"] },
+    { "id": "cl-2", "text": "Backup encryption keys are rotated every 12 months.", "citeIds": ["P:enc-backups"] },
+    { "id": "cl-3", "text": "Backups are kept for one year.", "citeIds": ["P:bcp-schedule"] }
+  ],
+  "judge": {
+    "customer": "Globex",
+    "alsoSentTo": ["Initech"],
+    "sentOn": "2026-12-02",
+    "answerTextSent": "Yes. All backups are encrypted with AES-256 at rest, and backup encryption keys are rotated every 12 months.",
+    "claims": ["All backups are encrypted with AES-256 at rest.", "Backup encryption keys are rotated every 12 months."],
+    "citedBefore": ["All backups are encrypted with AES-256 at rest. Backup encryption keys are stored in the cloud key management service and rotated every 12 months."],
+    "changes": [
+      {
+        "anchor": "backups",
+        "heading": "Backups",
+        "section": "Encryption Policy › Backups",
+        "kind": "edited",
+        "oldText": "All backups are encrypted with AES-256 at rest. Backup encryption keys are stored in the cloud key management service and rotated every 12 months.",
+        "newText": "Backups are encrypted, except legacy archives created before 2024. Backup encryption keys are stored in the cloud key management service and rotated every 12 months."
+      }
+    ]
+  },
+  "judgeCosmetic": {
+    "sentOn": "2026-12-02",
+    "answerTextSent": "Yes. All backups are encrypted with AES-256 at rest, and backup encryption keys are rotated every 12 months.",
+    "claims": ["All backups are encrypted with AES-256 at rest."],
+    "citedBefore": ["All backups are encrypted with AES-256 at rest."],
+    "changes": [
+      {
+        "anchor": "backups",
+        "heading": "Backups",
+        "section": "Encryption Policy › Backups",
+        "kind": "edited",
+        "oldText": "All backups are encrypted with AES-256 at rest.",
+        "newText": "All backups are encrypted at rest with AES-256."
+      }
+    ]
+  },
+  "fix": {
+    "oldAnswer": "Yes. All backups are encrypted with AES-256 at rest, and backup encryption keys are rotated every 12 months.",
+    "newSourceText": "Backups are encrypted, except legacy archives created before 2024. Backup encryption keys are stored in the cloud key management service and rotated every 12 months."
+  }
+}

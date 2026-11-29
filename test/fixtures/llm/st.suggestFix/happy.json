@@ -1,0 +1,1 @@
+{ "data": { "answer": "Partially. Backups are encrypted, except legacy archives created before 2024. Backup encryption keys are stored in the cloud key management service and rotated every 12 months." } }

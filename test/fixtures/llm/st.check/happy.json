@@ -1,0 +1,9 @@
+{
+  "data": {
+    "results": [
+      { "claimId": "c1", "kept": true, "reason": "S1 states all backups are encrypted with AES-256 at rest; S2 corroborates default AES-256 on backup buckets." },
+      { "claimId": "c2", "kept": true, "reason": "S1 says backup encryption keys are rotated every 12 months." },
+      { "claimId": "c3", "kept": false, "reason": "S3 says backups are kept for 35 days, not one year." }
+    ]
+  }
+}

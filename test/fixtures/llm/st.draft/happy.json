@@ -1,0 +1,11 @@
+{
+  "data": {
+    "abstain": false,
+    "answer": "Yes. All backups are encrypted with AES-256 at rest, and backup encryption keys are stored in the cloud key management service and rotated every 12 months. Default AES-256 encryption was also enabled on every backup storage bucket and verified with a storage audit.",
+    "claims": [
+      { "text": "All backups are encrypted with AES-256 at rest.", "citeIds": ["S1"] },
+      { "text": "Backup encryption keys are stored in the cloud key management service and rotated every 12 months.", "citeIds": ["S1"] },
+      { "text": "Default AES-256 encryption was enabled on every backup storage bucket and verified with a storage audit.", "citeIds": ["S2"] }
+    ]
+  }
+}
