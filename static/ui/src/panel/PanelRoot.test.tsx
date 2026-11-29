@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { AlertCard } from '../../../../src/contracts';
 import { deferred, mockBridge, mockNavigator, panelData, resetBridge, sentRow } from '../shared/testing';
 import PanelRoot, { LOAD_ERROR } from './PanelRoot';
+import { DRAFT_START_ERROR, LIMIT_STILL_WORKS, PASTE_HINT } from './PasteBox';
 
 // The hero and record components belong to other work packages; the panel is tested against their props.
 vi.mock('../hero/AtRiskAlert', () => ({
@@ -115,6 +116,51 @@ describe('PanelRoot', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Q one' } });
     fireEvent.click(screen.getByRole('button', { name: 'Draft answers' }));
     expect(await screen.findByText(/This sample has used today's AI limit\./)).toBeInTheDocument();
+  });
+
+  it('keeps the paste box and its text at the limit, turns Draft off, and says what still works and when it resets', async () => {
+    const resetsAt = '2026-12-11T00:00:00.000Z';
+    const time = new Date(resetsAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    const { calls } = mockBridge({
+      getPanel: () => panelData(),
+      importQuestions: () => ({ reviewId: 'r1', count: 1, warnings: [] }),
+      startDraft: () => ({ limit: true }),
+      'kit.limits': () => ({ aiOn: true, usedTokens: 5, dailyLimit: 5, resetsAt }),
+    });
+    render(<PanelRoot issueKey="DEAL-1" />);
+    await screen.findByText('Draft answers');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Q one' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Draft answers' }));
+    expect(await screen.findByText(`This sample has used today's AI limit. Everything else still works. The limit resets at ${time}.`)).toBeInTheDocument();
+    expect(screen.getByText(LIMIT_STILL_WORKS)).toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveValue('Q one');
+    expect(screen.getByText(PASTE_HINT)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Draft answers' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Record answers you already sent' })).toBeInTheDocument();
+    expect(calls.filter((c) => c.key === 'startDraft')).toHaveLength(1);
+  });
+
+  it('retries a failed draft start from the error line', async () => {
+    let fail = true;
+    mockBridge({
+      getPanel: () => panelData(),
+      importQuestions: () => {
+        if (fail) throw new Error('ECONNRESET internal');
+        return { reviewId: 'r1', count: 1, warnings: [] };
+      },
+      startDraft: () => ({ jobId: 'j1' }),
+      'kit.getJob': () => ({ status: 'running', step: 1, total: 4, message: 'Drafting answers' }),
+    });
+    render(<PanelRoot issueKey="DEAL-1" />);
+    await screen.findByText('Draft answers');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Q one' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Draft answers' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(DRAFT_START_ERROR);
+    fail = false;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('shows a themed error when the import fails', async () => {

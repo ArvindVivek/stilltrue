@@ -3,12 +3,17 @@ import { useRef, useState, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
 import Textarea from '@atlaskit/textarea';
 import { call } from '../shared/api';
-import { ErrorState, PrimaryButton } from '../shared/kitUi';
-import { LinkButton, SecondaryButton, mutedText } from '../shared/ui';
+import { AiLimitNote } from '../shared/AiLimitNote';
+import { PrimaryButton } from '../shared/kitUi';
+import { Banner, LinkButton, SecondaryButton, mutedText } from '../shared/ui';
 
 export const PASTE_HINT = 'Paste a column from Excel or Google Sheets, one question per line, or upload a CSV.';
 export const SEND_DISCLOSURE =
   "We send each question and the policy text we found to Anthropic's Claude to write the draft. Nothing is sent until you press Draft.";
+export const DRAFT_START_ERROR = 'Something went wrong starting the draft. Try again.';
+/** What still works on the panel once today's AI limit is used (shown under the kit's limit message). */
+export const LIMIT_STILL_WORKS =
+  'Drafting is paused until then, and your questions stay in the box. Recording answers you already sent still works, and sent answers are still watched.';
 
 export interface PasteBoxProps {
   issueKey: string;
@@ -16,6 +21,8 @@ export interface PasteBoxProps {
   onDrafting: (reviewId: string, jobId: string, warnings: string[]) => void;
   onLimit: () => void;
   onRecordSent: () => void;
+  /** Today's AI limit is used: the box keeps its place and its text, Draft is off, and a note says what still works. */
+  limited?: boolean;
 }
 
 export function PasteBox(props: PasteBoxProps): JSX.Element {
@@ -66,8 +73,9 @@ export function PasteBox(props: PasteBoxProps): JSX.Element {
           setFormat('auto');
         }}
       />
+      {props.limited ? <AiLimitNote stillWorks={LIMIT_STILL_WORKS} /> : null}
       <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'center', flexWrap: 'wrap' }}>
-        <PrimaryButton onClick={() => void draft()} disabled={busy || text.trim() === ''}>Draft answers</PrimaryButton>
+        <PrimaryButton onClick={() => void draft()} disabled={busy || props.limited === true || text.trim() === ''}>Draft answers</PrimaryButton>
         <SecondaryButton onClick={() => fileRef.current?.click()}>Upload a CSV</SecondaryButton>
         <input
           ref={fileRef}
@@ -78,7 +86,9 @@ export function PasteBox(props: PasteBoxProps): JSX.Element {
           onChange={(e) => void onFile(e.currentTarget.files?.[0])}
         />
       </div>
-      {failed ? <ErrorState title="Something went wrong starting the draft. Try again." onRetry={() => void draft()} /> : null}
+      {failed ? (
+        <Banner tone="danger" role="alert" action={<SecondaryButton onClick={() => void draft()}>Try again</SecondaryButton>}>{DRAFT_START_ERROR}</Banner>
+      ) : null}
       <div style={mutedText}>{SEND_DISCLOSURE}</div>
       <div style={mutedText}>
         Already sent answers to this customer? <LinkButton onClick={props.onRecordSent}>Record answers you already sent</LinkButton>

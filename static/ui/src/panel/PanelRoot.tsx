@@ -4,11 +4,11 @@ import { useState, type JSX, type ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { PanelData } from '../../../../src/contracts';
 import { call, isNotAvailable } from '../shared/api';
-import { countsLine } from '../shared/format';
-import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton, SampleLimitReached } from '../shared/kitUi';
+import { countsLine, plural } from '../shared/format';
+import { EmptyState, ErrorState, JobProgress, PrimaryButton } from '../shared/kitUi';
 import { openApp } from '../shared/nav';
 import { useResource } from '../shared/useResource';
-import { SampleLozenge, SecondaryButton, mutedText } from '../shared/ui';
+import { Banner, PanelSkeleton, SampleLozenge, SecondaryButton, mutedText } from '../shared/ui';
 import { AtRiskAlert } from '../hero/AtRiskAlert';
 import { DiffView } from '../hero/DiffView';
 import { RecordSent } from '../record/RecordSent';
@@ -27,11 +27,27 @@ export function askExpertsText(experts: NonNullable<PanelData['askExperts']>): s
 
 function Header(props: { customer: string | null; sample: boolean }): JSX.Element {
   return (
-    <header style={{ display: 'flex', alignItems: 'center', gap: token('space.100'), marginBottom: token('space.150') }}>
-      <h1 style={{ font: token('font.heading.small'), margin: 0 }}>StillTrue</h1>
+    // Jira already titles the panel, so the name is one small line that also says which customer this is.
+    <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100'), marginBottom: token('space.150') }}>
+      <h1 style={{ font: token('font.heading.xsmall'), margin: 0 }}>StillTrue</h1>
       {props.customer ? <span style={{ color: token('color.text.subtle') }}>{props.customer}</span> : null}
       {props.sample ? <SampleLozenge /> : null}
     </header>
+  );
+}
+
+/** The three counts as one thin bar, so the split shows at a glance. The words above it carry the meaning. */
+function CountsBar(props: { counts: NonNullable<PanelData['counts']> }): JSX.Element {
+  // The same three colors as the status icons: green, blue and gray.
+  const parts: { n: number; color: string }[] = [
+    { n: props.counts.supported, color: token('color.background.success.bold') },
+    { n: props.counts.policy_only, color: token('color.background.information.bold') },
+    { n: props.counts.no_evidence, color: token('color.background.accent.gray.subtle') },
+  ];
+  return (
+    <div aria-hidden="true" style={{ display: 'flex', gap: 2, height: 8, borderRadius: token('radius.small'), overflow: 'hidden' }}>
+      {parts.filter((p) => p.n > 0).map((p) => <div key={p.color} style={{ flexGrow: p.n, flexBasis: 0, background: p.color }} />)}
+    </div>
   );
 }
 
@@ -57,7 +73,7 @@ export default function PanelRoot(props: { issueKey: string }): JSX.Element {
   if (res.status === 'loading') {
     return (
       <Frame>
-        <LoadingState layout="list" rows={4} />
+        <PanelSkeleton />
       </Frame>
     );
   }
@@ -147,23 +163,32 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
         {alert}
         {state.localJob?.warnings.map((w) => <div key={w} style={mutedText}>{w}</div>)}
         {state.draftFailed ? (
-          <ErrorState
-            title="Drafting stopped before it finished. Try again."
-            onRetry={() => {
-              if (!reviewId) return;
-              state.setDraftFailed(false);
-              call('startDraft', { reviewId }).then(
-                (r) => {
-                  if ('limit' in r) state.setLimit(true);
-                  else state.setLocalJob({ reviewId, jobId: r.jobId, warnings: [] });
-                },
-                (e: unknown) => {
-                  console.error('StillTrue: restart draft failed', e);
-                  state.setDraftFailed(true);
-                },
-              );
-            }}
-          />
+          <Banner
+            tone="danger"
+            role="alert"
+            action={
+              <SecondaryButton
+                onClick={() => {
+                  if (!reviewId) return;
+                  state.setDraftFailed(false);
+                  call('startDraft', { reviewId }).then(
+                    (r) => {
+                      if ('limit' in r) state.setLimit(true);
+                      else state.setLocalJob({ reviewId, jobId: r.jobId, warnings: [] });
+                    },
+                    (e: unknown) => {
+                      console.error('StillTrue: restart draft failed', e);
+                      state.setDraftFailed(true);
+                    },
+                  );
+                }}
+              >
+                Try again
+              </SecondaryButton>
+            }
+          >
+            Drafting stopped before it finished. Try again.
+          </Banner>
         ) : (
           <JobProgress
             key={activeJobId}
@@ -179,17 +204,22 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
             }}
           />
         )}
-        <LoadingState layout="list" rows={5} />
+        {state.draftFailed ? null : <PanelSkeleton />}
       </div>,
     );
   }
 
   if (data.counts) {
     const needExpert = data.counts.no_evidence;
+    const total = data.counts.supported + data.counts.policy_only + data.counts.no_evidence;
     return frame(
       <div style={{ display: 'grid', gap: token('space.150') }}>
         {alert}
-        <div style={{ font: token('font.heading.xsmall') }}>{countsLine(data.counts)}</div>
+        <div style={{ display: 'grid', gap: token('space.075') }}>
+          <div style={mutedText}>{`${plural(total, 'answer', 'answers')} drafted. Check and approve them in the full grid, then export.`}</div>
+          <div style={{ font: token('font.heading.small') }}>{countsLine(data.counts)}</div>
+          <CountsBar counts={data.counts} />
+        </div>
         {needExpert > 0 ? (
           <div style={{ color: token('color.text.subtle') }}>
             {needExpert === 1 ? '1 question needs an expert.' : `${needExpert} questions need an expert.`}{' '}
@@ -206,20 +236,18 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
   return frame(
     <div style={{ display: 'grid', gap: token('space.150') }}>
       {alert}
-      {state.limit ? (
-        <SampleLimitReached />
-      ) : (
-        <PasteBox
-          issueKey={issueKey}
-          onLimit={() => state.setLimit(true)}
-          onDrafting={(reviewId, jobId, warnings) => {
-            state.setFinishedJob(null);
-            state.setDraftFailed(false);
-            state.setLocalJob({ reviewId, jobId, warnings });
-          }}
-          onRecordSent={() => state.setOverlay({ kind: 'record' })}
-        />
-      )}
+      {/* At the AI limit the paste box keeps its place and its text; it turns Draft off and says what still works. */}
+      <PasteBox
+        issueKey={issueKey}
+        limited={state.limit}
+        onLimit={() => state.setLimit(true)}
+        onDrafting={(reviewId, jobId, warnings) => {
+          state.setFinishedJob(null);
+          state.setDraftFailed(false);
+          state.setLocalJob({ reviewId, jobId, warnings });
+        }}
+        onRecordSent={() => state.setOverlay({ kind: 'record' })}
+      />
     </div>,
   );
 }
