@@ -44,6 +44,8 @@ const recordFill = [click(/Record answers you already sent/), fill(/Question and
 const panel = (name, state, steps = [], extra = {}) => ({ name: `panel-${name}`, q: { module: 'panel', state }, width: PANEL, steps, ...extra });
 const app = (name, state, steps = [], extra = {}) => ({ name: `app-${name}`, q: { module: 'app', state, ...(extra.path ? { path: extra.path } : {}) }, steps, ...extra });
 const gridPath = { path: '/review/r-globex' };
+/** Setup, with the second who-to-ask row switched from the chosen person to its search box. */
+const people = [tab('Setup'), click(/^Person 2: /)];
 
 const SCENES = [
   // Issue panel (design screen A)
@@ -88,6 +90,7 @@ const SCENES = [
   app('changes-narrow', '', [tab('Changes')], { width: NARROW }),
   app('changes-loading', 'loading', [tab('Changes')], { loading: true }),
   app('changes-error', 'error', [tab('Changes')]),
+  app('changes-list-error', 'list-error', [tab('Changes')]),
   app('changes-empty', 'empty', [tab('Changes')]),
   app('changes-diff', '', [tab('Changes'), click(/See the change/)]),
   app('changes-diff-narrow', '', [tab('Changes'), click(/See the change/)], { width: NARROW }),
@@ -121,6 +124,12 @@ const SCENES = [
   app('setup-save-error', 'save-error', [tab('Setup'), click(/Save setup/), wait(400)]),
   app('setup-job-running', 'running', [tab('Setup'), click(/Re-index/), wait(500)]),
   app('setup-job-failed', 'job-failed', [tab('Setup'), click(/Re-index/), wait(1500)]),
+  // Who to ask: the people picker, open on the second row (the wait covers the pause before a search and the answer)
+  app('setup-people', '', [...people, fill(/^Person 2$/, 'dan'), wait(900)]),
+  app('setup-people-narrow', '', [...people, fill(/^Person 2$/, 'dan'), wait(900)], { width: NARROW }),
+  app('setup-people-none', '', [...people, fill(/^Person 2$/, 'zed'), wait(900)]),
+  app('setup-people-loading', 'people-loading', [...people, fill(/^Person 2$/, 'dan'), wait(600)]),
+  app('setup-people-error', 'people-error', [...people, fill(/^Person 2$/, 'dan'), wait(900)]),
 ];
 
 /** Runs in the page: text runs under the bar (WCAG ratio against the real rendered background) and cut-off text. */

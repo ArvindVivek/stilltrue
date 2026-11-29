@@ -5,7 +5,7 @@
 //   &issue=DEAL-12      the issue the panel is on
 //   &path=/setup        the app deep link (as Forge passes it)
 //   &state=<name>       see STATES below
-import type { AlertCard, ChangeCard, DiffData, GridRow, PanelData, ProofView, RecordProposal, ResolverKey, ResolverMap, ReviewSummary, SentRow, SetupData } from '../../../../src/contracts';
+import type { AlertCard, ChangeCard, DiffData, GridRow, PanelData, ProofView, RecordProposal, ResolverKey, ResolverMap, ReviewSummary, SentRow, SetupData, UserOption } from '../../../../src/contracts';
 
 /** What each ?state= does. '' is the normal data. */
 export const STATES = [
@@ -18,6 +18,9 @@ export const STATES = [
   'running', // background jobs start and never finish
   'job-failed', // background jobs end as failed
   'save-error', // every save or action fails, reads still work
+  'list-error', // Changes: the At risk list fails, the rest of the page loads
+  'people-loading', // Setup: the people search never answers, so its skeleton stays
+  'people-error', // Setup: the people search fails
   'grid-empty', // a review with no questions
   'notsetup', // panel: setup not done
   'notavailable', // panel: the viewer cannot see the issue
@@ -49,9 +52,12 @@ const jira = (key: string, summary: string): { kind: 'done_work'; label: string;
 
 const COUNTS = { supported: 5, policy_only: 2, no_evidence: 1 };
 
+// One sample story across the screens: the Backup Policy change puts 2 Globex answers and 1 Initech answer at risk, and
+// the SEC-142 ticket puts 1 more Initech answer at risk. So Reviews says 4 at risk (2 + 2), Changes says "2 changes
+// affect 4 sent answers", and the panel for Globex shows 5 sent answers with 2 of them at risk.
 const REVIEWS: ReviewSummary[] = [
-  { id: 'r-globex', issueKey: 'DEAL-12', customer: 'Globex Corporation', createdAt: '2026-12-01T10:00:00Z', counts: COUNTS, sentCount: 8, atRisk: 3, issueStatus: 'Sent to customer', lastExportedAt: '2026-12-02T15:30:00Z' },
-  { id: 'r-initech', issueKey: 'DEAL-14', customer: 'Initech', createdAt: '2026-12-03T09:00:00Z', counts: { supported: 9, policy_only: 1, no_evidence: 0 }, sentCount: 10, atRisk: 0, issueStatus: 'In progress', lastExportedAt: '2026-12-04T11:00:00Z' },
+  { id: 'r-globex', issueKey: 'DEAL-12', customer: 'Globex Corporation', createdAt: '2026-12-01T10:00:00Z', counts: COUNTS, sentCount: 5, atRisk: 2, issueStatus: 'Sent to customer', lastExportedAt: '2026-12-02T15:30:00Z' },
+  { id: 'r-initech', issueKey: 'DEAL-14', customer: 'Initech', createdAt: '2026-12-03T09:00:00Z', counts: { supported: 9, policy_only: 1, no_evidence: 0 }, sentCount: 10, atRisk: 2, issueStatus: 'Done', lastExportedAt: '2026-12-04T11:00:00Z' },
   { id: 'r-umbrella', issueKey: 'DEAL-19', customer: 'Umbrella Logistics International Holdings', createdAt: '2026-12-05T09:00:00Z', counts: { supported: 0, policy_only: 0, no_evidence: 0 }, sentCount: 0, atRisk: 0, issueStatus: null, lastExportedAt: null },
 ];
 
@@ -76,6 +82,7 @@ const ALERT: AlertCard = {
 
 const SENT_ROWS: SentRow[] = [
   { sentAnswerId: 's1', question: 'How often are backups taken and how long are they kept?', answer: 'Backups run daily and are kept for 35 days.', chips: [wiki('Backup Policy > Retention', 'retention')], state: 'at_risk', verdict: 'no_longer_true', origin: 'export', sentOn: '2026-12-02', reason: 'The page now says backups are kept for 14 days, not 35.' },
+  { sentAnswerId: 's5', question: 'Are backups tested, and how often?', answer: 'Restores are tested every quarter.', chips: [wiki('Backup Policy > Restore tests', 'restore-tests')], state: 'at_risk', verdict: 'needs_review', origin: 'export', sentOn: '2026-12-02', reason: 'The page no longer mentions restore tests.' },
   { sentAnswerId: 's2', question: 'Do you encrypt customer data at rest?', answer: 'Yes. All customer data is encrypted at rest with AES-256.', chips: [wiki('Encryption Policy > At rest', 'at-rest'), jira('SEC-118', 'Rotate backup keys')], state: 'ok', verdict: null, origin: 'export', sentOn: '2026-12-02' },
   { sentAnswerId: 's3', question: 'Do you require multi-factor authentication for all employees?', answer: 'Yes, MFA is required for every employee account.', chips: [wiki('Access Control Policy > MFA', 'mfa')], state: 'ok', verdict: null, origin: 'recorded', sentOn: '2026-11-20' },
   { sentAnswerId: 's4', question: 'Where is customer data hosted?', answer: 'In AWS eu-west-1.', chips: [wiki('Hosting Standard', 'hosting')], state: 'resolved', verdict: 'needs_review', origin: 'export', sentOn: '2026-11-25', resolvedOn: '2026-12-06', oldAnswer: 'In AWS eu-west-1 and eu-central-1.' },
@@ -87,13 +94,13 @@ const CHANGES_AT_RISK: ChangeCard[] = [
     impacts: [
       { impactId: 'i1', customer: 'Globex Corporation', question: 'How often are backups taken and how long are they kept?', answerSent: 'Backups run daily and are kept for 35 days.', verdict: 'no_longer_true', reason: 'The page now says backups are kept for 14 days, not 35.', ruleUpgraded: false, suggested: 'Backups run daily and are kept for 14 days.', taskKey: 'DEAL-31' },
       { impactId: 'i2', customer: 'Initech', question: 'What is your backup retention period?', answerSent: 'Daily backups are kept for 35 days.', verdict: 'needs_review', reason: 'The sentence was reworded, and the number of days went from 35 to 14.', ruleUpgraded: true, suggested: null, taskKey: null },
-      { impactId: 'i3', customer: 'Umbrella Logistics International Holdings', question: 'Are backups tested, and how often?', answerSent: 'Restores are tested every quarter.', verdict: 'needs_review', reason: 'The page no longer mentions restore tests.', ruleUpgraded: false, suggested: null, taskKey: 'DEAL-33' },
+      { impactId: 'i3', customer: 'Globex Corporation', question: 'Are backups tested, and how often?', answerSent: 'Restores are tested every quarter.', verdict: 'needs_review', reason: 'The page no longer mentions restore tests.', ruleUpgraded: false, suggested: null, taskKey: 'DEAL-31' },
     ],
   },
   {
     changeEventId: 'c2', sourceTitle: 'SEC-142 Breach notification runbook', sourceKind: 'ticket', detectedAt: iso(5 * HOUR), detectedBy: 'sweep', delayMs: 41 * 60_000,
     impacts: [
-      { impactId: 'i4', customer: 'Globex Corporation', question: 'How quickly are customers told about a confirmed breach?', answerSent: 'Affected customers are notified within 72 hours.', verdict: 'needs_review', reason: 'The ticket was reopened after the runbook was found out of date.', ruleUpgraded: false, suggested: null, taskKey: null },
+      { impactId: 'i4', customer: 'Initech', question: 'How quickly are customers told about a confirmed breach?', answerSent: 'Affected customers are notified within 72 hours.', verdict: 'needs_review', reason: 'The ticket was reopened after the runbook was found out of date.', ruleUpgraded: false, suggested: null, taskKey: null },
     ],
   },
 ];
@@ -138,9 +145,36 @@ const PROOF: ProofView = {
   ],
 };
 
+/** The people the mock Jira knows. Every name is made up. Dana Lee is who the grid and the panel say to ask about hosting. */
+export const PEOPLE: UserOption[] = [
+  { accountId: 'mock-sam-okafor', displayName: 'Sam Okafor' },
+  { accountId: 'mock-dana-lee', displayName: 'Dana Lee' },
+  { accountId: 'mock-daniel-ortiz', displayName: 'Daniel Ortiz' },
+  { accountId: 'mock-danielle-moreau', displayName: 'Danielle Moreau' },
+  { accountId: 'mock-priya-raman', displayName: 'Priya Raman' },
+  { accountId: 'mock-marcus-chen', displayName: 'Marcus Chen' },
+  { accountId: 'mock-aiko-tanaka', displayName: 'Aiko Tanaka' },
+  { accountId: 'mock-noor-haddad', displayName: 'Noor Haddad' },
+];
+
+const nameOf = (accountId: string): string | null => PEOPLE.find((p) => p.accountId === accountId)?.displayName ?? null;
+
+/** Like Jira's search: the start of the name or of any word in it, in any case. */
+export function searchPeople(query: string): UserOption[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return PEOPLE.filter((p) => {
+    const name = p.displayName.toLowerCase();
+    return name.startsWith(q) || name.split(/\s+/).some((word) => word.startsWith(q));
+  });
+}
+
 const SETUP: SetupData = {
   spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL',
-  expertMap: [{ keyword: 'encryption', accountId: '5b10ac8d82e05b22cc7d4ef5' }, { keyword: 'hosting', accountId: '712020:6c0c2a1e-93d1-4a7e' }],
+  expertMap: [
+    { keyword: 'encryption', accountId: 'mock-sam-okafor', displayName: 'Sam Okafor' },
+    { keyword: 'hosting', accountId: 'mock-dana-lee', displayName: 'Dana Lee' },
+  ],
   index: { pages: 12, sections: 64, tickets: 30, at: iso(3 * HOUR) }, provider: 'claude', sampleLoaded: true,
 };
 
@@ -229,7 +263,9 @@ const handlers: Handlers = {
     if (s === 'empty') return { spaces: [], projectKey: null, dealProjectKey: null, expertMap: [], index: { pages: 0, sections: 0, tickets: 0, at: null }, provider: 'claude', sampleLoaded: false };
     return { ...SETUP, provider: s === 'ai-off' ? 'off' : 'claude' };
   },
-  saveSetup: (p) => ({ ...SETUP, spaces: p.spaces, projectKey: p.projectKey, dealProjectKey: p.dealProjectKey, expertMap: p.expertMap }),
+  // Like the real resolver: the screen sends account ids, and the answer carries each person's name.
+  saveSetup: (p) => ({ ...SETUP, spaces: p.spaces, projectKey: p.projectKey, dealProjectKey: p.dealProjectKey, expertMap: p.expertMap.map((e) => ({ keyword: e.keyword, accountId: e.accountId, displayName: nameOf(e.accountId) })) }),
+  searchUsers: (p) => searchPeople(p.query),
   reindex: () => startJob('index'),
   loadSample: () => startJob('sample'),
   removeSample: () => startJob('sample'),
@@ -248,6 +284,9 @@ export async function mockInvoke(key: string, payload: unknown, state: MockState
   if (!(key in handlers)) throw new Error(`mock: no handler for ${key}`);
   const k = key as ResolverKey;
   if (state === 'save-error' && SAVE_KEYS.includes(k)) throw new Error(`mock: ${key} failed on purpose`);
+  if (k === 'listChanges' && state === 'list-error' && (payload as { list?: string }).list === 'at_risk') throw new Error(`mock: ${key} failed on purpose`);
+  if (k === 'searchUsers' && state === 'people-loading') return hang();
+  if (k === 'searchUsers' && state === 'people-error') throw new Error(`mock: ${key} failed on purpose`);
   const h = handlers[k] as (p: unknown, s: MockState) => unknown;
   return h(payload, state);
 }
