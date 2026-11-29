@@ -1,0 +1,9 @@
+Control ID,Control Question,Response,Comments
+Access Control,,,
+AC-1,Do you enforce multi-factor sign-in for all staff?,,
+AC-2,Do you review who has access to production every quarter?,,
+Data Protection,,,
+DP-1,Is customer data encrypted at rest?,,
+DP-2,Is customer data encrypted in transit?,,
+Incident Response,,,
+IR-1,Do you have a written incident response plan?,,

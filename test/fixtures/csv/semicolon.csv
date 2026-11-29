@@ -1,0 +1,4 @@
+Nr;Question;Comment
+1;Do you encrypt data at rest, and with which algorithm?;
+2;"Is customer data stored in the EU; if not, where?";see policy
+3;Do you test restores from backup at least once a year?;

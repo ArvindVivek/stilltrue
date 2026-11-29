@@ -1,0 +1,5 @@
+Requirement	Owner	Notes
+Do you encrypt customer data at rest?	Security	Yes
+"Describe your backup process,
+including how often restores are tested."	IT	Quarterly
+Do you run a bug bounty program, or use outside testers?	Security	Open

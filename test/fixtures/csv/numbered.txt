@@ -1,0 +1,7 @@
+1. Do you encrypt customer data at rest?
+2) Describe how you handle a security incident, from the first alert
+   to the message you send to affected customers.
+Q3: Do you review vendor access every quarter?
+
+- Who can approve a change to production?
+* Do you keep logs for at least a year?
