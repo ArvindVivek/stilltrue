@@ -9,16 +9,30 @@
 // by section id or issue key, so a retried step (the kit retries a throwing step twice) never duplicates rows or
 // double counts. If the caps run out before the cursors do, `finish` marks the state `truncated`.
 //
-// This job does no change detection and calls no model. WP-12 `detect` reads the old sections (`getSectionsByPage`)
-// and `listSentCitingPage` BEFORE it re-indexes a changed page with `indexPage`, because `indexPage` deletes the
-// sections that no longer exist and `listSentCitingPage` joins `st_section`.
-import { INDEX_PAGES_PER_STEP } from '../config';
+// This job calls no model. WP-12 `detect` reads the old sections (`getSectionsByPage`) and `listSentCitingPage`
+// BEFORE it re-indexes a changed page with `indexPage`, because `indexPage` deletes the sections that no longer exist
+// and `listSentCitingPage` joins `st_section`. So while the watch is on (M2), a re-index must not overwrite a page or
+// ticket that changed since it was stored AND is cited by a sent answer: that would erase the old text and the change
+// would never be flagged. Such a source is handed to `st.detect` instead (same idempotency key as the sweep, so the
+// two dedupe), and detect re-indexes it last. Uncited sources are re-indexed here, as detect would do the same.
+import { INDEX_PAGES_PER_STEP, isM2Enabled } from '../config';
+import type { Ticket } from '../contracts';
 import * as repo from '../db/repo';
 import { kit, type JobStep } from '../kitAdapter';
 import { platform } from '../platform';
+import { DETECT_JOB, type DetectPayload } from '../watch/detect';
 import { findSpaceIds, listPages, type ConfluencePage } from './confluence';
 import { searchTickets } from './jira';
 import { splitSections } from './split';
+
+/** The sweep's key format (src/watch/sweep.ts), so a re-index and a sweep finding the same change enqueue one job. */
+export const pageDetectKey = (pageId: string, version: number): string => `detect:${pageId}:${version}`;
+export const ticketDetectKey = (stored: Ticket, live: Ticket): string =>
+  `detect:${live.issueKey}:${stored.statusCategory}-${live.statusCategory}@${stored.resolvedAt ?? ''}`;
+
+async function handToDetect(payload: DetectPayload, idemKey: string): Promise<void> {
+  await kit().enqueue(DETECT_JOB, payload, idemKey);
+}
 
 export const INDEX_JOB = 'st.index';
 
@@ -87,8 +101,17 @@ function pagesStep(n: number): JobStep<IndexPayload, IndexState> {
       await ctx.progress(`Reading pages in ${space.key}`);
       const res = await listPages(space.id, space.key, at.cursor, INDEX_PAGES_PER_STEP);
       const indexedAt = platform().now().toISOString();
+      const watching = isM2Enabled();
+      const storedVersion = new Map(watching ? (await repo.listIndexedPages()).map((p) => [p.pageId, p.pageVersion]) : []);
       let sections = 0;
-      for (const page of res.pages) sections += (await indexPage(page, indexedAt)).sections;
+      for (const page of res.pages) {
+        const was = storedVersion.get(page.id);
+        if (was !== undefined && was !== page.version && (await repo.listSentCitingPage(page.id)).length > 0) {
+          await handToDetect({ sourceKind: 'page', sourceRef: page.id, detectedBy: 'check_now' }, pageDetectKey(page.id, page.version));
+          continue;
+        }
+        sections += (await indexPage(page, indexedAt)).sections;
+      }
       const spaceCursor = res.next
         ? { index: at.index, cursor: res.next }
         : at.index + 1 < state.spaceIds.length ? { index: at.index + 1, cursor: null } : null;
@@ -112,7 +135,17 @@ function ticketsStep(n: number): JobStep<IndexPayload, IndexState> {
       if (state.ticketCursor === 'done' || !projectKey) return state;
       await ctx.progress(`Reading tickets in ${projectKey}`);
       const res = await searchTickets(projectKey, state.ticketCursor);
-      await repo.upsertTickets(res.tickets, platform().now().toISOString());
+      const stored = new Map(isM2Enabled() ? (await repo.getTickets(res.tickets.map((t) => t.issueKey))).map((t) => [t.issueKey, t]) : []);
+      const fresh: Ticket[] = [];
+      for (const t of res.tickets) {
+        const was = stored.get(t.issueKey);
+        if (was && was.statusCategory !== t.statusCategory && (await repo.listSentCitingTicket(t.issueKey)).length > 0) {
+          await handToDetect({ sourceKind: 'ticket', sourceRef: t.issueKey, detectedBy: 'check_now' }, ticketDetectKey(was, t));
+        } else {
+          fresh.push(t);
+        }
+      }
+      await repo.upsertTickets(fresh, platform().now().toISOString());
       return {
         ...state,
         ticketCursor: res.next ?? 'done',

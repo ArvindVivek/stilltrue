@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import * as repo from '../../src/db/repo';
+import { DETECT_JOB } from '../../src/watch/detect';
 import type { ConfluencePage } from '../../src/index/confluence';
 import { INDEX_JOB, indexPage, indexSteps, registerIndexJob, type IndexPayload, type IndexState } from '../../src/index/indexJob';
 import { splitSections } from '../../src/index/split';
@@ -22,17 +24,36 @@ const EXPECTED_SECTIONS = SEED_PAGES.reduce(
   (n, p, i) => n + splitSections({ pageId: String(10001 + i), pageTitle: p.title, spaceKey: 'NWSEC', pageVersion: 1, bodyStorage: pageBody(p) }).length, 0);
 
 let kit: FakeKit;
+let enqueueSpy: MockInstance<FakeKit['enqueue']>;
 let platform: FakePlatform;
 
 /** Confluence and Jira scripted from the recorded fixtures. `pages1` and `pages2` can be swapped to model an edit. */
-function world(opts: { pages1?: () => Json; pages2?: () => Json } = {}): void {
+function world(opts: { pages1?: () => Json; pages2?: () => Json; tickets1?: () => Json } = {}): void {
   platform.route('confluence', { match: /\/spaces\?keys=/, reply: () => fixture('spaces.json') });
   platform.route('confluence', { match: /\/spaces\/98304\/pages\?.*cursor=/, reply: opts.pages2 ?? (() => fixture('pages-2.json')) });
   platform.route('confluence', { match: /\/spaces\/98304\/pages\?/, reply: opts.pages1 ?? (() => fixture('pages-1.json')) });
+  const tickets1 = opts.tickets1 ?? (() => fixture('jira-search-1.json'));
   platform.route('jira', {
     method: 'POST', match: '/rest/api/3/search/jql',
-    reply: (_p: string, o: RequestOptions) =>((o.body as { nextPageToken?: string }).nextPageToken ? fixture('jira-search-2.json') : fixture('jira-search-1.json')),
+    reply: (_p: string, o: RequestOptions) =>((o.body as { nextPageToken?: string }).nextPageToken ? fixture('jira-search-2.json') : tickets1()),
   });
+}
+
+/** The [payload, idemKey] of every st.detect enqueue. The detect job is defined with no steps, so it never runs here. */
+function detectCalls(): unknown[][] {
+  return enqueueSpy.mock.calls.filter((c) => c[0] === DETECT_JOB).map((c) => [c[1], c[2]]);
+}
+
+/** One sent answer whose single claim cites the given section (a policy citation) and the given ticket (done work). */
+async function sendAnswerCiting(sectionId: string, issueKey: string): Promise<void> {
+  await repo.ensureReview({ id: 'r1', issueKey: 'DEAL-1', customer: 'Globex', createdAt: '2026-11-01T12:00:00.000Z' });
+  await repo.insertQuestions([{ id: 'r1-Q01', reviewId: 'r1', ordinal: 1, text: 'Do you encrypt data?', rawRow: ['Do you encrypt data?'] }]);
+  await repo.upsertAnswer({ id: 'r1-a', questionId: 'r1-Q01', draftText: 'Yes.', finalText: 'Yes.', status: 'supported', approvedBy: 'u1', approvedAt: '2026-11-01T12:00:00.000Z', origin: 'draft', expertTaskKey: null });
+  await repo.replaceClaims('r1-a', [{ id: 'r1-c1', answerId: 'r1-a', text: 'Yes.', kept: true, dropReason: null }], [
+    { id: 'r1-c1-s1', claimId: 'r1-c1', kind: 'policy', sectionId, issueKey: null, quote: 'TLS', hashAtCite: 'h', pageVersionAtCite: 1, statusAtCite: null },
+    { id: 'r1-c1-s2', claimId: 'r1-c1', kind: 'done_work', sectionId: null, issueKey, quote: 'KMS', hashAtCite: null, pageVersionAtCite: null, statusAtCite: 'Done' },
+  ]);
+  await repo.insertSentAnswers([{ id: 'r1-s', answerId: 'r1-a', reviewId: 'r1', customer: 'Globex', exportedAt: '2026-11-01T12:00:00.000Z', exportId: 'r1-x', answerTextSent: 'Yes.', origin: 'export', sentOn: '2026-11-01', state: 'ok' }]);
 }
 
 async function runJob(payload: IndexPayload, key: string): Promise<{ status: string; message: string; state: IndexState }> {
@@ -48,6 +69,8 @@ beforeEach(() => {
   kit = installFakeKit();
   platform = installFakePlatform();
   registerIndexJob();
+  kit.defineJob(DETECT_JOB, []);
+  enqueueSpy = vi.spyOn(kit, 'enqueue');
 });
 
 afterEach(() => {
@@ -189,6 +212,73 @@ describe('st.index job', () => {
     expect(transit.hash).not.toBe(before.find((s) => s.anchor === 'data-in-transit')!.hash);
     // The other 11 pages are untouched.
     expect(memoryTables().sections).toHaveLength(EXPECTED_SECTIONS - 1);
+  });
+
+  it('with the watch on, hands a changed page and ticket that a sent answer cites to st.detect instead of overwriting them', async () => {
+    vi.stubEnv('M2_ENABLED', 'true');
+    try {
+      world();
+      await runJob(PAYLOAD, 'a');
+      const transitBefore = memoryTables().sections.find((s) => s.pageId === '10001' && s.anchor === 'data-in-transit')!;
+      await sendAnswerCiting(transitBefore.id, 'SEC-147');
+
+      // Page 10001 moves to version 4 with an edit, page 10002 to version 2 (cited by nothing), and SEC-147 is reopened.
+      const edited = (): Json => {
+        const p1 = fixture('pages-1.json');
+        p1.results![0].version.number = 4;
+        p1.results![0].body.storage.value = p1.results![0].body.storage.value.replace('TLS 1.2 or higher', 'TLS 1.3 or higher');
+        p1.results![1].version.number = 2;
+        return p1;
+      };
+      const reopened = (): Json => {
+        const j = fixture('jira-search-1.json');
+        const issue = (j.issues as { key: string; fields: { status: { name: string; statusCategory: { key: string } }; resolutiondate: string | null } }[])
+          .find((i) => i.key === 'SEC-147')!;
+        issue.fields.status = { name: 'In Progress', statusCategory: { key: 'indeterminate' } };
+        issue.fields.resolutiondate = null;
+        return j;
+      };
+      setPlatform(null);
+      platform = installFakePlatform();
+      world({ pages1: edited, tickets1: reopened });
+      const r = await runJob(PAYLOAD, 'b');
+      expect(r.status).toBe('done');
+
+      // The cited page and ticket keep their old stored state, so detect can still compare against it.
+      const t = memoryTables();
+      const transit = t.sections.find((s) => s.id === transitBefore.id)!;
+      expect(transit).toMatchObject({ pageVersion: 1, hash: transitBefore.hash });
+      expect(transit.text).toContain('TLS 1.2 or higher');
+      expect(t.tickets.find((x) => x.issueKey === 'SEC-147')).toMatchObject({ status: 'Done', statusCategory: 'done' });
+      // The uncited page is re-indexed here as before.
+      expect(t.sections.filter((s) => s.pageId === '10002').every((s) => s.pageVersion === 2)).toBe(true);
+
+      // Exactly two detect jobs, keyed like the sweep so a sweep finding the same change dedupes with them.
+      expect(detectCalls()).toEqual([
+        [{ sourceKind: 'page', sourceRef: '10001', detectedBy: 'check_now' }, 'detect:10001:4'],
+        [{ sourceKind: 'ticket', sourceRef: 'SEC-147', detectedBy: 'check_now' }, 'detect:SEC-147:done-indeterminate@2026-04-24T15:00:00.000Z'],
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('with the watch off, re-indexes a changed cited page and ticket and queues no detect', async () => {
+    world();
+    await runJob(PAYLOAD, 'a');
+    const transitBefore = memoryTables().sections.find((s) => s.pageId === '10001' && s.anchor === 'data-in-transit')!;
+    await sendAnswerCiting(transitBefore.id, 'SEC-147');
+    const edited = (): Json => {
+      const p1 = fixture('pages-1.json');
+      p1.results![0].version.number = 4;
+      return p1;
+    };
+    setPlatform(null);
+    platform = installFakePlatform();
+    world({ pages1: edited });
+    await runJob(PAYLOAD, 'b');
+    expect(memoryTables().sections.find((s) => s.id === transitBefore.id)!.pageVersion).toBe(4);
+    expect(detectCalls()).toHaveLength(0);
   });
 
   it('marks the state truncated when the step caps run out before the cursors do', async () => {
