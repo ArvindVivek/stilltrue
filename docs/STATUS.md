@@ -6,10 +6,15 @@ kit's own fakes from `src/kit/testing` for KVS, SQL, Forge fetch and the bridge,
 
 ## Gate now
 `npm run gate` runs `sync-kit --check`, tests, typecheck, lint with 0 warnings, and the build.
-- At `cbbf71e`: kit check clean, 839/839 tests in 53 files (plus the live check, 3 tests skipped without
-  `ST_LIVE_CHECK=1`; 54 of the 54 test files on disk ran), typecheck 0 errors, lint 0 problems, build OK, exit 0 on
-  Node 23.6.1 (`/opt/homebrew/bin/node`).
-- Earlier, at `71af570` (kit rc1): 835/835 in 53 files. At `ba96bc6` (before the kit): 816/816 on Node 23.6.1 and 24.15.0.
+- At `35f1478` (the UI polish pass; the docs commit after it changes no code): kit check clean, 875 tests passed and
+  3 skipped (the live check, without `ST_LIVE_CHECK=1`), in 56 test files passed and 1 skipped. That is all 57 test
+  files on disk. Typecheck 0 errors, lint 0 problems, build OK, exit 0 on Node 23.6.1 (`/opt/homebrew/bin/node`).
+- One of three gate runs on that tree failed with exit 1: `test/tasks/adf.test.ts` "shrinks a huge description under
+  the Jira limit and stays valid" hit the 5 s test timeout. It takes 1.1 s alone, and a sibling repo's tests were
+  running then (load average 13.7), so the likely cause is a busy CPU; not proven. The runs before and after passed.
+  The test is untouched; it needs a longer timeout or a faster shrink loop (WP-13 files).
+- Earlier, at `cbbf71e`: 839/839 in 53 files. At `71af570` (kit rc1): 835/835 in 53 files. At `ba96bc6` (before the
+  kit): 816/816 on Node 23.6.1 and 24.15.0.
 - Live check (`ST_LIVE_CHECK=1 npx vitest run test/live`, run once at `cbbf71e`): draftAnswer on `claude-haiku-5-5`
   (935 in, 245 out, $0.00022) and judgeChange on `claude-sonnet-5-5` in a job step (984 in, 96 out, $0.00293, verdict
   No longer true) both returned valid data through the real kit. `limits()` then showed 2,260 of 1,300,000 tokens
@@ -38,7 +43,7 @@ rest at `1fc5c49`).
 | WP-13 | One follow-up Jira task per review at risk | `b9108dc` | 27 (test/tasks) |
 | WP-14 | Proof run: both sets on in-memory copies, baselines, delay stats, cost, receipt | `ab5f709` | 16 (test/proof) |
 | WP-15 | Rovo actions `can_we_say` and `promises_at_risk` | `ccf468d` | 29 (test/rovo) |
-| WP-16 | Hero screens, working version against mocks (Fable polish comes later) | `41b1a3d` | in 67 (test/ui) |
+| WP-16 | Hero screens, working version against mocks (polished offline in `dca12c9`..`35f1478`, see Screens) | `41b1a3d` | in 67 (test/ui) |
 | WP-17 | Site pages, privacy, support, listing copy | `6d7f940` | none (docs) |
 | WP-18 | Judge guide draft (acceptance is Main following it on a fresh site) | `0d540be` | none (docs) |
 | WP-23 | Record answers already sent with another tool (screen G) | `a600588` | in 81 (test/import) and test/ui |
@@ -132,6 +137,46 @@ comes from the Kitchen Labs install through `NODE_PATH` (it is not a repo depend
 the "confirm" screen is step 3 of Record answers already sent (`panel-record-confirm`). These shots are mock data, not
 a live site, so the WP-20 listing screenshots still need a site.
 
+### Polish pass (2026-11-28, `dca12c9`..`35f1478`)
+Every one of the 138 images was looked at before and after. The last capture exits 0: no enabled text under 4.5:1, no
+sideways scroll, no page errors. The gate ran on the final tree, not on each commit in between.
+
+What changed:
+- **One stylesheet.** `static/ui/src/shared/styles.ts` (installed once by `main.tsx`) holds what inline styles cannot
+  do: the phone layouts, hover and focus rings, and the overrides of kit pieces. Classes start with `st-`. Widths:
+  Reviews stacks under 900 px, the grid under 760 px, change lines and proof cases under 600 px.
+- **Shell.** Jira already titles the page, so the app title is one compact line with the tagline beside it.
+- **Disabled buttons** are a flat gray fill with gray text, no outline and a not-allowed cursor. They measure about
+  1.9:1 to 2.0:1, which the script lists and exempts; they no longer read as a faded live button.
+- **Panel.** At the AI limit the layout stays: the paste box is still there, and a note says what still works and when
+  the limit resets (`shared/AiLimitNote.tsx`, which reads `kit.limits`). The drafted summary is a three-part bar.
+- **Grid.** A one-sentence summary and the approved count; a loading state that is the final frame with skeleton rows;
+  an empty state with one action; a banner with Try again when a save fails. On a narrow page each answer is one card,
+  so the 390 px grid went from 3,816 to 2,520 px tall.
+- **Reviews.** Opens with what is watched, then a warning strip when answers are at risk. One labeled card per review on
+  a narrow page.
+- **Changes.** The check strip first, with the progress card under it (not a box in a box). At risk has a count
+  sentence. Wording-only changes say why they stay.
+- **Proof run.** Header and rows share one column template. On a phone each case is its name with the result, then a
+  labeled line each for Expected and Got. That page grew from 1,297 to 1,633 px tall; no verdict wraps now.
+- **Setup.** Five plain sections, labeled who-to-ask columns, and job progress inside the section that started it.
+- **Record flow.** Notices are banners; a row with a problem shows an icon with its red text.
+
+What still looks weak:
+- Setup shows raw Jira account IDs under "Jira user ID". It needs a user picker, or names from the back end.
+- The Changes load error shows two centered error blocks, each with its own Try again, so the page has two primary
+  buttons and a lot of empty space.
+- The phone grid spends about 480 px on the header, the export box and the legend before the first answer.
+- "9 supported · 1 policy only · 0 no evidence" prints a zero (the pinned `countsLine`).
+- The words "grid" and "Index" stay (tests and docs pin them). The AI disclosure on Setup ends "on Setup".
+- Row-level errors in Changes are small red text with an icon, not banners.
+
+Kit needs (reported, not edited; today these are CSS overrides in `shared/styles.ts` or direct bridge calls):
+- `AppShell`: an option for a compact title and a tagline slot.
+- `ErrorState`: the retry button should follow `--app-accent`, and a compact inline variant would fix the Changes error.
+- `JobProgress`: a borderless variant, so it can sit inside a card.
+- A public way to read the limits and the reset time (`AiLimitNote` calls `kit.limits` on the bridge itself).
+
 ## Next
 The site checks (build-plan 6.3), once the owner lifts the no-cloud rule. WP-20 screenshots from a live site; the
-offline set above is the working review set for the Fable polish pass.
+offline set above is the polished review set, and the listing shots should match it.

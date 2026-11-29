@@ -51,13 +51,13 @@ States, in the order a user meets them:
 | --- | --- |
 | Not set up | EmptyState: "To start, choose your policy space and security project." [Open setup] |
 | No questionnaire yet | Paste box with a hint: "Paste a column from Excel or Google Sheets, one question per line, or upload a CSV." [Draft answers]. Below: "We send each question and the policy text we found to Anthropic's Claude to write the draft. Nothing is sent until you press Draft." |
-| Drafting | Kit `JobProgress(jobId)`: "Drafting answers: 15 of 40". Skeleton rows in the final grid layout below it. No blank panel at any time |
-| Drafted | Three counts as plain words: "31 supported · 5 policy only · 4 no evidence". [Open full grid]. "4 questions need an expert. Ask {expert name} (encryption) or {project lead}." (names from the Setup mapping; automatic expert Jira tasks were cut on 2026-11-28 to pay for screen G) |
+| Drafting | Kit `JobProgress(jobId)`: "Drafting answers: 15 of 40". Below it, skeleton lines in the shape of the Drafted summary they turn into. No blank panel at any time |
+| Drafted | "40 answers drafted. Check and approve them in the full grid, then export." Then the three counts as plain words: "31 supported · 5 policy only · 4 no evidence", with a thin three-part bar under them (decoration; the words carry the numbers). [Open full grid]. "4 questions need an expert. Ask {expert name} (encryption) or {project lead}." (names from the Setup mapping; automatic expert Jira tasks were cut on 2026-11-28 to pay for screen G) |
 | Sent | Ledger: "Sent to Globex on {date}: 38 answers." Each row: question (short), answer (short), chips, state. Rows recorded through "Record answers you already sent" (screen G) carry a small "Recorded" tag and the date the user gave |
 | At risk | The amber alert above the ledger (hero copy). Rows at risk are marked "Needs review" or "No longer true" with a reason line |
 | Resolved | Row shows "Updated {date}, re-sent" and the old text under a disclosure |
 | Error | Kit `ErrorState` with themed copy: "Something went wrong loading this review. Try again." Details go to the console only |
-| Limit reached | Kit `SampleLimitReached`: "Today's sample limit is reached. Drafting is paused until tomorrow." No AI call is made |
+| Limit reached | The paste box stays, with the pasted questions in it. Above the buttons, kit `SampleLimitReached` with the reset time from the kit limits: "This sample has used today's AI limit. Everything else still works. The limit resets at 4:00 PM." Then one line on what still works: "Drafting is paused until then, and your questions stay in the box. Recording answers you already sent still works, and sent answers are still watched." [Draft answers] is turned off; [Record answers you already sent] stays on. No AI call is made |
 
 #### B. Full grid (App page, Reviews tab, one review open)
 - Columns: #, Question, Answer (editable), Status, Sources, Approve.
@@ -69,20 +69,26 @@ States, in the order a user meets them:
 - A claim removed by the check pass shows crossed out in the draft with the reason: "Removed: the cited text does not say this."
 - Bulk actions: "Approve all supported", "Approve selected". Approve records the user and time.
 - [Export] gives CSV and TSV ("paste back into your sheet"). Export writes the sent-answer record. A banner before export: "Export records what you send to Globex, so StillTrue can warn you if it changes."
-- Loading: skeleton rows (10) in the grid layout. Empty: "No questions yet. Paste them on the review issue."
+- Above the table: the review's name, one summary sentence ("40 answers: 31 supported · 5 policy only · 4 no evidence."), and "12 of 40 approved" beside the bulk actions.
+- Loading: the frame stays (back link, legend, column headers) with 10 skeleton rows in the grid layout, so nothing jumps when the answers land. Empty: "No questions yet. Paste them on the review issue." with [Open {issue key}].
+- Narrow page (under 760px): each answer becomes a card: number, question, status and Approve first, then the answer box, then the sources.
+- A failed save shows one line with [Try again] next to the table; the typed text is kept.
 
 #### C. Reviews tab (list)
-Ledger table, one row per review: customer, issue key, status of the issue, answers sent, last export date, at-risk count. Empty state: "No reviews yet. Load sample data on Setup to see how it works."
+Above the list, one sentence: "StillTrue is watching 58 sent answers across 3 reviews." When any are at risk, a warning line under it: "2 sent answers are at risk because a page or ticket they cite changed. [See the changes]" (opens the Changes tab).
+
+Ledger table, one row per review: customer, issue key, status of the issue, answers sent, last export date, at-risk count. A zero is a word ("None drafted", "None sent", "None"), never a row of zeros. On a narrow page each review is a card with its labels. Empty state: "No reviews yet. Load sample data on Setup to see how it works." with [Open Setup].
 
 #### D. Changes tab
 Three parts, top to bottom:
-1. **At risk** (default): one card per change event. "Encryption Policy changed on {date, time}. Found by: page edit event, 2 min after the edit." Under it, one line per affected sent answer: customer, question, verdict, reason, Jira task link. Buttons: [See the change] (section diff, old and new side by side, changed words marked) and [Mark resolved].
-2. **Checked, wording only**: changes the meaning check judged cosmetic. Each shows the diff, the reason ("Only punctuation changed") and [Reopen], which sets Needs review and opens the task. Nothing is ever cleared silently; this list is the proof.
-3. **Check now** button with the last sweep time: "Last checked 11:02 (hourly). [Check now]". Check now runs the same detect function as events and the sweep, as a job with progress.
+1. **Check for changes**, one line at the top: "Last checked 11:02 (hourly): 12 pages and 30 tickets. [Check now]". Check now runs the same detect function as events and the sweep, as a job with progress (the progress card sits right under the strip, above the lists), and ends with "Check finished. The lists below are up to date."
+2. **At risk** (default), with a count beside the heading ("1 change affects 2 sent answers."): one card per change event. "Encryption Policy changed on {date, time}. Found by: page edit event, 2 min after the edit." Under it, one line per affected sent answer: customer, question, verdict, reason, Jira task link. Buttons: [See the change] (section diff, old and new side by side, changed words marked) and [Mark resolved].
+3. **Checked, wording only**: changes the meaning check judged cosmetic. Each shows the diff, the reason ("Punctuation changed. The meaning is the same.") and [Reopen], which sets Needs review and opens the task. Nothing is ever cleared silently; this list is the proof.
 
-Stated limit on this tab, in small text: "StillTrue checks the pages and tickets your answers cite. A contradiction on a page no answer cites is not caught."
+Stated limit at the foot of this tab, in small text: "StillTrue checks the pages and tickets your answers cite. A contradiction on a page no answer cites is not caught."
 
 #### E. Proof run tab (receipt layout)
+- One line on what this is: "A proof run tests StillTrue on sample questions and changes with known answers, and shows every result, including the misses."
 - Button [Run the proof] with "2 runs per site per day. A run costs about 65 cents of AI use." (estimate from the last real run) Third run that day: "You've used today's 2 runs. Try again tomorrow." (no call).
 - Four counts on top, each a plain sentence with the number:
   1. "Claims supported by a correct source: 112 of 118"
@@ -93,14 +99,15 @@ Stated limit on this tab, in small text: "StillTrue checks the pages and tickets
   - "Flag any edit: 18 of 18 real changes flagged, but 6 of 6 cosmetic edits flagged too."
   - "Watch just the cited sentence: 14 of 18 flagged; misses all 4 edits elsewhere on the page."
 - Info lines: "Time to flag a real change on this site: median 2 min 10 s, worst 3 min 40 s (page events); sweep and Check now listed separately." "Draft time, before human review: 3.1 s per question." "Cost of this run: 63 cents."
-- Then the receipt: one row per case, columns Case, Expected, Got, Pass. Failures are shown, not hidden.
+- Then the receipt: one row per case, columns Case, Expected, Got, Result. Failures are shown, not hidden. On a phone (under 600 px) each case is its name with the result, then one labeled line each for Expected and Got.
 - Targets are never printed on the page. Numbers above are layout examples only.
 - Loading: JobProgress plus skeleton receipt rows. Never-run state: "No proof run yet on this site. [Run the proof]". Last result is kept and shown with its date.
 
 #### F. Setup tab
 - Policy space(s) picker and security project picker (with "Done" status category explained: "We count a ticket as finished work when Jira marks it Done.").
 - Expert mapping: topic keyword → Jira user (e.g., "encryption" → security lead). Default: the security project's lead.
-- Index status: "Indexed 12 pages (61 sections) and 30 tickets, 2 min ago." [Re-index]
+- Index status: "Indexed 12 pages (61 sections) and 30 tickets, 2 min ago." [Re-index], with one line on what the index is: "The index is StillTrue's copy of your policy pages and finished tickets. Re-index after you change the spaces or the project above."
+- A job started here (Re-index, sample data) shows its progress, or its one-line failure with [Try again], inside the section that started it.
 - Sample data: [Load sample data] / [Remove sample data], with what it creates.
 - AI: provider shown in plain words ("Drafts are written by Anthropic's Claude" or "by Atlassian's built-in AI"). Today's usage via kit `LimitsLine`.
 - What is sent to Anthropic: the disclosure text (section 2.9), always visible here.
