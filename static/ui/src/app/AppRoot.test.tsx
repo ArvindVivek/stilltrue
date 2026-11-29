@@ -4,7 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReviewSummary } from '../shared/api';
 import { deferred, gridRow, mockBridge, resetBridge } from '../shared/testing';
 import AppRoot from './AppRoot';
-import { REVIEWS_ERROR } from './ReviewsTab';
+import { REVIEWS_ERROR, atRiskLine, watchingLine } from './ReviewsTab';
 
 vi.mock('../hero/ChangesTab', () => ({ ChangesTab: () => <div>changes tab body</div> }));
 vi.mock('../hero/ProofRunTab', () => ({ ProofRunTab: () => <div>proof tab body</div> }));
@@ -138,5 +138,66 @@ describe('Reviews tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: 'mock record deal-2 Initech' }));
     expect(await screen.findByText('Globex')).toBeInTheDocument();
+  });
+
+  it('backs out of the review issue question without starting a record', async () => {
+    mockBridge({ listReviews: () => reviews });
+    render(<AppRoot />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Record answers you already sent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Which review issue were the answers sent for?')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Record answers you already sent' })).toBeInTheDocument();
+  });
+
+  it('says in one sentence how much is watched, and takes at-risk answers to the Changes tab', async () => {
+    mockBridge({ listReviews: () => reviews });
+    render(<AppRoot />);
+    expect(await screen.findByText('StillTrue is watching 58 sent answers across 2 reviews.')).toBeInTheDocument();
+    expect(screen.getByText('2 sent answers are at risk because a page or ticket they cite changed.')).toBeInTheDocument();
+    const globex = screen.getAllByRole('row').find((r) => within(r).queryByText('Globex'))!;
+    expect(within(globex).getByText('2 answers')).toBeInTheDocument(); // the count is a phrase, not a bare number
+    fireEvent.click(screen.getByRole('button', { name: 'See the changes' }));
+    expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText('changes tab body')).toBeInTheDocument();
+  });
+
+  it('shows no at-risk line when nothing is at risk', async () => {
+    mockBridge({ listReviews: () => [reviews[1]] });
+    render(<AppRoot />);
+    expect(await screen.findByText('StillTrue is watching 20 sent answers across 1 review.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'See the changes' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/at risk because/);
+  });
+});
+
+describe('Reviews tab wording', () => {
+  it('counts sent answers and at-risk answers in plain sentences', () => {
+    expect(watchingLine(reviews)).toBe('StillTrue is watching 58 sent answers across 2 reviews.');
+    expect(watchingLine([{ ...reviews[1], sentCount: 1 }])).toBe('StillTrue is watching 1 sent answer across 1 review.');
+    expect(watchingLine([])).toBe('Nothing is being watched yet. Export a review, or record answers you already sent.');
+    expect(atRiskLine(reviews)).toBe('2 sent answers are at risk because a page or ticket they cite changed.');
+    expect(atRiskLine([{ ...reviews[0], atRisk: 1 }])).toBe('1 sent answer is at risk because a page or ticket it cites changed.');
+    expect(atRiskLine([reviews[1]])).toBeNull();
+  });
+
+  it('says None drafted and None sent in words, never a row of zeros', async () => {
+    mockBridge({ listReviews: () => [{ ...reviews[1], counts: { supported: 0, policy_only: 0, no_evidence: 0 }, sentCount: 0 }] });
+    render(<AppRoot />);
+    const row = (await screen.findAllByRole('row')).find((r) => within(r).queryByText('Initech'))!;
+    expect(within(row).getByText('None drafted')).toBeInTheDocument();
+    expect(within(row).getByText('None sent')).toBeInTheDocument();
+    expect(row.textContent).not.toMatch(/0 supported|0 answers/);
+  });
+
+  it('offers Setup from the empty state', async () => {
+    mockBridge({
+      listReviews: () => [],
+      getSetup: () => ({ spaces: [], projectKey: null, dealProjectKey: null, expertMap: [], index: { pages: 0, sections: 0, tickets: 0, at: null }, provider: 'off', sampleLoaded: false }),
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
+    });
+    render(<AppRoot />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Setup' }));
+    expect(screen.getByRole('tab', { name: 'Setup' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText('Nothing is indexed yet.')).toBeInTheDocument();
   });
 });

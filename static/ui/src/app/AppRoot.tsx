@@ -22,7 +22,7 @@ export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element
   const [tab, setTab] = useState<TabId>(props.initialRoute?.tab ?? 'reviews');
   return (
     <AppShell title="StillTrue">
-      <div role="tablist" aria-label="StillTrue" style={{ display: 'flex', gap: token('space.200'), borderBottom: `1px solid ${token('color.border')}`, marginBottom: token('space.200') }}>
+      <div role="tablist" aria-label="StillTrue" style={{ display: 'flex', gap: token('space.300'), borderBottom: `1px solid ${token('color.border')}`, marginBottom: token('space.250'), overflowX: 'auto' }}>
         {TABS.map((t) => {
           const selected = t.id === tab;
           return (
@@ -33,9 +33,10 @@ export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element
               id={`st-tab-${t.id}`}
               aria-selected={selected}
               aria-controls={`st-panel-${t.id}`}
+              className="st-tab"
               onClick={() => setTab(t.id)}
               style={{
-                background: 'none', border: 'none', cursor: 'pointer', font: token('font.body'), fontWeight: selected ? 600 : 400,
+                background: 'none', border: 'none', cursor: 'pointer', font: token('font.body'), fontWeight: selected ? 600 : 500, whiteSpace: 'nowrap',
                 padding: `${token('space.100')} 0`, color: selected ? accent : token('color.text.subtle'),
                 borderBottom: `2px solid ${selected ? accent : 'transparent'}`, marginBottom: -1,
               }}
@@ -46,7 +47,7 @@ export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element
         })}
       </div>
       <div role="tabpanel" id={`st-panel-${tab}`} aria-labelledby={`st-tab-${tab}`}>
-        {tab === 'reviews' ? <ReviewsTab initialReviewId={props.initialRoute?.reviewId ?? null} /> : null}
+        {tab === 'reviews' ? <ReviewsTab initialReviewId={props.initialRoute?.reviewId ?? null} onOpenTab={setTab} /> : null}
         {tab === 'changes' ? <ChangesTab /> : null}
         {tab === 'proof' ? <ProofRunTab /> : null}
         {tab === 'setup' ? <SetupTab /> : null}
