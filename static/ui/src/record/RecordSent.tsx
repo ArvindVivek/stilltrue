@@ -8,10 +8,26 @@ import Textfield from '@atlaskit/textfield';
 import type { Chip, RecordProposal } from '../../../../src/contracts';
 import { call } from '../shared/api';
 import { plural } from '../shared/format';
-import { EmptyState, ErrorState, JobProgress, LoadingState, PrimaryButton } from '../shared/kitUi';
+import { EmptyState, ErrorState, JobProgress, PrimaryButton } from '../shared/kitUi';
 import { useResource } from '../shared/useResource';
-import { SecondaryButton, mutedText } from '../shared/ui';
+import { Banner, Bar, SecondaryButton, mutedText } from '../shared/ui';
 import { ProposalRow } from './ProposalRow';
+
+/** The rows to confirm before they land: one bordered row each, stacked like the real list. */
+function RowsSkeleton(): JSX.Element {
+  return (
+    <div role="status" aria-label="Loading" style={{ display: 'grid', gap: token('space.100') }}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{ display: 'grid', gap: token('space.100'), padding: token('space.150'), border: `1px solid ${token('color.border')}`, borderRadius: token('radius.medium') }}>
+          <Bar w="55%" />
+          <Bar w="85%" />
+          <Bar w="40%" h={14} />
+          <Bar w="62%" h={20} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export interface RecordSentProps {
   issueKey: string;
@@ -212,7 +228,7 @@ function PasteStep(p: PasteStepProps): JSX.Element {
         />
         <SecondaryButton onClick={p.onCancel} subtle>Cancel</SecondaryButton>
       </div>
-      {p.notice ? <div role="alert" style={{ color: token('color.text.danger'), font: token('font.body.small') }}>{p.notice}</div> : null}
+      {p.notice ? <Banner tone="danger" role="alert">{p.notice}</Banner> : null}
       <div style={mutedText}>
         We send each answer and the text of matching policy sections and tickets to Anthropic&apos;s Claude to suggest sources. Nothing is saved until you confirm it.
       </div>
@@ -226,7 +242,7 @@ function ProposingStep(props: { jobId: string; warnings: string[]; onDone: (ok: 
   return (
     <div style={{ display: 'grid', gap: token('space.150') }}>
       <JobProgress jobId={props.jobId} onDone={(job) => props.onDone(job.status === 'done')} />
-      <LoadingState layout="cards" rows={4} />
+      <RowsSkeleton />
       <div>
         <SecondaryButton onClick={props.onCancel} subtle>Cancel</SecondaryButton>
       </div>
@@ -246,7 +262,7 @@ interface ConfirmProps {
 
 function ConfirmStep(props: ConfirmProps): JSX.Element {
   const res = useResource(() => call('getRecordProposals', { jobId: props.jobId }), [props.jobId]);
-  if (res.status === 'loading') return <LoadingState layout="cards" rows={4} />;
+  if (res.status === 'loading') return <RowsSkeleton />;
   if (res.status === 'error') return <ErrorState title={LOAD_PROPOSALS_ERROR} onRetry={res.reload} />;
   if (res.data.length === 0) {
     return <EmptyState title="Nothing to confirm" body="We did not find any rows in that paste. Go back and check it." action={<SecondaryButton onClick={props.onCancel}>Close</SecondaryButton>} />;
@@ -299,7 +315,7 @@ function Confirm(props: ConfirmProps & { proposals: RecordProposal[] }): JSX.Ele
   return (
     <div style={{ display: 'grid', gap: token('space.150') }}>
       {props.warnings.map((w) => <div key={w} style={mutedText}>{w}</div>)}
-      {textMatch ? <div role="status" style={{ ...mutedText, color: token('color.text') }}>{TEXT_MATCH_BANNER}</div> : null}
+      {textMatch ? <Banner tone="info" role="status">{TEXT_MATCH_BANNER}</Banner> : null}
       <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'center', flexWrap: 'wrap' }}>
         <SecondaryButton onClick={confirmTopForAll} isDisabled={usable.every((p) => p.suggestions.length === 0)}>
           Confirm top suggestion for all rows
@@ -319,7 +335,9 @@ function Confirm(props: ConfirmProps & { proposals: RecordProposal[] }): JSX.Ele
           />
         ))}
       </ul>
-      {failed ? <ErrorState title={SAVE_ERROR} onRetry={() => void save()} /> : null}
+      {failed ? (
+        <Banner tone="danger" role="alert" action={<SecondaryButton onClick={() => void save()}>Try again</SecondaryButton>}>{SAVE_ERROR}</Banner>
+      ) : null}
       <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'center', flexWrap: 'wrap' }}>
         <PrimaryButton onClick={() => void save()} disabled={saving || decided.length === 0}>
           {saving ? 'Saving…' : 'Save to the record'}

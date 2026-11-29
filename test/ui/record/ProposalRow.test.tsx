@@ -70,6 +70,8 @@ describe('ProposalRow', () => {
   it('shows "Row N has no answer" and no controls for a row with a problem', () => {
     renderRow(proposal({ answer: '', suggestions: [], error: 'Row 4 has no answer' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Row 4 has no answer');
+    // The error shows an icon as well as red text, so it never relies on color alone.
+    expect(screen.getByRole('alert').querySelector('svg')).not.toBeNull();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
   });
 

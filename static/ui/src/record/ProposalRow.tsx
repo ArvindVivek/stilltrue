@@ -5,6 +5,7 @@ import { token } from '@atlaskit/tokens';
 import Checkbox from '@atlaskit/checkbox';
 import type { Chip, RecordProposal } from '../../../../src/contracts';
 import { formatDate } from '../shared/format';
+import { StatusErrorIcon } from '../shared/icons';
 import { openLink } from '../shared/nav';
 import { LinkButton, chipText, mutedText } from '../shared/ui';
 
@@ -52,8 +53,10 @@ export function ProposalRow(props: ProposalRowProps): JSX.Element {
       </div>
 
       {proposal.error ? (
-        <div role="alert" style={{ color: token('color.text.danger'), font: token('font.body.small') }}>
-          {proposal.error}. Fix it in your paste and try again, or leave this row out.
+        // The icon carries the state with the color, so the error never relies on red alone.
+        <div role="alert" style={{ display: 'flex', alignItems: 'flex-start', gap: token('space.050'), color: token('color.text.danger'), font: token('font.body.small') }}>
+          <span style={{ display: 'inline-flex', flexShrink: 0 }}><StatusErrorIcon label="" color={token('color.icon.danger')} /></span>
+          <span>{proposal.error}. Fix it in your paste and try again, or leave this row out.</span>
         </div>
       ) : (
         <fieldset style={{ border: 'none', margin: 0, padding: 0, display: 'grid', gap: token('space.050') }}>
