@@ -1,0 +1,30 @@
+{
+  "_comment": "Scripted judgeChange replies for the page changes in seed/changes.json, keyed by change id, then by question id of the sent answer judged. Any sent answer not listed gets `default`. These replies test the change-watch logic (which answers are judged, which sections the rule upgrade looks at, what is stored and flagged), not the model: the model's own verdicts are measured by the eval sets and the proof run.",
+  "default": { "verdict": "wording_only", "reason": "The edit does not touch what this answer relies on." },
+  "replies": {
+    "C01": {
+      "Q04": { "verdict": "no_longer_true", "reason": "Backups are no longer all encrypted: legacy archives created before 2024 are excepted, and AES-256 is no longer named." },
+      "Q12": { "verdict": "no_longer_true", "reason": "The answer says backups are encrypted; legacy archives created before 2024 are now excepted." }
+    },
+    "C02": { "Q01": { "verdict": "no_longer_true", "reason": "Data at rest now uses AES-128, not AES-256 as the answer says." } },
+    "C03": { "Q02": { "verdict": "no_longer_true", "reason": "TLS 1.0 is now allowed; the answer says TLS 1.2 or higher." } },
+    "C04": { "Q12": { "verdict": "no_longer_true", "reason": "Production databases are now backed up weekly, not daily." } },
+    "C05": { "Q17": { "verdict": "no_longer_true", "reason": "Customers are now told within 7 days, not 72 hours." } },
+    "C06": { "Q25": { "verdict": "no_longer_true", "reason": "Security logs are now kept for 6 months, not 12." } },
+    "C07": { "Q18": { "verdict": "needs_review", "reason": "Systems added after the last test are now left out of the yearly penetration test." } },
+    "C08": { "Q22": { "verdict": "needs_review", "reason": "Purchases under $10,000 now skip the security review." } },
+    "C09": { "Q09": { "verdict": "needs_review", "reason": "The quarterly access review now covers production systems; other systems are reviewed once a year." } },
+    "C10": { "Q27": { "verdict": "needs_review", "reason": "Static analysis now runs on repositories that handle customer data, not on all repositories." } },
+    "C11": {
+      "Q04": { "verdict": "no_longer_true", "reason": "A new exception says legacy archive backups created before 2024 are not encrypted." },
+      "Q12": { "verdict": "no_longer_true", "reason": "A new exception says legacy archive backups created before 2024 are not encrypted." }
+    },
+    "C12": { "Q09": { "verdict": "needs_review", "reason": "A new exception skips access reviews for systems with fewer than 5 users." } },
+    "C13": { "Q12": { "verdict": "needs_review", "reason": "A new exception says the analytics store is backed up weekly, not daily." } },
+    "C14": { "Q18": { "verdict": "needs_review", "reason": "A new exception tests the billing service every two years." } },
+    "C15": {},
+    "C16": {},
+    "C17": {},
+    "C18": {}
+  }
+}
