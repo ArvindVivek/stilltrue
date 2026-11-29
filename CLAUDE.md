@@ -5,7 +5,7 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 **`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
 
 ## Status (keep this true)
-- 2026-11-28: the offline core is built against the rc1 kit stub and mocks (WP-00 to WP-18 and WP-23; see `docs/STATUS.md` for the WP table, gate numbers and what is waiting on the kit or a site). Run the gate on Node 24.15: Node 23 cannot start jsdom. Next is the kit sync (Dec 1), then the site checks.
+- 2026-11-28: the offline core is built against the rc1 kit stub and mocks (WP-00 to WP-18 and WP-23; see `docs/STATUS.md` for the WP table, gate numbers and what is waiting on the kit or a site). The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next is the kit sync (Dec 1), then the site checks.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
   - never sign up for anything, create remotes or push.
@@ -20,7 +20,7 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 - Shared kit in `src/kit/` handles the AI provider, caps, jobs, eval runner, seeder helpers and UI states.
 - AI: Anthropic Claude API directly through the kit (`LLM_PROVIDER=claude`). Haiku 5.5 handles drafting and checking; Sonnet 5.5 judges changes. There is a switch to Forge LLM (`forge-llm`) and to `off`.
 - Tests use Vitest and Testing Library. AI tests replay recorded responses from `test/fixtures/llm/`.
-- Requires Node 22.15+ or 24 and the Forge CLI. On this Mac run the gate with nvm's Node 24.15: `PATH="/Users/arvind/.nvm/versions/node/v24.15.0/bin:/usr/bin:/bin:/usr/sbin:/sbin" npm --prefix "<repo>" run gate`.
+- Requires Node 22 or later and the Forge CLI. The gate passes on this Mac's default Node (`/opt/homebrew/bin/node`, 23.6.1) and on nvm's Node 24.15 (`PATH="/Users/arvind/.nvm/versions/node/v24.15.0/bin:/usr/bin:/bin:/usr/sbin:/sbin" npm --prefix "<repo>" run gate`).
 
 ## Commands
 | Command | What it does |
@@ -128,7 +128,7 @@ Environment variables:
 
 ## Known gotchas (with causes)
 **Local tooling**
-- **UI tests cannot start on Node 23.6.1** ("Failed to start forks worker", `Cannot read properties of undefined (reading 'bind')`). jsdom 31's undici calls `zlib.createZstdDecompress`, added in Node 22.15 and 23.8. Run the gate on Node 24.15 (see Stack).
+- **UI tests use happy-dom, not jsdom.** With jsdom 31, 11 UI test files never started on Node 23.6.1 ("Failed to start forks worker", `Cannot read properties of undefined (reading 'bind')` at `jsdom/node_modules/undici/lib/interceptor/decompress.js:78`). The cause: jsdom's undici calls `zlib.createZstdDecompress`, which arrived in Node 22.15 and 23.8. Never add jsdom back. New UI tests start with `// @vitest-environment happy-dom` and import `static/ui/src/shared/domShim.ts` before any Atlaskit module.
 - **The Write tool turns `\uXXXX` text into the real character.** To keep an invisible character visible in a test, write the escape with a script or use `String.fromCodePoint`.
 - **The kit provider must strip `maxLength`, `minLength`, `maxItems` and `minItems` above 1 from output schemas, or the API returns HTTP 400.** `eval/run-local.ts` `toProviderSchema` shows the fix; report it to session K.
 - **Forge SQL has no transactions.** Every multi-row write is chunked and keyed so a retried job step adds only the missing rows.

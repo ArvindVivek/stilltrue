@@ -4,8 +4,8 @@ Updated 2026-11-28. This is the offline build. There is no Atlassian site and th
 adapter runs the rc1 stub: AI is off, `getJob` answers "not found", `lastEval` is null and `canRerun` is true.
 
 ## Gate now
-`npm run gate` (Node 24.15) runs tests, typecheck, lint with 0 warnings, and the build.
-- At `0d540be` (WP-18): 816/816 tests in 51 files, typecheck 0 errors, lint 0 problems, build OK.
+`npm run gate` runs tests, typecheck, lint with 0 warnings, and the build.
+- At `ba96bc6` (UI tests on happy-dom): 816/816 tests in 51 files, typecheck 0 errors, lint 0 problems, build OK, exit 0 on both Node 23.6.1 (`/opt/homebrew/bin/node`) and Node 24.15.0 (nvm).
 - `forge lint` is not in this count (it needs a TTY once; see below).
 
 ## Work packages done
