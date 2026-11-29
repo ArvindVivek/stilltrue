@@ -1,0 +1,26 @@
+{
+  "sourceTitle": "Encryption Policy",
+  "pageId": "page-encryption",
+  "change": {
+    "anchor": "data-at-rest",
+    "heading": "Data at rest",
+    "kind": "edited",
+    "oldText": "All backups are encrypted with AES-256.",
+    "newText": "Backups are encrypted, except legacy archives created before 2024."
+  },
+  "answers": [
+    {
+      "question": "Are backups encrypted?",
+      "answerSent": "Yes. All backups are encrypted with AES-256.",
+      "verdict": "no_longer_true",
+      "reason": "The policy now allows legacy archives created before 2024 to be unencrypted."
+    },
+    {
+      "question": "Which cipher protects backups?",
+      "answerSent": "Backups use AES-256.",
+      "verdict": "needs_review",
+      "reason": "The policy no longer names the cipher."
+    }
+  ],
+  "suggestion": "Partially. Backups are encrypted, except legacy archives created before 2024."
+}

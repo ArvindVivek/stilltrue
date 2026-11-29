@@ -1,0 +1,360 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildTaskDescription > matches the snapshot and is valid ADF 1`] = `
+{
+  "content": [
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Review issue: ",
+          "type": "text",
+        },
+        {
+          "marks": [
+            {
+              "attrs": {
+                "href": "https://example.atlassian.net/browse/DEAL-1",
+              },
+              "type": "link",
+            },
+          ],
+          "text": "DEAL-1",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "text": "These answers were sent to Globex. A source they rely on changed, so they may no longer be true. Check each one and tell Globex if it needs correcting.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "attrs": {
+        "level": 3,
+      },
+      "content": [
+        {
+          "text": "1. Are backups encrypted?",
+          "type": "text",
+        },
+      ],
+      "type": "heading",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Sent 2026-12-02: ",
+          "type": "text",
+        },
+        {
+          "text": "Yes. All backups are encrypted with AES-256.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Verdict: ",
+          "type": "text",
+        },
+        {
+          "text": "No longer true. The policy now allows legacy archives created before 2024 to be unencrypted.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "What changed in the source:",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Data at rest",
+                  "type": "text",
+                },
+                {
+                  "text": " (edited)",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Before: ",
+                  "type": "text",
+                },
+                {
+                  "text": "All backups are encrypted with AES-256.",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Now: ",
+                  "type": "text",
+                },
+                {
+                  "text": "Backups are encrypted, ",
+                  "type": "text",
+                },
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "except legacy archives created before 2024.",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+          ],
+          "type": "listItem",
+        },
+      ],
+      "type": "bulletList",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Suggested answer: ",
+          "type": "text",
+        },
+        {
+          "text": "Partially. Backups are encrypted, except legacy archives created before 2024.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "attrs": {
+        "level": 3,
+      },
+      "content": [
+        {
+          "text": "2. Which cipher protects backups?",
+          "type": "text",
+        },
+      ],
+      "type": "heading",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Sent 2026-12-02: ",
+          "type": "text",
+        },
+        {
+          "text": "Backups use AES-256.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Verdict: ",
+          "type": "text",
+        },
+        {
+          "text": "Needs review. The policy no longer names the cipher.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "What changed in the source:",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "content": [
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Data at rest",
+                  "type": "text",
+                },
+                {
+                  "text": " (edited)",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Before: ",
+                  "type": "text",
+                },
+                {
+                  "text": "All backups are encrypted with AES-256.",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "content": [
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "Now: ",
+                  "type": "text",
+                },
+                {
+                  "text": "Backups are encrypted, ",
+                  "type": "text",
+                },
+                {
+                  "marks": [
+                    {
+                      "type": "strong",
+                    },
+                  ],
+                  "text": "except legacy archives created before 2024.",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+          ],
+          "type": "listItem",
+        },
+      ],
+      "type": "bulletList",
+    },
+    {
+      "content": [
+        {
+          "marks": [
+            {
+              "type": "strong",
+            },
+          ],
+          "text": "Suggested answer: ",
+          "type": "text",
+        },
+        {
+          "text": "none this time. Write the new answer from the changed text above.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "content": [
+        {
+          "text": "Approve the new answer in StillTrue and export again to update what Globex was sent.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+  ],
+  "type": "doc",
+  "version": 1,
+}
+`;

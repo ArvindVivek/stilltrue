@@ -453,7 +453,7 @@ Events are a speed-up, not the source of truth: they "may take up to 3 minutes" 
 
 ### 2.6 Follow-up Jira task
 - Project: the review issue's project. Issue type: Task. Assignee: the review issue's assignee (fallback: reporter).
-- Summary: "StillTrue: 2 answers sent to Globex may no longer be true (Encryption Policy changed)"
+- Summary: "StillTrue: Check 2 answers sent to Globex after Encryption Policy changed" (a task names the work; "may no longer be true" overstates Wording only and Needs review impacts). Wording only impacts get no suggested answer.
 - Description (ADF): link to the review issue; for each answer: question, "Sent {sent_on}:" answer as sent, verdict and reason, old source text and new source text (changed words in bold), "Suggested answer:" text; footer: "Approve the new answer in StillTrue and export again to update what Globex was sent."
 - Linked to the review issue with "relates to".
 - When a review issue is Done, the task is still created (the customer already holds the answer); the alert says "(review done)".
