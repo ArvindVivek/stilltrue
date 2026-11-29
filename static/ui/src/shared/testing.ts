@@ -1,15 +1,19 @@
 // Test helpers for the UI: a mocked bridge transport and sample payloads. Imported only by *.test.tsx files.
 import './domShim'; // must stay first: it runs before any Atlaskit module loads
 import type { GridRow, PanelData, SentRow } from '../../../../src/contracts';
-import { setBridgeInvoke } from '../../../../test/fakes/forgeBridge';
+import { fakeBridge } from '../../../../src/kit/testing/bridge';
 import { setTransport } from './api';
 import { setNavigator, type Navigator } from './nav';
 
 export type Handler = (payload: unknown) => unknown;
 
+/** The keys the kit UI invokes on the bridge itself. The kit's fake answers them by default; a test must say how. */
+const KIT_BRIDGE_KEYS = ['kit.getJob', 'kit.limits'];
+
 /**
  * Answers each resolver key from `handlers` and records every call, in order. It covers both the app's transport
- * and the bridge's own invoke, which the kit UI uses for `kit.getJob` and `kit.limits`.
+ * and the bridge's own invoke (the kit's fake bridge, mocked in test/setup.ts), which the kit UI uses for
+ * `kit.getJob` and `kit.limits`. A key with no handler rejects on either path.
  */
 export function mockBridge(handlers: Record<string, Handler>): { calls: { key: string; payload: unknown }[] } {
   const calls: { key: string; payload: unknown }[] = [];
@@ -20,7 +24,10 @@ export function mockBridge(handlers: Record<string, Handler>): { calls: { key: s
     return h(payload);
   };
   setTransport(answer);
-  setBridgeInvoke(answer);
+  fakeBridge.reset();
+  for (const key of new Set([...KIT_BRIDGE_KEYS, ...Object.keys(handlers)])) {
+    fakeBridge.on(key, (payload?: unknown) => answer(key, payload ?? {}));
+  }
   return { calls };
 }
 
@@ -36,7 +43,7 @@ export function mockNavigator(): { opened: string[]; links: string[] } {
 
 export function resetBridge(): void {
   setTransport(null);
-  setBridgeInvoke(null);
+  fakeBridge.reset();
   setNavigator(null);
 }
 

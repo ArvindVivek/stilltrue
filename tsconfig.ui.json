@@ -19,6 +19,6 @@
     "noEmit": true,
     "paths": { "@kit/ui": ["./src/kit/ui/index.ts"] }
   },
-  "include": ["static/ui/src/**/*.ts", "static/ui/src/**/*.tsx", "test/ui/**/*.ts", "test/ui/**/*.tsx", "test/fakes/forgeBridge.ts", "src/contracts.ts", "src/brand.ts"],
+  "include": ["static/ui/src/**/*.ts", "static/ui/src/**/*.tsx", "test/ui/**/*.ts", "test/ui/**/*.tsx", "src/kit/testing/bridge.ts", "src/contracts.ts", "src/brand.ts"],
   "exclude": ["node_modules", "static/ui/dist"]
 }
