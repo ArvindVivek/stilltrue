@@ -5,9 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@forge/kvs', async () => (await import('../../src/kit/testing/kvs')).kvsModule());
 vi.mock('@forge/sql', async () => (await import('../../src/kit/testing/sql')).sqlModule());
 vi.mock('@forge/api', async () => (await import('../../src/kit/testing/api')).apiModule());
-import { fakeApi, fakeKvs, type FakeResponse } from '../../src/kit/testing';
+import { fakeApi, fakeKvs, runInJob, type FakeResponse } from '../../src/kit/testing';
 // Kept deep import: the kit has no public way to run code inside a job step, and the smart tier refuses outside one.
-import { runInJob } from '../../src/kit/internal/context';
 import { kit, setKit, type LlmResult } from '../../src/kitAdapter';
 import { AI_JOB } from '../../src/config';
 import { ANSWER_MAX_CHARS, JUDGE_REASON_MAX_CHARS } from '../../src/ai/schemas';
