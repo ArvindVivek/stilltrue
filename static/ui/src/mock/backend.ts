@@ -78,7 +78,7 @@ const SENT_ROWS: SentRow[] = [
   { sentAnswerId: 's1', question: 'How often are backups taken and how long are they kept?', answer: 'Backups run daily and are kept for 35 days.', chips: [wiki('Backup Policy > Retention', 'retention')], state: 'at_risk', verdict: 'no_longer_true', origin: 'export', sentOn: '2026-12-02', reason: 'The page now says backups are kept for 14 days, not 35.' },
   { sentAnswerId: 's2', question: 'Do you encrypt customer data at rest?', answer: 'Yes. All customer data is encrypted at rest with AES-256.', chips: [wiki('Encryption Policy > At rest', 'at-rest'), jira('SEC-118', 'Rotate backup keys')], state: 'ok', verdict: null, origin: 'export', sentOn: '2026-12-02' },
   { sentAnswerId: 's3', question: 'Do you require multi-factor authentication for all employees?', answer: 'Yes, MFA is required for every employee account.', chips: [wiki('Access Control Policy > MFA', 'mfa')], state: 'ok', verdict: null, origin: 'recorded', sentOn: '2026-11-20' },
-  { sentAnswerId: 's4', question: 'Where is customer data hosted?', answer: 'In AWS eu-west-1 only.', chips: [wiki('Hosting Standard', 'hosting')], state: 'resolved', verdict: 'needs_review', origin: 'export', sentOn: '2026-11-25', resolvedOn: '2026-12-06', oldAnswer: 'In AWS eu-west-1 and eu-central-1.' },
+  { sentAnswerId: 's4', question: 'Where is customer data hosted?', answer: 'In AWS eu-west-1.', chips: [wiki('Hosting Standard', 'hosting')], state: 'resolved', verdict: 'needs_review', origin: 'export', sentOn: '2026-11-25', resolvedOn: '2026-12-06', oldAnswer: 'In AWS eu-west-1 and eu-central-1.' },
 ];
 
 const CHANGES_AT_RISK: ChangeCard[] = [
@@ -86,7 +86,7 @@ const CHANGES_AT_RISK: ChangeCard[] = [
     changeEventId: 'c1', sourceTitle: 'Backup Policy', sourceKind: 'page', detectedAt: iso(26 * 60_000), detectedBy: 'event', delayMs: 8 * 60_000,
     impacts: [
       { impactId: 'i1', customer: 'Globex Corporation', question: 'How often are backups taken and how long are they kept?', answerSent: 'Backups run daily and are kept for 35 days.', verdict: 'no_longer_true', reason: 'The page now says backups are kept for 14 days, not 35.', ruleUpgraded: false, suggested: 'Backups run daily and are kept for 14 days.', taskKey: 'DEAL-31' },
-      { impactId: 'i2', customer: 'Initech', question: 'What is your backup retention period?', answerSent: 'Daily backups are kept for 35 days.', verdict: 'no_longer_true', reason: 'The retention period fell from 35 to 14 days.', ruleUpgraded: true, suggested: null, taskKey: null },
+      { impactId: 'i2', customer: 'Initech', question: 'What is your backup retention period?', answerSent: 'Daily backups are kept for 35 days.', verdict: 'needs_review', reason: 'The sentence was reworded, and the number of days went from 35 to 14.', ruleUpgraded: true, suggested: null, taskKey: null },
       { impactId: 'i3', customer: 'Umbrella Logistics International Holdings', question: 'Are backups tested, and how often?', answerSent: 'Restores are tested every quarter.', verdict: 'needs_review', reason: 'The page no longer mentions restore tests.', ruleUpgraded: false, suggested: null, taskKey: 'DEAL-33' },
     ],
   },
@@ -102,7 +102,7 @@ const CHANGES_WORDING: ChangeCard[] = [
   {
     changeEventId: 'c3', sourceTitle: 'Encryption Policy', sourceKind: 'page', detectedAt: iso(2 * 24 * HOUR), detectedBy: 'check_now', delayMs: 12_000,
     impacts: [
-      { impactId: 'i5', customer: 'Initech', question: 'Do you encrypt customer data at rest?', answerSent: 'Yes. All customer data is encrypted at rest with AES-256.', verdict: 'wording_only', reason: 'Only the heading and a typo changed.', ruleUpgraded: false, suggested: null, taskKey: null },
+      { impactId: 'i5', customer: 'Initech', question: 'Do you encrypt customer data at rest?', answerSent: 'Yes. All customer data is encrypted at rest with AES-256.', verdict: 'wording_only', reason: 'The heading and a typo changed. The meaning is the same.', ruleUpgraded: false, suggested: null, taskKey: null },
       { impactId: 'i6', customer: 'Globex Corporation', question: 'How are encryption keys managed?', answerSent: 'Keys are held in a managed key service and rotated yearly.', verdict: 'wording_only', reason: 'The sentence was reordered. Nothing was added or removed.', ruleUpgraded: false, suggested: null, taskKey: null },
     ],
   },
@@ -153,11 +153,24 @@ const PROPOSALS: RecordProposal[] = [
 
 type Handlers = { [K in ResolverKey]: (p: ResolverMap[K][0], s: MockState) => ResolverMap[K][1] };
 
+/** What each kind of job says while it runs, so a check never reads "Drafting answers". Six steps each. */
+type JobKind = 'draft' | 'record' | 'check' | 'proof' | 'index' | 'sample';
+const JOB_MESSAGES: Record<JobKind, string[]> = {
+  draft: ['Reading the questions', 'Finding sources', 'Drafting answers', 'Checking each claim', 'Matching citations', 'Saving'],
+  record: ['Reading your rows', 'Reading the policy pages', 'Finding sources', 'Checking each match', 'Ranking the suggestions', 'Saving'],
+  check: ['Reading the cited pages', 'Reading the cited tickets', 'Checking for changes', 'Judging each change', 'Updating the lists', 'Saving'],
+  proof: ['Drafting the sample questions', 'Checking each claim', 'Judging the sample changes', 'Running the simpler checks', 'Adding up the results', 'Saving'],
+  index: ['Reading the policy spaces', 'Reading the pages', 'Splitting pages into sections', 'Reading finished tickets', 'Updating the index', 'Saving'],
+  sample: ['Creating the policy space', 'Creating the security project', 'Creating the sample content', 'Creating the reviews', 'Indexing the sample', 'Saving'],
+};
+
 const jobStarts = new Map<string, number>();
+const jobKinds = new Map<string, JobKind>();
 let jobSeq = 0;
-function startJob(): { jobId: string } {
+function startJob(kind: JobKind): { jobId: string } {
   const jobId = `job-${++jobSeq}`;
   jobStarts.set(jobId, Date.now());
+  jobKinds.set(jobId, kind);
   return { jobId };
 }
 
@@ -165,7 +178,7 @@ function startJob(): { jobId: string } {
 export function jobView(jobId: string, state: MockState): ResolverMap['getJob'][1] {
   const started = jobStarts.get(jobId) ?? Date.now();
   const total = 6;
-  const messages = ['Reading the questions', 'Finding sources', 'Drafting answers', 'Checking each claim', 'Matching citations', 'Saving'];
+  const messages = JOB_MESSAGES[jobKinds.get(jobId) ?? 'draft'];
   if (jobId === 'hold' || state === 'running') return { status: 'running', step: 3, total, message: messages[2]! };
   if (state === 'job-failed') return { status: 'failed', step: 3, total, message: 'This task stopped before it finished.' };
   const step = Math.min(total, 1 + Math.floor((Date.now() - started) / 260));
@@ -193,14 +206,14 @@ const handlers: Handlers = {
     return { ...base, review: null }; // 'paste' and the default: no questionnaire yet
   },
   importQuestions: () => ({ reviewId: 'r-globex', count: 8, warnings: ['2 lines were empty and were skipped.'] }),
-  startDraft: (_p, s) => (s === 'cap' ? { limit: true } : startJob()),
+  startDraft: (_p, s) => (s === 'cap' ? { limit: true } : startJob('draft')),
   getJob: (p, s) => jobView(p.jobId, s),
   getGrid: (_p, s) => ({ review: { id: 'r-globex', customer: 'Globex Corporation', issueKey: 'DEAL-12' }, rows: s === 'grid-empty' ? [] : ROWS }),
   saveAnswer: () => ({ ok: true }),
   approve: (p) => ({ approved: p.answerIds.length }),
   exportReview: (p) => ({ fileName: `globex-${p.format}.${p.format}`, content: 'question,answer\n', sentCount: 7 }),
   parseRecorded: () => ({ rows: PROPOSALS.map((r) => ({ ordinal: r.ordinal, question: r.question, answer: r.answer, customer: r.customer, sentOn: r.sentOn })), warnings: [] }),
-  startRecord: () => startJob(),
+  startRecord: () => startJob('record'),
   getRecordProposals: () => PROPOSALS,
   saveRecorded: (p) => ({ saved: p.rows.filter((r) => r.confirmed.length > 0).length, unwatched: p.rows.filter((r) => r.confirmed.length === 0).length }),
   listReviews: (_p, s) => (s === 'empty' ? [] : REVIEWS),
@@ -208,18 +221,18 @@ const handlers: Handlers = {
   getDiff: () => DIFF,
   reopenImpact: () => ({ taskKey: 'DEAL-34' }),
   markResolved: () => ({ ok: true }),
-  checkNow: () => startJob(),
+  checkNow: () => startJob('check'),
   getSweepStatus: (_p, s) => (s === 'empty' ? { lastAt: null, pagesChecked: 0, ticketsChecked: 0 } : { lastAt: iso(40 * 60_000), pagesChecked: 12, ticketsChecked: 30 }),
-  startProofRun: (_p, s) => (s === 'cap' ? { limit: true } : s === 'daily' ? { refused: 'daily_limit' } : startJob()),
+  startProofRun: (_p, s) => (s === 'cap' ? { limit: true } : s === 'daily' ? { refused: 'daily_limit' } : startJob('proof')),
   getProofRun: (_p, s) => (s === 'empty' ? null : PROOF),
   getSetup: (_p, s) => {
     if (s === 'empty') return { spaces: [], projectKey: null, dealProjectKey: null, expertMap: [], index: { pages: 0, sections: 0, tickets: 0, at: null }, provider: 'claude', sampleLoaded: false };
     return { ...SETUP, provider: s === 'ai-off' ? 'off' : 'claude' };
   },
   saveSetup: (p) => ({ ...SETUP, spaces: p.spaces, projectKey: p.projectKey, dealProjectKey: p.dealProjectKey, expertMap: p.expertMap }),
-  reindex: () => startJob(),
-  loadSample: () => startJob(),
-  removeSample: () => startJob(),
+  reindex: () => startJob('index'),
+  loadSample: () => startJob('sample'),
+  removeSample: () => startJob('sample'),
   getUsage: () => ({ tokensUsedToday: 120_000, tokensPerDay: 1_000_000, resetsAt: new Date().toISOString() }),
 };
 

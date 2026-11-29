@@ -39,6 +39,25 @@ describe('screenshot mock backend', () => {
     expect(jobView('never-started', '').status).toBe('running');
   });
 
+  it('words a running job by what it is, so a check or a proof run never reads "Drafting answers"', async () => {
+    const messageFor = async (key: string): Promise<string> => {
+      const { jobId } = (await mockInvoke(key, {}, 'running')) as { jobId: string };
+      return jobView(jobId, 'running').message;
+    };
+    expect(await messageFor('startDraft')).toBe('Drafting answers');
+    expect(jobView('hold', '').message).toBe('Drafting answers'); // the panel's held draft job
+    const others = await Promise.all(['checkNow', 'startProofRun', 'reindex', 'loadSample', 'startRecord'].map(messageFor));
+    for (const m of others) expect(m).not.toMatch(/draft/i);
+    expect(new Set(others).size).toBe(others.length);
+  });
+
+  it('keeps the rule note and the verdict lozenge in step in the sample changes', async () => {
+    const cards = (await mockInvoke('listChanges', { list: 'at_risk' }, '')) as { impacts: { verdict: string; ruleUpgraded: boolean }[] }[];
+    const upgraded = cards.flatMap((c) => c.impacts).filter((i) => i.ruleUpgraded);
+    expect(upgraded.length).toBeGreaterThan(0);
+    for (const i of upgraded) expect(i.verdict).toBe('needs_review'); // the note says "set to Needs review"
+  });
+
   it('refuses the proof run at the cap and at the daily limit', async () => {
     await expect(mockInvoke('startProofRun', {}, 'cap')).resolves.toEqual({ limit: true });
     await expect(mockInvoke('startProofRun', {}, 'daily')).resolves.toEqual({ refused: 'daily_limit' });
