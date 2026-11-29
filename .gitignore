@@ -1,0 +1,6 @@
+node_modules/
+static/ui/dist/
+eval/results/*.tmp.json
+.env
+*.secrets.env
+.DS_Store
