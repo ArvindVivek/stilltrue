@@ -9,7 +9,7 @@ import { generateJSON, type LlmRequest, type LlmResult, type LlmUsage } from '..
 import type { Candidate } from '../draft/lexical';
 import { AI_JOB, MAX_OUTPUT_TOKENS, MAX_TERMS, SOURCES_PER_QUESTION } from '../config';
 import {
-  ANSWER_MAX_CHARS, CHECK_REASON_MAX_CHARS, CHECK_SCHEMA, DRAFT_SCHEMA, FIX_SCHEMA, JUDGE_REASON_MAX_CHARS, JUDGE_SCHEMA, MAX_CLAIMS, PICK_SCHEMA,
+  ANSWER_MAX_CHARS, CHECK_REASON_MAX_CHARS, CHECK_SCHEMA, DRAFT_SCHEMA, FIX_SCHEMA, JUDGE_REASON_MAX_CHARS, JUDGE_SCHEMA, KIT_SCHEMAS, MAX_CLAIMS, PICK_SCHEMA,
   conforms, isCheckOut, isDraftOut, isFixOut, isJudgeOut, isPickOut,
 } from './schemas';
 import { PICK_SYSTEM, pickCandidates, pickUser } from './prompts/pickSources';
@@ -81,7 +81,7 @@ function clip(text: string, max: number): string {
 
 export async function pickSources(question: string, candidates: Candidate[]): Promise<LlmResult<PickOut>> {
   const known = idMap(pickCandidates(candidates).map((c) => c.ref.id), sourceAlias);
-  const req: LlmRequest = { job: AI_JOB.pickSources, tier: 'fast', system: PICK_SYSTEM, user: pickUser(question, candidates), schema: PICK_SCHEMA, maxOutputTokens: MAX_OUTPUT_TOKENS.pickSources };
+  const req: LlmRequest = { job: AI_JOB.pickSources, tier: 'fast', system: PICK_SYSTEM, user: pickUser(question, candidates), schema: KIT_SCHEMAS.pick, maxOutputTokens: MAX_OUTPUT_TOKENS.pickSources };
   return run(req, (raw) => {
     if (!conforms(PICK_SCHEMA, raw, { lengths: false })) return null;
     const d = raw as PickOut;
@@ -97,7 +97,7 @@ export async function pickSources(question: string, candidates: Candidate[]): Pr
 
 export async function draftAnswer(question: string, sources: SourceRef[]): Promise<LlmResult<DraftOut>> {
   const known = idMap(capSources(sources).map((s) => s.id), sourceAlias);
-  const req: LlmRequest = { job: AI_JOB.draft, tier: 'fast', system: DRAFT_SYSTEM, user: draftUser(question, sources), schema: DRAFT_SCHEMA, maxOutputTokens: MAX_OUTPUT_TOKENS.draft };
+  const req: LlmRequest = { job: AI_JOB.draft, tier: 'fast', system: DRAFT_SYSTEM, user: draftUser(question, sources), schema: KIT_SCHEMAS.draft, maxOutputTokens: MAX_OUTPUT_TOKENS.draft };
   return run(req, (raw) => {
     if (!conforms(DRAFT_SCHEMA, raw, { lengths: false })) return null;
     const d = raw as DraftOut;
@@ -123,7 +123,7 @@ export async function draftAnswer(question: string, sources: SourceRef[]): Promi
 /** Results for claims the model skipped are left out; the caller treats a missing claim as not kept ("Not checked"). */
 export async function checkClaims(claims: { id: string; text: string; citeIds: string[] }[], sources: SourceRef[]): Promise<LlmResult<CheckOut>> {
   const known = idMap(claims.map((c) => c.id), claimAlias);
-  const req: LlmRequest = { job: AI_JOB.check, tier: 'fast', system: CHECK_SYSTEM, user: checkUser(claims, sources), schema: CHECK_SCHEMA, maxOutputTokens: MAX_OUTPUT_TOKENS.check };
+  const req: LlmRequest = { job: AI_JOB.check, tier: 'fast', system: CHECK_SYSTEM, user: checkUser(claims, sources), schema: KIT_SCHEMAS.check, maxOutputTokens: MAX_OUTPUT_TOKENS.check };
   return run(req, (raw) => {
     if (!conforms(CHECK_SCHEMA, raw, { lengths: false })) return null;
     const seen = new Set<string>();
@@ -141,7 +141,7 @@ export async function checkClaims(claims: { id: string; text: string; citeIds: s
 
 /** Any ok:false result means needs_review for the caller (design 2.7); this wrapper never invents a verdict. */
 export async function judgeChange(input: JudgeInput): Promise<LlmResult<JudgeOut>> {
-  const req: LlmRequest = { job: AI_JOB.judgeChange, tier: 'smart', system: JUDGE_SYSTEM, user: judgeUser(input), schema: JUDGE_SCHEMA, maxOutputTokens: MAX_OUTPUT_TOKENS.judgeChange };
+  const req: LlmRequest = { job: AI_JOB.judgeChange, tier: 'smart', system: JUDGE_SYSTEM, user: judgeUser(input), schema: KIT_SCHEMAS.judge, maxOutputTokens: MAX_OUTPUT_TOKENS.judgeChange };
   return run(req, (raw) => {
     if (!conforms(JUDGE_SCHEMA, raw, { lengths: false })) return null;
     const d = raw as JudgeOut;
@@ -151,7 +151,7 @@ export async function judgeChange(input: JudgeInput): Promise<LlmResult<JudgeOut
 }
 
 export async function suggestFix(oldAnswer: string, newSourceText: string): Promise<LlmResult<FixOut>> {
-  const req: LlmRequest = { job: AI_JOB.suggestFix, tier: 'fast', system: FIX_SYSTEM, user: fixUser(oldAnswer, newSourceText), schema: FIX_SCHEMA, maxOutputTokens: MAX_OUTPUT_TOKENS.suggestFix };
+  const req: LlmRequest = { job: AI_JOB.suggestFix, tier: 'fast', system: FIX_SYSTEM, user: fixUser(oldAnswer, newSourceText), schema: KIT_SCHEMAS.fix, maxOutputTokens: MAX_OUTPUT_TOKENS.suggestFix };
   return run(req, (raw) => {
     if (!conforms(FIX_SCHEMA, raw, { lengths: false })) return null;
     // An empty or over-long suggestion is not usable as a customer answer: retry.

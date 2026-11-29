@@ -1,8 +1,9 @@
 // WP-06: the five JSON schemas from design 2.7 (strict: additionalProperties false, every field
 // required) and in-code validators that check the same shape again.
-// Claude structured output does not support maxLength or maxItems (the provider strips them before
-// sending; see eval/run-local.ts `toProviderSchema`), so `conforms` checks them here, and the wrappers
-// in calls.ts first trim what is harmless to trim (reasons, id lists) and reject the rest (answers).
+// Claude structured output does not support maxLength or maxItems, so `conforms` checks them here, and
+// the wrappers in calls.ts first trim what is harmless to trim (reasons, id lists) and reject the rest
+// (answers). The kit gets `kitSchema(...)`, the same shape without those two limits: its strict check
+// refuses maxItems outright, and it would enforce maxLength itself and fail a call we mean to trim.
 import type { CheckOut, DraftOut, FixOut, JudgeOut, PickOut } from '../contracts';
 import type { JsonSchema } from '../kitAdapter';
 import { MAX_TERMS, SOURCES_PER_QUESTION } from '../config';
@@ -80,6 +81,23 @@ export const FIX_SCHEMA: JsonSchema = {
   additionalProperties: false,
   properties: { answer: str(ANSWER_MAX_CHARS) },
   required: ['answer'],
+};
+
+/** A copy of `schema` without maxItems or maxLength at any depth, for the kit (see the header). */
+export function kitSchema(schema: JsonSchema): JsonSchema {
+  const out: JsonSchema = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (key === 'maxItems' || key === 'maxLength') continue;
+    if (key === 'properties') {
+      out.properties = Object.fromEntries(Object.entries(value as Record<string, JsonSchema>).map(([k, v]) => [k, kitSchema(v)]));
+    } else if (key === 'items') out.items = kitSchema(value as JsonSchema);
+    else out[key] = value;
+  }
+  return out;
+}
+
+export const KIT_SCHEMAS = {
+  pick: kitSchema(PICK_SCHEMA), draft: kitSchema(DRAFT_SCHEMA), check: kitSchema(CHECK_SCHEMA), judge: kitSchema(JUDGE_SCHEMA), fix: kitSchema(FIX_SCHEMA),
 };
 
 /**

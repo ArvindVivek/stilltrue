@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setKit, type LlmResult } from '../../src/kitAdapter';
 import { AI_JOB, MAX_OUTPUT_TOKENS, SOURCES_PER_QUESTION } from '../../src/config';
 import { checkClaims, draftAnswer, judgeChange, pickSources, suggestFix } from '../../src/ai/calls';
-import { ANSWER_MAX_CHARS, CHECK_REASON_MAX_CHARS, CHECK_SCHEMA, DRAFT_SCHEMA, FIX_SCHEMA, JUDGE_REASON_MAX_CHARS, JUDGE_SCHEMA, PICK_SCHEMA } from '../../src/ai/schemas';
+import { ANSWER_MAX_CHARS, CHECK_REASON_MAX_CHARS, CHECK_SCHEMA, DRAFT_SCHEMA, FIX_SCHEMA, JUDGE_REASON_MAX_CHARS, JUDGE_SCHEMA, PICK_SCHEMA, kitSchema } from '../../src/ai/schemas';
+import { strictSchemaProblems } from '../../src/kit/llm/schema';
 import { FakeKit, installFakeKit, type LlmReply } from '../fakes/kit';
 import { draftSources, inputs, recorded } from './fixtures';
 
@@ -35,12 +36,23 @@ describe('requests', () => {
     for (const c of CALLS) kit.reply(c.job, c.happy);
     for (const c of CALLS) await c.call();
     expect(kit.llmCalls.map((r) => [r.job, r.tier, r.maxOutputTokens, r.schema])).toEqual([
-      ['st.pickSources', 'fast', MAX_OUTPUT_TOKENS.pickSources, PICK_SCHEMA],
-      ['st.draft', 'fast', MAX_OUTPUT_TOKENS.draft, DRAFT_SCHEMA],
-      ['st.check', 'fast', MAX_OUTPUT_TOKENS.check, CHECK_SCHEMA],
-      ['st.judgeChange', 'smart', MAX_OUTPUT_TOKENS.judgeChange, JUDGE_SCHEMA],
-      ['st.suggestFix', 'fast', MAX_OUTPUT_TOKENS.suggestFix, FIX_SCHEMA],
+      ['st.pickSources', 'fast', MAX_OUTPUT_TOKENS.pickSources, kitSchema(PICK_SCHEMA)],
+      ['st.draft', 'fast', MAX_OUTPUT_TOKENS.draft, kitSchema(DRAFT_SCHEMA)],
+      ['st.check', 'fast', MAX_OUTPUT_TOKENS.check, kitSchema(CHECK_SCHEMA)],
+      ['st.judgeChange', 'smart', MAX_OUTPUT_TOKENS.judgeChange, kitSchema(JUDGE_SCHEMA)],
+      ['st.suggestFix', 'fast', MAX_OUTPUT_TOKENS.suggestFix, kitSchema(FIX_SCHEMA)],
     ]);
+  });
+
+  it('every schema sent to the kit passes its strict check and keeps no length limit', async () => {
+    for (const c of CALLS) kit.reply(c.job, c.happy);
+    for (const c of CALLS) await c.call();
+    for (const r of kit.llmCalls) {
+      expect(strictSchemaProblems(r.schema)).toEqual([]);
+      expect(JSON.stringify(r.schema)).not.toMatch(/maxItems|maxLength/);
+    }
+    expect(JSON.stringify(DRAFT_SCHEMA)).toMatch(/maxItems/); // the app's own copy keeps them for `conforms`
+    expect(strictSchemaProblems(PICK_SCHEMA)).toContain('$.sourceIds: maxItems is not allowed in strict mode'); // why the copy exists
   });
 
   it('judgeChange sends no customer name although its input object carries one', async () => {
