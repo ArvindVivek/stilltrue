@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { SetupData } from '../../../../src/contracts';
 import { deferred, mockBridge, resetBridge } from '../shared/testing';
-import SetupTab, { DONE_NOTE, SETUP_LOAD_ERROR, SETUP_SAVE_ERROR } from './SetupTab';
+import SetupTab, { DONE_NOTE, JOB_FAILED, SETUP_LOAD_ERROR, SETUP_SAVE_ERROR } from './SetupTab';
 
 const setup: SetupData = {
   spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-1' }],
@@ -85,6 +85,32 @@ describe('SetupTab', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
     await waitFor(() => expect(loads).toBe(2));
     expect(screen.queryByRole('progressbar')).toBeNull();
+  });
+
+  it('shows a failed job in the section that started it, and Try again starts it again', async () => {
+    let started = 0;
+    mockBridge({
+      getSetup: () => setup,
+      reindex: () => ({ jobId: `j${++started}` }),
+      'kit.getJob': () => ({ status: 'failed', step: 1, total: 3, message: 'SQLSTATE 42000 at step 2' }),
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
+    });
+    render(<SetupTab />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(JOB_FAILED);
+    expect(alert.closest('section')).toBe(screen.getByRole('heading', { name: 'Index' }).closest('section'));
+    expect(document.body.textContent).not.toMatch(/SQLSTATE/);
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(started).toBe(2));
+  });
+
+  it('labels the who-to-ask columns and says in one line what the index is', async () => {
+    mockBridge({ getSetup: () => setup, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
+    render(<SetupTab />);
+    expect(await screen.findByText('Topic word')).toBeInTheDocument();
+    expect(screen.getByText('Jira user ID')).toBeInTheDocument();
+    expect(screen.getByText(/The index is StillTrue's copy of your policy pages and finished tickets\./)).toBeInTheDocument();
   });
 
   it('offers Load sample data, then Remove sample data with a Sample data lozenge', async () => {

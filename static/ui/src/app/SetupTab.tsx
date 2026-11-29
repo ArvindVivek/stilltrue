@@ -1,18 +1,22 @@
 // Setup tab (design screen F): where policies and finished work live, who to ask, index status,
 // sample data, the AI provider in plain words and what is sent to Anthropic.
-import { useState, type JSX, type ReactNode } from 'react';
+// One column of sections under hairlines. A job's progress and its failure show inside the section that
+// started it, and the loading state has the same sections with bars where the fields go.
+import { useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
 import Textfield from '@atlaskit/textfield';
 import type { SetupData } from '../../../../src/contracts';
 import { call, type SetupInput } from '../shared/api';
 import { timeAgo } from '../shared/format';
-import { ErrorState, JobProgress, LimitsLine, LoadingState, PrimaryButton } from '../shared/kitUi';
+import { StatusSuccessIcon } from '../shared/icons';
+import { ErrorState, JobProgress, LimitsLine, PrimaryButton } from '../shared/kitUi';
 import { useResource } from '../shared/useResource';
-import { LinkButton, SampleLozenge, SecondaryButton, mutedText } from '../shared/ui';
+import { Banner, Bar, LinkButton, SampleLozenge, SecondaryButton, headText, mutedText } from '../shared/ui';
 
 export const SETUP_LOAD_ERROR = 'Something went wrong loading Setup. Try again.';
 export const SETUP_SAVE_ERROR = 'Something went wrong saving Setup. Try again.';
 export const DONE_NOTE = 'We count a ticket as finished work when Jira marks it Done.';
+export const JOB_FAILED = 'That did not finish. Try again.';
 export const SENT_TO_ANTHROPIC =
   "When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply. An admin can switch drafting to Atlassian's built-in AI on Setup.";
 
@@ -22,19 +26,53 @@ const PROVIDER_TEXT: Record<SetupData['provider'], string> = {
   off: 'AI drafting is switched off. You can still record answers you already sent.',
 };
 
+type JobKey = 'reindex' | 'loadSample' | 'removeSample';
+
+/** A form reads best as a narrow column; wider than this and the labels drift away from their fields. */
+const FORM_WIDTH = 720;
+const page: CSSProperties = { display: 'grid', gap: token('space.300'), maxWidth: FORM_WIDTH };
+const labelStyle: CSSProperties = { font: token('font.body.small'), fontWeight: 600, color: token('color.text.subtle') };
+const hintStyle: CSSProperties = { fontWeight: 400 };
+const field: CSSProperties = { display: 'grid', gap: token('space.050') };
+
 export default function SetupTab(): JSX.Element {
   const res = useResource(() => call('getSetup', {}), []);
-  if (res.status === 'loading') return <LoadingState layout="detail" rows={10} />;
+  if (res.status === 'loading') return <SetupLoading />;
   if (res.status === 'error') return <ErrorState title={SETUP_LOAD_ERROR} onRetry={res.reload} />;
   return <SetupForm data={res.data} refresh={res.refresh} />;
 }
 
-function Section(props: { title: string; children: ReactNode }): JSX.Element {
+function Section(props: { title: string; first?: boolean; children: ReactNode }): JSX.Element {
   return (
-    <section style={{ display: 'grid', gap: token('space.100') }}>
+    <section
+      style={{
+        display: 'grid', gap: token('space.150'),
+        ...(props.first ? {} : { borderTop: `1px solid ${token('color.border')}`, paddingTop: token('space.300') }),
+      }}
+    >
       <h2 style={{ font: token('font.heading.small'), margin: 0 }}>{props.title}</h2>
       {props.children}
     </section>
+  );
+}
+
+/** Setup before it lands: the same sections, with bars where the fields, lines and buttons go. */
+function SetupLoading(): JSX.Element {
+  const fieldBars = (w: number): JSX.Element => <div style={field}><Bar w={w} h={14} /><Bar h={36} /></div>;
+  const part = (first: boolean, children: ReactNode): JSX.Element => (
+    <div style={{ display: 'grid', gap: token('space.150'), ...(first ? {} : { borderTop: `1px solid ${token('color.border')}`, paddingTop: token('space.300') }) }}>
+      {children}
+    </div>
+  );
+  return (
+    <div role="status" aria-label="Loading" style={page}>
+      {part(true, <><Bar w={240} h={20} />{fieldBars(300)}{fieldBars(220)}{fieldBars(260)}</>)}
+      {part(false, <><Bar w={110} h={20} /><Bar w="90%" h={14} /><Bar h={36} /><Bar w={104} h={32} /></>)}
+      <Bar w={104} h={32} />
+      {part(false, <><Bar w={70} h={20} /><Bar w="70%" /><Bar w={88} h={32} /></>)}
+      {part(false, <><Bar w={120} h={20} /><Bar w="95%" h={14} /><Bar w={148} h={32} /></>)}
+      {part(false, <><Bar w={40} h={20} /><Bar w="50%" /><Bar w="60%" h={14} /><Bar h={72} /></>)}
+    </div>
   );
 }
 
@@ -48,6 +86,8 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
+  /** The job last started, so its progress and its failure show in the section that started it. */
+  const [jobKey, setJobKey] = useState<JobKey | null>(null);
   const [jobFailed, setJobFailed] = useState(false);
 
   async function save(): Promise<void> {
@@ -71,8 +111,9 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
     }
   }
 
-  async function startJob(key: 'reindex' | 'loadSample' | 'removeSample'): Promise<void> {
+  async function startJob(key: JobKey): Promise<void> {
     setJobFailed(false);
+    setJobKey(key);
     try {
       const r = await call(key, {});
       setJobId(r.jobId);
@@ -82,64 +123,112 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
     }
   }
 
+  /** The running job's progress, or its failure with a real retry, for the section that owns `keys`. */
+  function jobState(keys: JobKey[]): JSX.Element | null {
+    if (jobKey === null || !keys.includes(jobKey)) return null;
+    if (jobId) {
+      return (
+        <JobProgress
+          key={jobId}
+          jobId={jobId}
+          onDone={(job) => {
+            setJobId(null);
+            if (job.status === 'failed') setJobFailed(true);
+            props.refresh();
+          }}
+        />
+      );
+    }
+    if (!jobFailed) return null;
+    return (
+      <Banner tone="danger" role="alert" action={<SecondaryButton onClick={() => void startJob(jobKey)}>Try again</SecondaryButton>}>
+        {JOB_FAILED}
+      </Banner>
+    );
+  }
+
   const idx = data.index;
   return (
-    <div style={{ display: 'grid', gap: token('space.300'), maxWidth: 720 }}>
-      <Section title="Where your answers come from">
-        <label htmlFor="st-spaces" style={mutedText}>Policy spaces (Confluence space keys, separated by commas)</label>
-        <Textfield id="st-spaces" value={spaces} placeholder="NWSEC" onChange={(e) => setSpaces(e.currentTarget.value)} />
-        <label htmlFor="st-project" style={mutedText}>Security project (Jira project key)</label>
-        <Textfield id="st-project" value={projectKey} placeholder="SEC" onChange={(e) => setProjectKey(e.currentTarget.value)} />
-        <div style={mutedText}>{DONE_NOTE}</div>
-        <label htmlFor="st-deals" style={mutedText}>Deals project (where your review issues live)</label>
-        <Textfield id="st-deals" value={dealProjectKey} placeholder="DEAL" onChange={(e) => setDealProjectKey(e.currentTarget.value)} />
+    <div style={page}>
+      <Section title="Where your answers come from" first>
+        <div style={field}>
+          <label htmlFor="st-spaces" style={labelStyle}>Policy spaces <span style={hintStyle}>(Confluence space keys, separated by commas)</span></label>
+          <Textfield id="st-spaces" value={spaces} placeholder="NWSEC" onChange={(e) => setSpaces(e.currentTarget.value)} />
+        </div>
+        <div style={field}>
+          <label htmlFor="st-project" style={labelStyle}>Security project <span style={hintStyle}>(Jira project key)</span></label>
+          <Textfield id="st-project" value={projectKey} placeholder="SEC" onChange={(e) => setProjectKey(e.currentTarget.value)} />
+          <div style={mutedText}>{DONE_NOTE}</div>
+        </div>
+        <div style={field}>
+          <label htmlFor="st-deals" style={labelStyle}>Deals project <span style={hintStyle}>(where your review issues live)</span></label>
+          <Textfield id="st-deals" value={dealProjectKey} placeholder="DEAL" onChange={(e) => setDealProjectKey(e.currentTarget.value)} />
+        </div>
       </Section>
 
       <Section title="Who to ask">
         <div style={mutedText}>When there is no evidence for a question, the grid says who to ask. Match a topic word to a Jira user. The default is the security project&apos;s lead.</div>
-        {expertMap.map((e, i) => (
-          <div key={i} style={{ display: 'flex', gap: token('space.100'), alignItems: 'center' }}>
-            <Textfield
-              aria-label={`Topic word ${i + 1}`}
-              value={e.keyword}
-              placeholder="encryption"
-              onChange={(ev) => {
-                const v = ev.currentTarget.value; // read before the updater runs: React clears currentTarget after the handler
-                setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, keyword: v } : x)));
-              }}
-            />
-            <Textfield
-              aria-label={`Jira user ID ${i + 1}`}
-              value={e.accountId}
-              placeholder="Jira user ID"
-              onChange={(ev) => {
-                const v = ev.currentTarget.value;
-                setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, accountId: v } : x)));
-              }}
-            />
-            <LinkButton onClick={() => setExpertMap((m) => m.filter((_, j) => j !== i))}>Remove</LinkButton>
+        {expertMap.length > 0 ? (
+          <div style={{ display: 'grid', gap: token('space.100') }}>
+            <div className="st-expert" aria-hidden="true" style={headText}>
+              <span>Topic word</span>
+              <span>Jira user ID</span>
+              <span />
+            </div>
+            {expertMap.map((e, i) => (
+              <div key={i} className="st-expert">
+                <Textfield
+                  aria-label={`Topic word ${i + 1}`}
+                  value={e.keyword}
+                  placeholder="encryption"
+                  onChange={(ev) => {
+                    const v = ev.currentTarget.value; // read before the updater runs: React clears currentTarget after the handler
+                    setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, keyword: v } : x)));
+                  }}
+                />
+                <Textfield
+                  aria-label={`Jira user ID ${i + 1}`}
+                  value={e.accountId}
+                  placeholder="Jira user ID"
+                  onChange={(ev) => {
+                    const v = ev.currentTarget.value;
+                    setExpertMap((m) => m.map((x, j) => (j === i ? { ...x, accountId: v } : x)));
+                  }}
+                />
+                <LinkButton onClick={() => setExpertMap((m) => m.filter((_, j) => j !== i))}>Remove</LinkButton>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : null}
         <div><SecondaryButton onClick={() => setExpertMap((m) => [...m, { keyword: '', accountId: '' }])}>Add a topic</SecondaryButton></div>
       </Section>
 
-      <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'center', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: token('space.150'), alignItems: 'center', flexWrap: 'wrap' }}>
         <PrimaryButton onClick={() => void save()} disabled={saving}>Save setup</PrimaryButton>
-        {saved ? <span role="status" style={mutedText}>Setup saved.</span> : null}
+        {saved ? (
+          <span role="status" style={{ display: 'inline-flex', alignItems: 'center', gap: token('space.050'), color: token('color.text.subtle') }}>
+            <StatusSuccessIcon label="" color={token('color.icon.success')} />
+            <span>Setup saved.</span>
+          </span>
+        ) : null}
       </div>
-      {saveFailed ? <ErrorState title={SETUP_SAVE_ERROR} onRetry={() => void save()} /> : null}
+      {saveFailed ? (
+        <Banner tone="danger" role="alert" action={<SecondaryButton onClick={() => void save()}>Try again</SecondaryButton>}>{SETUP_SAVE_ERROR}</Banner>
+      ) : null}
 
       <Section title="Index">
+        <div style={mutedText}>The index is StillTrue&apos;s copy of your policy pages and finished tickets. Re-index after you change the spaces or the project above.</div>
         <div>
           {idx.at
             ? `Indexed ${idx.pages} pages (${idx.sections} sections) and ${idx.tickets} tickets, ${timeAgo(idx.at)}.`
             : 'Nothing is indexed yet.'}
         </div>
         <div><SecondaryButton onClick={() => void startJob('reindex')} isDisabled={jobId !== null}>Re-index</SecondaryButton></div>
+        {jobState(['reindex'])}
       </Section>
 
       <Section title="Sample data">
-        <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: token('space.100'), alignItems: 'flex-start' }}>
           {data.sampleLoaded ? <SampleLozenge /> : null}
           <span style={mutedText}>
             Creates a sample policy space of 12 pages, a security project of 30 tickets, and a deals project with two reviews (Globex and Initech) that already have sent answers.
@@ -152,20 +241,8 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
             <SecondaryButton onClick={() => void startJob('loadSample')} isDisabled={jobId !== null}>Load sample data</SecondaryButton>
           )}
         </div>
+        {jobState(['loadSample', 'removeSample'])}
       </Section>
-
-      {jobId ? (
-        <JobProgress
-          key={jobId}
-          jobId={jobId}
-          onDone={(job) => {
-            setJobId(null);
-            if (job.status === 'failed') setJobFailed(true);
-            props.refresh();
-          }}
-        />
-      ) : null}
-      {jobFailed ? <ErrorState title="That did not finish. Try again." onRetry={() => setJobFailed(false)} /> : null}
 
       <Section title="AI">
         <div>{PROVIDER_TEXT[data.provider]}</div>
