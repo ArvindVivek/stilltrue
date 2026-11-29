@@ -80,6 +80,26 @@ describe('screenshot mock backend', () => {
     expect(alert.affected.reduce((n, a) => n + a.count, 0)).toBe(card.impacts.length);
   });
 
+  it('dates every change after the answers it affects were sent, and every exported row on the day of the export', async () => {
+    const reviews = (await mockInvoke('listReviews', {}, '')) as { customer: string; lastExportedAt: string | null }[];
+    const lists = await Promise.all((['at_risk', 'wording_only'] as const).map((list) => mockInvoke('listChanges', { list }, '')));
+    const cards = lists.flat() as { detectedAt: string; impacts: { customer: string }[] }[];
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      for (const impact of card.impacts) {
+        const sentAt = reviews.find((r) => r.customer === impact.customer)?.lastExportedAt;
+        expect(sentAt).toBeTruthy();
+        expect(Date.parse(card.detectedAt)).toBeGreaterThan(Date.parse(sentAt!));
+      }
+    }
+    // The hourly check ran before the newest change, which the edit event found.
+    const sweep = (await mockInvoke('getSweepStatus', {}, '')) as { lastAt: string };
+    expect(cards.some((c) => Date.parse(c.detectedAt) > Date.parse(sweep.lastAt))).toBe(true);
+    // The panel heading names one export day; a row with another day is one the user recorded by hand.
+    const panel = (await mockInvoke('getPanel', { issueKey: 'DEAL-12' }, 'sent')) as { sent: { exportedAt: string; rows: { origin: string; sentOn: string }[] } };
+    for (const row of panel.sent.rows.filter((r) => r.origin === 'export')) expect(row.sentOn).toBe(panel.sent.exportedAt.slice(0, 10));
+  });
+
   it('names every person on Setup, and the person the grid and the panel say to ask is one of them', async () => {
     const setup = (await mockInvoke('getSetup', {}, '')) as { expertMap: { keyword: string; accountId: string; displayName: string | null }[] };
     expect(setup.expertMap.length).toBeGreaterThan(0);

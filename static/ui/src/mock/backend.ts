@@ -52,6 +52,10 @@ const jira = (key: string, summary: string): { kind: 'done_work'; label: string;
 
 const COUNTS = { supported: 5, policy_only: 2, no_evidence: 1 };
 
+// The change dates are fixed and later than the sent dates (Dec 2 and Dec 4), so every capture reads in order: sent
+// first, then changed. A change dated before its answers went out would undo the story the screens tell.
+const CHANGED = { backup: '2026-12-08T09:49:00Z', runbook: '2026-12-08T05:15:00Z', wording: '2026-12-06T08:15:00Z', lastCheck: '2026-12-08T09:35:00Z' };
+
 // One sample story across the screens: the Backup Policy change puts 2 Globex answers and 1 Initech answer at risk, and
 // the SEC-142 ticket puts 1 more Initech answer at risk. So Reviews says 4 at risk (2 + 2), Changes says "2 changes
 // affect 4 sent answers", and the panel for Globex shows 5 sent answers with 2 of them at risk.
@@ -73,7 +77,7 @@ const ROWS: GridRow[] = [
 ];
 
 const ALERT: AlertCard = {
-  changeEventId: 'c1', sourceTitle: 'Backup Policy', detectedAt: iso(26 * 60_000), detectedBy: 'event', delayMs: 8 * 60_000,
+  changeEventId: 'c1', sourceTitle: 'Backup Policy', detectedAt: CHANGED.backup, detectedBy: 'event', delayMs: 8 * 60_000,
   affected: [
     { customer: 'Globex Corporation', reviewIssueKey: 'DEAL-12', reviewDone: false, count: 2, taskKey: 'DEAL-31' },
     { customer: 'Initech', reviewIssueKey: 'DEAL-14', reviewDone: true, count: 1, taskKey: null },
@@ -85,12 +89,12 @@ const SENT_ROWS: SentRow[] = [
   { sentAnswerId: 's5', question: 'Are backups tested, and how often?', answer: 'Restores are tested every quarter.', chips: [wiki('Backup Policy > Restore tests', 'restore-tests')], state: 'at_risk', verdict: 'needs_review', origin: 'export', sentOn: '2026-12-02', reason: 'The page no longer mentions restore tests.' },
   { sentAnswerId: 's2', question: 'Do you encrypt customer data at rest?', answer: 'Yes. All customer data is encrypted at rest with AES-256.', chips: [wiki('Encryption Policy > At rest', 'at-rest'), jira('SEC-118', 'Rotate backup keys')], state: 'ok', verdict: null, origin: 'export', sentOn: '2026-12-02' },
   { sentAnswerId: 's3', question: 'Do you require multi-factor authentication for all employees?', answer: 'Yes, MFA is required for every employee account.', chips: [wiki('Access Control Policy > MFA', 'mfa')], state: 'ok', verdict: null, origin: 'recorded', sentOn: '2026-11-20' },
-  { sentAnswerId: 's4', question: 'Where is customer data hosted?', answer: 'In AWS eu-west-1.', chips: [wiki('Hosting Standard', 'hosting')], state: 'resolved', verdict: 'needs_review', origin: 'export', sentOn: '2026-11-25', resolvedOn: '2026-12-06', oldAnswer: 'In AWS eu-west-1 and eu-central-1.' },
+  { sentAnswerId: 's4', question: 'Where is customer data hosted?', answer: 'In AWS eu-west-1.', chips: [wiki('Hosting Standard', 'hosting')], state: 'resolved', verdict: 'needs_review', origin: 'export', sentOn: '2026-12-02', resolvedOn: '2026-12-06', oldAnswer: 'In AWS eu-west-1 and eu-central-1.' },
 ];
 
 const CHANGES_AT_RISK: ChangeCard[] = [
   {
-    changeEventId: 'c1', sourceTitle: 'Backup Policy', sourceKind: 'page', detectedAt: iso(26 * 60_000), detectedBy: 'event', delayMs: 8 * 60_000,
+    changeEventId: 'c1', sourceTitle: 'Backup Policy', sourceKind: 'page', detectedAt: CHANGED.backup, detectedBy: 'event', delayMs: 8 * 60_000,
     impacts: [
       { impactId: 'i1', customer: 'Globex Corporation', question: 'How often are backups taken and how long are they kept?', answerSent: 'Backups run daily and are kept for 35 days.', verdict: 'no_longer_true', reason: 'The page now says backups are kept for 14 days, not 35.', ruleUpgraded: false, suggested: 'Backups run daily and are kept for 14 days.', taskKey: 'DEAL-31' },
       { impactId: 'i2', customer: 'Initech', question: 'What is your backup retention period?', answerSent: 'Daily backups are kept for 35 days.', verdict: 'needs_review', reason: 'The sentence was reworded, and the number of days went from 35 to 14.', ruleUpgraded: true, suggested: null, taskKey: null },
@@ -98,7 +102,7 @@ const CHANGES_AT_RISK: ChangeCard[] = [
     ],
   },
   {
-    changeEventId: 'c2', sourceTitle: 'SEC-142 Breach notification runbook', sourceKind: 'ticket', detectedAt: iso(5 * HOUR), detectedBy: 'sweep', delayMs: 41 * 60_000,
+    changeEventId: 'c2', sourceTitle: 'SEC-142 Breach notification runbook', sourceKind: 'ticket', detectedAt: CHANGED.runbook, detectedBy: 'sweep', delayMs: 41 * 60_000,
     impacts: [
       { impactId: 'i4', customer: 'Initech', question: 'How quickly are customers told about a confirmed breach?', answerSent: 'Affected customers are notified within 72 hours.', verdict: 'needs_review', reason: 'The ticket was reopened after the runbook was found out of date.', ruleUpgraded: false, suggested: null, taskKey: null },
     ],
@@ -107,7 +111,7 @@ const CHANGES_AT_RISK: ChangeCard[] = [
 
 const CHANGES_WORDING: ChangeCard[] = [
   {
-    changeEventId: 'c3', sourceTitle: 'Encryption Policy', sourceKind: 'page', detectedAt: iso(2 * 24 * HOUR), detectedBy: 'check_now', delayMs: 12_000,
+    changeEventId: 'c3', sourceTitle: 'Encryption Policy', sourceKind: 'page', detectedAt: CHANGED.wording, detectedBy: 'check_now', delayMs: 12_000,
     impacts: [
       { impactId: 'i5', customer: 'Initech', question: 'Do you encrypt customer data at rest?', answerSent: 'Yes. All customer data is encrypted at rest with AES-256.', verdict: 'wording_only', reason: 'The heading and a typo changed. The meaning is the same.', ruleUpgraded: false, suggested: null, taskKey: null },
       { impactId: 'i6', customer: 'Globex Corporation', question: 'How are encryption keys managed?', answerSent: 'Keys are held in a managed key service and rotated yearly.', verdict: 'wording_only', reason: 'The sentence was reordered. Nothing was added or removed.', ruleUpgraded: false, suggested: null, taskKey: null },
@@ -256,7 +260,7 @@ const handlers: Handlers = {
   reopenImpact: () => ({ taskKey: 'DEAL-34' }),
   markResolved: () => ({ ok: true }),
   checkNow: () => startJob('check'),
-  getSweepStatus: (_p, s) => (s === 'empty' ? { lastAt: null, pagesChecked: 0, ticketsChecked: 0 } : { lastAt: iso(40 * 60_000), pagesChecked: 12, ticketsChecked: 30 }),
+  getSweepStatus: (_p, s) => (s === 'empty' ? { lastAt: null, pagesChecked: 0, ticketsChecked: 0 } : { lastAt: CHANGED.lastCheck, pagesChecked: 12, ticketsChecked: 30 }),
   startProofRun: (_p, s) => (s === 'cap' ? { limit: true } : s === 'daily' ? { refused: 'daily_limit' } : startJob('proof')),
   getProofRun: (_p, s) => (s === 'empty' ? null : PROOF),
   getSetup: (_p, s) => {
