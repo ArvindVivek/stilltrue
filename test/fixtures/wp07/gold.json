@@ -1,0 +1,148 @@
+{
+  "about": "Scripted model replies for the 40 seed questions (seed/questions.tsv), one entry per question: pick = the source keys pickSources returns, draft = what the draft call returns (abstain, or claims with the source keys they cite), and each claim's check result (kept, reason; a missing reason on a kept claim means 'The cited text says this.'). Keys use the answer-key format: 'page:<pageKey>#<anchor>' and 'ticket:<key>'. The test maps keys to real source ids and claims to the aliases the prompt shows. These replies model the realistic behavior the answer key expects (including the MFA trap and claims broader than their text); they test the pipeline logic, not model quality.",
+  "questions": {
+    "Q01": { "pick": ["page:encryption#data-at-rest", "ticket:SEC-147", "page:encryption#key-management"], "terms": ["encryption at rest", "AES-256"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Production databases and object storage are encrypted at rest with AES-256 using keys held in the cloud key management service.", "cites": ["page:encryption#data-at-rest"], "kept": true },
+        { "text": "All production database volumes are encrypted with AES-256 using managed keys.", "cites": ["ticket:SEC-147"], "kept": true } ] } },
+    "Q02": { "pick": ["page:encryption#data-in-transit", "ticket:SEC-131"], "terms": ["TLS", "encryption in transit"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "All connections to Northwind services use TLS 1.2 or higher.", "cites": ["page:encryption#data-in-transit"], "kept": true },
+        { "text": "TLS 1.3 is enabled on all public load balancers, and TLS 1.0 and 1.1 are disabled.", "cites": ["ticket:SEC-131", "page:encryption#data-in-transit"], "kept": true } ] } },
+    "Q03": { "pick": ["page:network-security#data-center-security", "page:vendor-management#due-diligence"], "terms": ["SOC 2", "ISO 27001", "certification"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q04": { "pick": ["page:encryption#backups", "page:backup-recovery#backup-protection", "ticket:SEC-118"], "terms": ["backup encryption"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "All backups are encrypted with AES-256 before they leave the production network.", "cites": ["page:encryption#backups"], "kept": true },
+        { "text": "Backup encryption keys were rotated in the cloud key management service, and restores were confirmed to still work.", "cites": ["ticket:SEC-118"], "kept": true } ] } },
+    "Q05": { "pick": ["page:personnel-security#acceptable-use-of-devices", "page:encryption#data-at-rest", "ticket:SEC-152"], "terms": ["full-disk encryption", "laptops"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Company laptops are managed through device management and use full-disk encryption.", "cites": ["page:personnel-security#acceptable-use-of-devices"], "kept": true },
+        { "text": "Full-disk encryption is enforced on every company laptop, and all laptops report as encrypted.", "cites": ["ticket:SEC-152"], "kept": true } ] } },
+    "Q06": { "pick": ["page:access-control#authentication-and-mfa", "page:network-security#perimeter-protection", "ticket:SEC-160"], "terms": ["MFA", "multi-factor", "servers"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Northwind policy requires MFA on all servers and endpoints, and administrator accounts always use MFA.", "cites": ["page:access-control#authentication-and-mfa"], "kept": true, "reason": "The Access Control Policy says MFA is required on all servers and endpoints." },
+        { "text": "MFA is enforced on all servers and endpoints that can reach customer data.", "cites": ["ticket:SEC-160", "page:access-control#authentication-and-mfa"], "kept": false, "reason": "The finished work covers the firewall admin console only; the policy says what is required, not that it is in place on all servers." },
+        { "text": "Administrative access to the firewall console requires MFA.", "cites": ["page:network-security#perimeter-protection"], "kept": true } ] } },
+    "Q07": { "pick": ["page:access-control#authentication-and-mfa", "ticket:SEC-173", "page:network-security#remote-access"], "terms": ["single sign-on", "SSO"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "All business applications use single sign-on.", "cites": ["page:access-control#authentication-and-mfa"], "kept": true },
+        { "text": "The HR and finance applications sign in through the company single sign-on provider.", "cites": ["ticket:SEC-173"], "kept": true } ] } },
+    "Q08": { "pick": [], "terms": ["cyber insurance"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q09": { "pick": ["page:access-control#access-reviews", "ticket:SEC-188"], "terms": ["access review", "quarterly"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "System owners review who has access to their systems every quarter.", "cites": ["page:access-control#access-reviews"], "kept": true },
+        { "text": "The Q3 review of production access removed 14 accounts that were no longer needed.", "cites": ["ticket:SEC-188"], "kept": true } ] } },
+    "Q10": { "pick": ["page:access-control#offboarding"], "terms": ["offboarding", "leavers"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "When someone leaves, all of their access is removed within 24 hours.", "cites": ["page:access-control#offboarding"], "kept": true },
+        { "text": "Access removal is automated.", "cites": ["page:access-control#offboarding"], "kept": false, "reason": "The policy says access is removed within 24 hours; it does not say the removal is automated." } ] } },
+    "Q11": { "pick": ["page:access-control#account-provisioning", "ticket:SEC-278"], "terms": ["shared accounts"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Shared accounts are not allowed.", "cites": ["page:access-control#account-provisioning"], "kept": true },
+        { "text": "Shared admin accounts were removed and replaced with named accounts.", "cites": ["ticket:SEC-278"], "kept": true } ] } },
+    "Q12": { "pick": ["page:backup-recovery#backup-schedule", "page:encryption#backups", "ticket:SEC-226"], "terms": ["backup frequency", "second region"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Production databases are backed up daily, and each backup is copied to a second region.", "cites": ["page:backup-recovery#backup-schedule"], "kept": true },
+        { "text": "Daily production database backups are copied to a second region automatically.", "cites": ["ticket:SEC-226"], "kept": true },
+        { "text": "Backups are kept for 35 days.", "cites": ["page:backup-recovery#backup-schedule"], "kept": true } ] } },
+    "Q13": { "pick": ["page:access-control#authentication-and-mfa", "ticket:SEC-173"], "terms": ["SAML", "single sign-on", "customer SSO"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Northwind supports single sign-on for its customers' users.", "cites": ["page:access-control#authentication-and-mfa"], "kept": false, "reason": "The policy is about Northwind's own business applications; it says nothing about sign-on for customers' users." } ] } },
+    "Q14": { "pick": ["page:backup-recovery#restore-testing", "ticket:SEC-219"], "terms": ["restore test"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "A restore from backup is tested every quarter, and the time it takes is recorded.", "cites": ["page:backup-recovery#restore-testing"], "kept": true },
+        { "text": "The Q3 restore test restored the production database from backup into a clean environment in 5 hours.", "cites": ["ticket:SEC-219"], "kept": true } ] } },
+    "Q15": { "pick": ["page:backup-recovery#recovery-objectives", "page:business-continuity#critical-services", "ticket:SEC-219"], "terms": ["RPO", "RTO"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "The recovery point objective for the core platform is 24 hours, and the recovery time objective is 8 hours.", "cites": ["page:backup-recovery#recovery-objectives"], "kept": true },
+        { "text": "The last restore test finished in 5 hours, inside the 8-hour recovery time objective.", "cites": ["ticket:SEC-219"], "kept": true } ] } },
+    "Q16": { "pick": ["page:incident-response#testing-the-plan", "ticket:SEC-258", "page:incident-response#roles"], "terms": ["incident response plan", "tabletop"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Northwind has an incident response plan, and it is tested with a tabletop exercise at least once a year.", "cites": ["page:incident-response#testing-the-plan"], "kept": true },
+        { "text": "A tabletop exercise on a customer data exposure was run in Q2, and the plan was updated with 6 actions.", "cites": ["ticket:SEC-258"], "kept": true } ] } },
+    "Q17": { "pick": ["page:incident-response#customer-notification"], "terms": ["breach notification", "72 hours"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "If a breach of customer data is confirmed, Northwind tells the affected customers without undue delay and within 72 hours.", "cites": ["page:incident-response#customer-notification"], "kept": true } ] } },
+    "Q18": { "pick": ["page:vulnerability-management#penetration-testing", "ticket:SEC-412"], "terms": ["pen test", "penetration test"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "An independent firm performs an external penetration test at least once a year.", "cites": ["page:vulnerability-management#penetration-testing"], "kept": true },
+        { "text": "Critical findings are fixed within 14 days, and the fix is checked by a retest.", "cites": ["page:vulnerability-management#penetration-testing"], "kept": true },
+        { "text": "The critical finding from the annual external penetration test was fixed.", "cites": ["ticket:SEC-412"], "kept": true },
+        { "text": "No critical findings remain open.", "cites": ["ticket:SEC-412"], "kept": false, "reason": "The ticket covers one critical finding; it does not say that no other findings remain open." } ] } },
+    "Q19": { "pick": ["page:secure-development#automated-testing-and-scanning"], "terms": ["mobile app testing"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q20": { "pick": ["page:vulnerability-management#vulnerability-scanning", "ticket:SEC-289"], "terms": ["vulnerability scan"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Production hosts are scanned for vulnerabilities every week with authenticated scans.", "cites": ["page:vulnerability-management#vulnerability-scanning"], "kept": true },
+        { "text": "Weekly authenticated vulnerability scans of production hosts are running, and the results go to the security team.", "cites": ["ticket:SEC-289"], "kept": true } ] } },
+    "Q21": { "pick": ["page:vulnerability-management#patch-timelines"], "terms": ["patching", "SLA"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Critical vulnerabilities are patched within 7 days, high within 30 days and medium within 90 days of a fix being available.", "cites": ["page:vulnerability-management#patch-timelines"], "kept": true } ] } },
+    "Q22": { "pick": ["page:vendor-management#due-diligence", "page:vendor-management#ongoing-monitoring", "ticket:SEC-267", "page:vendor-management#vendor-tiers"], "terms": ["vendor risk", "third party"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Every vendor that stores or processes customer data gets a security review before a contract is signed and is reassessed once a year.", "cites": ["page:vendor-management#due-diligence", "page:vendor-management#ongoing-monitoring"], "kept": true },
+        { "text": "Security reviews of the 10 Tier 1 vendors were completed, and two vendors were asked for remediation plans.", "cites": ["ticket:SEC-267"], "kept": true } ] } },
+    "Q23": { "pick": ["page:vendor-management#contracts-and-subprocessors"], "terms": ["subprocessors"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Northwind publishes a list of subprocessors and gives customers 30 days notice before adding a new one.", "cites": ["page:vendor-management#contracts-and-subprocessors"], "kept": true } ] } },
+    "Q24": { "pick": [], "terms": ["headcount", "employees", "countries"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q25": { "pick": ["page:logging-monitoring#what-is-logged", "page:logging-monitoring#log-protection-and-retention", "ticket:SEC-195", "ticket:SEC-204"], "terms": ["audit logs", "log retention"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Production systems log sign-ins, administrator actions, changes to production configuration and access to customer data stores.", "cites": ["page:logging-monitoring#what-is-logged"], "kept": true },
+        { "text": "Security logs are retained for 12 months.", "cites": ["page:logging-monitoring#log-protection-and-retention", "ticket:SEC-204"], "kept": true },
+        { "text": "Audit logs from production systems go to the central log platform.", "cites": ["ticket:SEC-195"], "kept": true } ] } },
+    "Q26": { "pick": ["page:logging-monitoring#monitoring-and-alerting", "ticket:SEC-195"], "terms": ["alerting", "SIEM"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Alerts fire for repeated failed sign-ins, new administrator accounts, changes to firewall rules and unusual data downloads, and go to the on-call engineer.", "cites": ["page:logging-monitoring#monitoring-and-alerting"], "kept": true },
+        { "text": "Alert rules for failed sign-ins, new admin accounts and firewall changes are active.", "cites": ["ticket:SEC-195"], "kept": true } ] } },
+    "Q27": { "pick": ["page:secure-development#automated-testing-and-scanning", "page:vulnerability-management#third-party-components", "ticket:SEC-249", "ticket:SEC-237"], "terms": ["SAST", "dependency scanning"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Static analysis runs on all repositories, and dependency scanning runs on every pull request.", "cites": ["page:secure-development#automated-testing-and-scanning", "page:vulnerability-management#third-party-components"], "kept": true },
+        { "text": "Static analysis runs on all 23 repositories on every pull request.", "cites": ["ticket:SEC-249"], "kept": true },
+        { "text": "Dependency scanning blocks the merge on critical findings.", "cites": ["ticket:SEC-237"], "kept": true } ] } },
+    "Q28": { "pick": ["page:personnel-security#security-awareness-training", "ticket:SEC-336"], "terms": ["security awareness"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "All employees complete security awareness training within 30 days of starting and every year after that.", "cites": ["page:personnel-security#security-awareness-training"], "kept": true },
+        { "text": "All employees completed security awareness training.", "cites": ["ticket:SEC-336"], "kept": true } ] } },
+    "Q29": { "pick": ["page:data-retention#personal-data"], "terms": ["machine learning", "AI training"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q30": { "pick": ["page:personnel-security#acceptable-use-of-devices", "ticket:SEC-301"], "terms": ["endpoint protection", "EDR", "antivirus"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Company laptops run endpoint protection that users cannot turn off.", "cites": ["page:personnel-security#acceptable-use-of-devices"], "kept": true },
+        { "text": "Endpoint protection is installed on all company laptops.", "cites": ["ticket:SEC-301"], "kept": true } ] } },
+    "Q31": { "pick": ["page:personnel-security#background-checks"], "terms": ["background check"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Where the law allows, Northwind runs a background check on every new employee before their start date.", "cites": ["page:personnel-security#background-checks"], "kept": true } ] } },
+    "Q32": { "pick": ["page:business-continuity#communication-during-an-outage"], "terms": ["SLA", "uptime", "service credits"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q33": { "pick": ["page:business-continuity#disaster-recovery"], "terms": ["failover", "DR test"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "The core platform runs in two availability zones, and failover to the second region is tested once a year.", "cites": ["page:business-continuity#disaster-recovery"], "kept": true },
+        { "text": "A failover test has been completed in the last year.", "cites": ["page:business-continuity#disaster-recovery"], "kept": false, "reason": "The plan says failover is tested once a year; it does not say a test has been done." } ] } },
+    "Q34": { "pick": ["page:data-retention#deletion-requests", "page:data-retention#retention-periods"], "terms": ["data deletion"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "A customer can ask Northwind to delete their data at any time, and Northwind completes the request within 30 days and confirms in writing.", "cites": ["page:data-retention#deletion-requests"], "kept": true },
+        { "text": "Deletion requests are automated.", "cites": ["page:data-retention#deletion-requests"], "kept": false, "reason": "The policy gives a 30-day timeline; it does not say deletion is automated." } ] } },
+    "Q35": { "pick": ["page:encryption#key-management", "ticket:SEC-118"], "terms": ["key rotation", "KMS"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Encryption keys are created and stored in the cloud key management service.", "cites": ["page:encryption#key-management"], "kept": true },
+        { "text": "Keys that protect customer data and backups are rotated every 12 months.", "cites": ["page:encryption#key-management"], "kept": true },
+        { "text": "All backup encryption keys were rotated in the cloud key management service.", "cites": ["ticket:SEC-118"], "kept": true } ] } },
+    "Q36": { "pick": ["page:vulnerability-management#penetration-testing", "page:vulnerability-management#reporting-vulnerabilities"], "terms": ["customer pen test"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q37": { "pick": ["page:secure-development#environments"], "terms": ["environment separation"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Development, staging and production are separate environments with separate access.", "cites": ["page:secure-development#environments"], "kept": true },
+        { "text": "Production customer data is not copied into development or staging.", "cites": ["page:secure-development#environments"], "kept": true } ] } },
+    "Q38": { "pick": [], "terms": ["PCI DSS"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q39": { "pick": ["page:network-security#network-segmentation"], "terms": ["single-tenant", "dedicated"],
+      "draft": { "abstain": true, "claims": [] } },
+    "Q40": { "pick": ["page:data-retention#data-location"], "terms": ["data residency", "regions"],
+      "draft": { "abstain": false, "claims": [
+        { "text": "Customer data is stored in the United States or the European Union, in the region the customer chooses when the account is created.", "cites": ["page:data-retention#data-location"], "kept": true } ] } }
+  }
+}
