@@ -1,0 +1,23 @@
+StillTrue sample data (the seed/ folder)
+
+Northwind is a fictional company. Every policy page, ticket, customer, review and answer in this
+folder is invented for the demo. Globex and Initech are placeholder customer names.
+
+The question list in questions.tsv takes its topics, and for some questions its wording, from two
+open question sets. The rest of the questions are written by the StillTrue authors.
+
+1. Minimum Viable Secure Product (MVSP), https://mvsp.dev/
+   Released under CC0 1.0 Universal (public domain dedication),
+   https://creativecommons.org/publicdomain/zero/1.0/
+   Questions marked "mvsp" in questions.tsv are adapted from MVSP controls.
+
+2. Vendor Security Assessment Questionnaire (VSAQ), https://github.com/google/vsaq
+   Copyright Google LLC. Licensed under the Apache License, Version 2.0,
+   http://www.apache.org/licenses/LICENSE-2.0
+   Questions marked "vsaq" in questions.tsv are adapted from VSAQ questions. They were reworded
+   and shortened, and are provided "AS IS" without warranties or conditions of any kind.
+
+No text from the Cloud Security Alliance CAIQ is used.
+
+Questions marked "own" in questions.tsv, and all policy text, ticket text and answers, are original
+to StillTrue and are released under the same license as the rest of this repository.

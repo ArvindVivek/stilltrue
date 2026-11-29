@@ -1,0 +1,41 @@
+id	question	origin
+Q01	Is customer data encrypted at rest? If so, with which algorithm?	mvsp
+Q02	Is customer data encrypted in transit, and which TLS versions do you support?	mvsp
+Q03	Do you hold a SOC 2 Type II report or an ISO 27001 certificate?	own
+Q04	Are backups encrypted?	vsaq
+Q05	Are employee laptops protected with full-disk encryption?	vsaq
+Q06	Do you require multi-factor authentication on all servers and endpoints that can reach customer data?	mvsp
+Q07	Do you use single sign-on for business applications?	mvsp
+Q08	Do you carry cyber insurance, and what is the coverage limit?	own
+Q09	How often do you review who has access to production systems?	vsaq
+Q10	How quickly is access removed when an employee leaves the company?	vsaq
+Q11	Do you allow shared accounts on production systems?	vsaq
+Q12	How often are production databases backed up, and where are the backups stored?	vsaq
+Q13	Do you support SAML single sign-on for your customers' users?	own
+Q14	Do you test restoring from backups, and how often?	vsaq
+Q15	What are your recovery point objective and recovery time objective?	vsaq
+Q16	Do you have an incident response plan, and when was it last tested?	mvsp
+Q17	How quickly do you notify customers after a confirmed breach of their data?	mvsp
+Q18	Do you have an independent penetration test performed, and how are the findings handled?	mvsp
+Q19	Do you perform security testing on your mobile applications?	vsaq
+Q20	How often do you scan production systems for vulnerabilities?	mvsp
+Q21	What are your timelines for patching critical, high and medium vulnerabilities?	mvsp
+Q22	Do you assess the security of vendors that handle customer data?	vsaq
+Q23	Do you publish a list of subprocessors, and do you tell customers before adding one?	own
+Q24	How many employees do you have, and in which countries do they work?	own
+Q25	Do you log security events, and how long are the logs kept?	mvsp
+Q26	Do you monitor for suspicious activity and alert on it?	mvsp
+Q27	Do you run automated security scanning on your source code and dependencies?	mvsp
+Q28	Do all employees receive security awareness training?	mvsp
+Q29	Do you use customer data to train machine learning models?	own
+Q30	Do you run endpoint protection software on employee laptops?	vsaq
+Q31	Do you run background checks on new employees?	mvsp
+Q32	What is your uptime commitment, and what service credits do you offer?	own
+Q33	Do you test failover to your disaster recovery site?	vsaq
+Q34	How do customers request deletion of their data, and how long does it take?	own
+Q35	How are encryption keys managed and how often are they rotated?	vsaq
+Q36	Can customers run their own penetration tests against your production environment?	vsaq
+Q37	Are development, test and production environments kept separate?	mvsp
+Q38	Do you hold a PCI DSS attestation of compliance?	own
+Q39	Do you offer a single-tenant or dedicated deployment option?	own
+Q40	In which regions is customer data stored?	own

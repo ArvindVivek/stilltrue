@@ -1,0 +1,147 @@
+[
+  {
+    "key": "encryption",
+    "title": "Encryption Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind protects customer data and company data with encryption. It applies to all production systems, employee devices and backups, and to every employee and contractor who handles them." },
+      { "heading": "Data in transit", "body": "All connections from customers, partners and the public internet to Northwind services use TLS 1.2 or higher. TLS 1.3 is enabled on all public load balancers. Older protocol versions and weak cipher suites are disabled.\n\nTraffic between internal services is also encrypted with mutual TLS. Certificates are issued automatically and renewed every 90 days." },
+      { "heading": "Data at rest", "body": "Production databases and object storage are encrypted with AES-256 using keys held in the cloud key management service. Encryption is switched on by default for every new volume and bucket.\n\nEmployee laptops use full-disk encryption (FileVault on Mac, BitLocker on Windows), enforced through device management." },
+      { "heading": "Backups", "body": "All backups are encrypted with AES-256 before they leave the production network. Backup encryption keys are separate from the keys that protect live data, and only the platform team can use them." },
+      { "heading": "Key management", "body": "Encryption keys are created and stored in the cloud key management service. Keys that protect customer data and backups are rotated every 12 months. Key use is logged, and access to keys is limited to the platform team." },
+      { "heading": "Exceptions", "body": "Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter." }
+    ]
+  },
+  {
+    "key": "access-control",
+    "title": "Access Control Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets who can reach Northwind systems and customer data, and how that access is granted, checked and removed. It applies to all employees, contractors and service accounts." },
+      { "heading": "Account provisioning", "body": "Access is granted through a ticket approved by the person's manager and the system owner. People get the smallest set of permissions their role needs, assigned through role-based groups. Shared accounts are not allowed." },
+      { "heading": "Authentication and MFA", "body": "All business applications use single sign-on. Passwords are at least 14 characters and are checked against lists of known breached passwords.\n\nMFA is required on all servers and endpoints. Administrator accounts always use MFA." },
+      { "heading": "Privileged access", "body": "Administrators use separate admin accounts, not their daily accounts. Production access goes through the company VPN and a bastion host, and is granted for the time it is needed." },
+      { "heading": "Access reviews", "body": "System owners review who has access to their systems every quarter. Reviews cover employees, contractors and service accounts. Reviewers remove access that is no longer needed, and the results are recorded in Jira." },
+      { "heading": "Offboarding", "body": "When someone leaves, HR tells IT on their last working day, and all of their access is removed within 24 hours. Devices are returned and wiped before they are reused." },
+      { "heading": "Exceptions", "body": "Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter." }
+    ]
+  },
+  {
+    "key": "backup-recovery",
+    "title": "Backup and Recovery Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind backs up production data and how fast it can be restored. It covers the core platform databases and object storage." },
+      { "heading": "Backup schedule", "body": "Production databases are backed up daily. Each backup is copied to a second region. Object storage keeps previous versions of every file for 35 days, and backups are kept for 35 days." },
+      { "heading": "Backup protection", "body": "Backups live in a separate cloud account with restricted access and deletion protection. Encryption of backups follows the Encryption Policy." },
+      { "heading": "Restore testing", "body": "A restore from backup is tested every quarter, and the time it takes is recorded. A failed test is raised as a Jira ticket and fixed before the next quarter." },
+      { "heading": "Recovery objectives", "body": "The recovery point objective (RPO) for the core platform is 24 hours. The recovery time objective (RTO) is 8 hours." },
+      { "heading": "Monitoring backups", "body": "A failed backup job sends an alert to the on-call engineer, who fixes it the same day." },
+      { "heading": "Exceptions", "body": "Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter." }
+    ]
+  },
+  {
+    "key": "incident-response",
+    "title": "Incident Response Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind finds, handles and learns from security incidents. It applies to every employee and contractor and to all production systems." },
+      { "heading": "Roles", "body": "The on-call engineer is the incident commander until the security lead takes over. The security lead decides how serious the incident is. The communications lead writes every message to customers." },
+      { "heading": "Severity levels", "body": "SEV1 means customer data is exposed or the whole platform is down. SEV2 means a major feature is down or data may be at risk. SEV3 means a small problem with a workaround." },
+      { "heading": "Detection and triage", "body": "Alerts reach the on-call engineer around the clock. For a SEV1 incident, the on-call engineer acknowledges the alert within 15 minutes and opens a response channel." },
+      { "heading": "Customer notification", "body": "If a breach of customer data is confirmed, Northwind tells the affected customers without undue delay and within 72 hours. Notices go by e-mail to the customer's security contact and say what happened, what data is involved and what Northwind is doing about it." },
+      { "heading": "Post-incident review", "body": "A blameless review is held within 5 business days of every SEV1 and SEV2 incident. Follow-up actions are tracked in Jira until they are closed." },
+      { "heading": "Testing the plan", "body": "The incident response plan is tested with a tabletop exercise at least once a year. The plan is updated with what the exercise showed." }
+    ]
+  },
+  {
+    "key": "vulnerability-management",
+    "title": "Vulnerability Management Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind finds and fixes weaknesses in its systems and software. It covers production hosts, container images and the code Northwind writes." },
+      { "heading": "Vulnerability scanning", "body": "Production hosts are scanned for vulnerabilities every week with authenticated scans. Container images are scanned in the build pipeline before release." },
+      { "heading": "Patch timelines", "body": "Critical vulnerabilities are patched within 7 days, high within 30 days and medium within 90 days of a fix being available." },
+      { "heading": "Penetration testing", "body": "An independent firm performs an external penetration test at least once a year. Critical findings are fixed within 14 days, and the fix is checked by a retest." },
+      { "heading": "Third-party components", "body": "Dependency scanning runs on every pull request. A known critical vulnerability in a dependency blocks the release until it is fixed or an exception is approved." },
+      { "heading": "Reporting vulnerabilities", "body": "Anyone can report a vulnerability to security@northwind.example. Northwind acknowledges reports within 3 business days and tells the reporter when the issue is fixed." },
+      { "heading": "Exceptions", "body": "Exceptions to this policy need written approval from the Head of Security. Approved exceptions are recorded and reviewed every quarter." }
+    ]
+  },
+  {
+    "key": "vendor-management",
+    "title": "Vendor Management Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind chooses and checks the vendors that handle its data or support its operations." },
+      { "heading": "Vendor tiers", "body": "Tier 1 vendors store or process customer data. Tier 2 vendors support internal operations and have no access to customer data." },
+      { "heading": "Due diligence", "body": "Every Tier 1 vendor gets a security review before a contract is signed. The review covers the vendor's latest independent audit report or a completed security questionnaire, and the findings are recorded." },
+      { "heading": "Contracts and subprocessors", "body": "Contracts with Tier 1 vendors include confidentiality terms and a duty to tell Northwind about a breach within 72 hours. Northwind publishes a list of subprocessors and gives customers 30 days notice before adding a new one." },
+      { "heading": "Ongoing monitoring", "body": "Tier 1 vendors are reassessed once a year. Vendors that no longer meet Northwind's requirements get a remediation plan or are replaced." }
+    ]
+  },
+  {
+    "key": "logging-monitoring",
+    "title": "Logging and Monitoring Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets what Northwind records about its systems and how it watches those records for problems." },
+      { "heading": "What is logged", "body": "Production systems log sign-ins, administrator actions, changes to production configuration and access to customer data stores." },
+      { "heading": "Log protection and retention", "body": "Logs are sent to a central log platform. Security logs are retained for 12 months. Only the security team and on-call engineers can read logs, and no one can edit them." },
+      { "heading": "Monitoring and alerting", "body": "Alerts fire for repeated failed sign-ins, new administrator accounts, changes to firewall rules and unusual data downloads. Alerts go to the on-call engineer. The security team reviews open alerts every business day." },
+      { "heading": "Log integrity and time", "body": "All systems sync their clocks to a trusted time source so events line up across logs." }
+    ]
+  },
+  {
+    "key": "business-continuity",
+    "title": "Business Continuity Plan",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This plan sets how Northwind keeps its service running, or brings it back, after a major disruption." },
+      { "heading": "Critical services", "body": "The core platform (web app and API) is the critical service, with a recovery time objective of 8 hours. Internal tools are restored after it." },
+      { "heading": "Disaster recovery", "body": "The core platform runs in two availability zones. Backups are copied to a second region so the platform can be rebuilt there. Failover to the second region is tested once a year." },
+      { "heading": "Communication during an outage", "body": "A public status page is updated within 1 hour of a confirmed major outage. Affected customers get an update at least every 4 hours until it is resolved." },
+      { "heading": "Plan maintenance", "body": "The Head of Operations owns this plan and reviews it every year and after every major incident." }
+    ]
+  },
+  {
+    "key": "secure-development",
+    "title": "Secure Development Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind builds, tests and releases software. It applies to every engineer and every repository." },
+      { "heading": "Code review", "body": "Every change is reviewed by a second engineer before it is merged. The main branch is protected, so nobody can push to it directly." },
+      { "heading": "Automated testing and scanning", "body": "Unit tests run on every pull request. Static analysis (SAST) runs on all repositories, and dependency scanning runs on every pull request. A failing check blocks the merge." },
+      { "heading": "Secrets", "body": "Secrets are kept in a managed vault, never in source code. Secret scanning runs on every push." },
+      { "heading": "Environments", "body": "Development, staging and production are separate environments with separate access. Production customer data is not copied into development or staging." },
+      { "heading": "Release and change management", "body": "Production changes go through the automated release pipeline. Emergency changes can skip approval but are reviewed within 2 business days." },
+      { "heading": "Developer training", "body": "Engineers complete secure coding training every year." }
+    ]
+  },
+  {
+    "key": "data-retention",
+    "title": "Data Retention and Privacy Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how long Northwind keeps data, where it keeps it and how it handles personal data." },
+      { "heading": "Retention periods", "body": "Customer data is kept while the contract is active and deleted within 90 days after it ends. Security logs are kept for 12 months. Backups are kept for 35 days." },
+      { "heading": "Deletion requests", "body": "A customer can ask Northwind to delete their data at any time. Northwind completes the request within 30 days and confirms in writing." },
+      { "heading": "Data location", "body": "Customer data is stored in the United States or the European Union, in the region the customer chooses when the account is created." },
+      { "heading": "Personal data", "body": "Northwind processes personal data only on the customer's instructions and offers a data processing agreement. The Head of Security is the contact for privacy questions." },
+      { "heading": "Privacy review", "body": "A new feature that collects or uses personal data gets a privacy review before release." }
+    ]
+  },
+  {
+    "key": "personnel-security",
+    "title": "Personnel Security Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets the security steps Northwind takes when people join, work at and leave the company." },
+      { "heading": "Background checks", "body": "Where the law allows, Northwind runs a background check on every new employee before their start date. Contractors with access to customer data are checked as well." },
+      { "heading": "Security awareness training", "body": "All employees complete security awareness training within 30 days of starting and every year after that. Managers follow up on late completions." },
+      { "heading": "Confidentiality", "body": "Employees and contractors sign a confidentiality agreement before they get access to company systems." },
+      { "heading": "Acceptable use of devices", "body": "Company laptops are managed through device management, use full-disk encryption and run endpoint protection that users cannot turn off. Personal devices are not allowed to reach production systems." }
+    ]
+  },
+  {
+    "key": "network-security",
+    "title": "Network and Physical Security Policy",
+    "sections": [
+      { "heading": "Purpose and scope", "body": "This policy sets how Northwind protects its networks, its offices and the data centers that host its service." },
+      { "heading": "Network segmentation", "body": "Production runs in its own virtual network, separate from the corporate network. Databases are not reachable from the internet, and security groups deny traffic by default." },
+      { "heading": "Perimeter protection", "body": "A web application firewall sits in front of public applications, and the cloud provider's DDoS protection is switched on. Administrative access to the firewall console requires MFA. Firewall rules are reviewed twice a year." },
+      { "heading": "Remote access", "body": "Staff reach internal systems through a VPN that needs a device certificate and single sign-on." },
+      { "heading": "Office security", "body": "Offices use badge access. Visitors sign in at reception, wear a badge and are escorted. No customer data is stored in offices." },
+      { "heading": "Data center security", "body": "Northwind runs on a major cloud provider and relies on the provider's physical controls and independent audit reports for data center security." }
+    ]
+  }
+]
