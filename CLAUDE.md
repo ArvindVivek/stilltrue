@@ -5,13 +5,13 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 **`docs/build-plan.md` is the source of truth.** It holds the dates, the work packages and who owns which file, the frozen contracts, the gate and the acceptance checks. `docs/design.md` covers product, UX, architecture and prompts. `docs/research.md` holds the evidence and the rivals. When these disagree, the build plan wins, then the design. Update them in the same change that makes them stale.
 
 ## Status (keep this true)
-- 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.0-rc1`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit rc1 findings" and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next is the re-sync at kit `v0.1.0`, then the site checks.
+- 2026-11-28: the offline core (WP-00 to WP-18, WP-10b and WP-23) runs on the real vendored kit `v0.1.0`; one live check of both model tiers passed through it. See `docs/STATUS.md` for the WP table, gate numbers, the "Kit v0.1.0" section (workarounds kept, kit issues left) and what is waiting on a site. The gate runs on Node 23.6.1 and 24.15 (UI tests use happy-dom). Next are the site checks.
 - Cloud work is **blocked until the owner lifts the no-cloud rule**. Until then:
   - never run `forge login`, `forge register`, `forge deploy`, `forge install` or `forge variables`;
   - never sign up for anything, create remotes or push.
 
   The exact owner commands are in build-plan section 9.
-- The kit (`src/kit/`) is vendored from session K at tag `v0.1.0-rc1` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.0-rc1`. The gate's first step is `npm run kit:check` (`sync-kit --check`). Re-sync with `--tag v0.1.0` when it ships.
+- The kit (`src/kit/`) is vendored from session K at tag `v0.1.0` with `node "/Users/arvind/Documents/Hackathons/Codegeist 2026/forge-agent-kit/scripts/sync-kit.mjs" --to "/Users/arvind/Documents/Hackathons/Codegeist 2026/stilltrue" --tag v0.1.0`. The gate's first step is `npm run kit:check` (`sync-kit --check`).
 
 ## Stack
 - Forge on `nodejs22.x`, TypeScript strict.
@@ -81,20 +81,21 @@ export function reap(): Promise<number>;
 export function runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
 export function lastEval(setId: string): Promise<EvalResult | null>;
 export function canRerun(setId: string): Promise<boolean>;
-export function ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<string>;
-export function ensureIssue(externalKey: string, fields: IssueFields): Promise<string>;
+export function ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<{ id: string; key: string }>;
+export function ensureIssue(externalKey: string, fields: IssueFields): Promise<{ id: string; key: string }>;
 export function ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
 export function removeAll(seedTag: string): Promise<{ removed: number }>;
 // kit/ui: AppShell, LoadingState, EmptyState, ErrorState, SampleLimitReached, LimitsLine, JobProgress(jobId)
 ```
-- Apps never call `checkAndReserve` or `record`; `generateJSON` calls them. `canRerun` is false once `runEval` has counted 2 runs of that set today.
-- This block is a copy. On Dec 1 it is replaced by the paste block that ships with kit tag `v0.1.0`; if they differ, the kit wins and Main updates build-plan 3.2.
+- Apps never call `checkAndReserve` or `record`; `generateJSON` calls them. `canRerun` is false once `runEval` has counted `evalRerunsPerDay` (2, set in `src/kitAdapter.ts` `init()`) runs of that set today.
+- `src/kitAdapter.ts` calls `init({dailyTokens, evalRerunsPerDay, appName})`; `enqueue` takes `ownedBy(accountId)` so `kit.getJob` only answers the job's owner.
+- This block is a short copy; the kit's own `src/kit/` types win wherever they differ.
 Environment variables:
 - `LLM_PROVIDER`: `claude` by default.
 - `ANTHROPIC_API_KEY`: an encrypted Forge variable only.
 - `LLM_MODEL_FAST`: `claude-haiku-5-5`.
 - `LLM_MODEL_SMART`: `claude-sonnet-5-5`.
-- `LLM_DAILY_TOKENS_PER_INSTALL`: set from measured use (design 2.8: 1.2 × (2 proof runs + one draft + one record + 10 judgeChange)). Provisional 1300000 until the first real proof run on Dec 10; the kit default is 150000.
+- `LLM_DAILY_TOKENS_PER_INSTALL`: optional override. The daily limit is `PROVISIONAL_DAILY_TOKENS` (1300000) passed to `init()`, set from measured use (design 2.8: 1.2 × (2 proof runs + one draft + one record + 10 judgeChange)) after the first real proof run on Dec 10.
 - `LLM_MONTHLY_USD_GLOBAL`: 40.
 - `M2_ENABLED`: `false` until Dec 13.
 
@@ -131,12 +132,12 @@ Environment variables:
 **Local tooling**
 - **UI tests use happy-dom, not jsdom.** With jsdom 31, 11 UI test files never started on Node 23.6.1 ("Failed to start forks worker", `Cannot read properties of undefined (reading 'bind')` at `jsdom/node_modules/undici/lib/interceptor/decompress.js:78`). The cause: jsdom's undici calls `zlib.createZstdDecompress`, which arrived in Node 22.15 and 23.8. Never add jsdom back. New UI tests start with `// @vitest-environment happy-dom` and import `static/ui/src/shared/domShim.ts` before any Atlaskit module.
 - **The Write tool turns `\uXXXX` text into the real character.** To keep an invisible character visible in a test, write the escape with a script or use `String.fromCodePoint`.
-- **Send the kit `KIT_SCHEMAS`, never the raw schemas.** The kit rc1 refuses any schema with `maxItems` (`invalid_output` before a call) and enforces `maxLength` on the answer, which would fail reasons we mean to trim. `src/ai/schemas.ts` `kitSchema` strips both; `conforms` checks them in code. (The Claude API itself returns HTTP 400 on these limits; `eval/run-local.ts` `toProviderSchema` does the same strip.)
+- **Put a schema length limit only where breaking it should cost a retry.** Kit v0.1.0 strips limits from what it sends Claude (the API returns HTTP 400 on them), checks the answer against them, and retries once before `invalid_output`. Only the DRAFT and FIX answers keep `maxLength`; reasons, id lists and claims are trimmed in `src/ai/calls.ts`, so their limits live in the `is*Out` validators. (`eval/run-local.ts` `toProviderSchema` still strips them for its own client.)
 
 **The vendored kit in tests**
-- **The kit barrel imports `@forge/llm`, which throws outside Forge.** `vitest.config.ts` aliases it to a fake. Keep the alias.
-- **The kit UI calls `@forge/bridge` directly** (`kit.getJob`, `kit.limits`, `view.theme.enable`), not the app transport. Tests alias `@forge/bridge` to `test/fakes/forgeBridge.ts`; `mockBridge` feeds both, so UI mocks use the keys `kit.getJob` and `kit.limits`.
-- **The kit's fakes are a copy** in `test/fakes/kit/` (sync-kit does not vendor them). Backend tests mock `@forge/kvs`, `@forge/sql` and `@forge/api` with them, as in `test/ai/kitPath.test.ts`.
+- **The kit UI calls `@forge/bridge` directly** (`kit.getJob`, `kit.limits`, `view.theme.enable`), not the app transport. `test/setup.ts` mocks `@forge/bridge` with the kit's `bridgeModule()`; `mockBridge` feeds the kit's `fakeBridge`, so UI mocks use the keys `kit.getJob` and `kit.limits`.
+- **The fakes come from the kit**, `src/kit/testing` (`fakeApi`, `fakeKvs`, `fakeBridge`, `installFakeClock`). Backend tests mock `@forge/kvs`, `@forge/sql` and `@forge/api` with `src/kit/testing/{kvs,sql,api}`, as in `test/ai/kitPath.test.ts`.
+- **`runInJob` is a deep import** (`src/kit/internal/context`) in the kit-path and live tests: the barrel has no public way to run code in a job step, and the smart tier refuses outside one.
 - **`@kit/ui` is an alias** for `src/kit/ui/index.ts` in `vite.config.ts`, `vitest.config.ts` and `tsconfig.ui.json`.
 - **Forge SQL has no transactions.** Every multi-row write is chunked and keyed so a retried job step adds only the missing rows.
 
@@ -157,7 +158,7 @@ Environment variables:
 - **A listed Marketplace app cannot be shared by install link.** The judge copy is a second app ID from the same commit, made with `scripts/set-app-id.mjs`.
 
 **Kit limits**
-- **The kit's `canRerun` allows 2 runs per set per day (a first run plus one re-run), which is exactly the proof run's limit.** The proof run is allowed only when `canRerun` is true for both `st-draft-40` and `st-change-24`. There is no app counter.
+- **The kit's `canRerun` allows `evalRerunsPerDay` runs per set per day; `init()` sets it to 2 (`PROOF_RUNS_PER_DAY`, a first run plus one re-run), which is exactly the proof run's limit.** The proof run is allowed only when `canRerun` is true for both `st-draft-40` and `st-change-24`. There is no app counter.
 - **Sample send dates are offsets, not dates.** The seeder computes `sent_on = today − sentDaysAgo`, so the hero reads "8 days ago" on any install day.
 - **The kit counts tokens, not calls.** The cap of 20 `judgeChange` calls per event is app code (`st:judge:{changeEventId}`).
 
