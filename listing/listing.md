@@ -89,7 +89,7 @@ StillTrue notices edits to Confluence pages and Jira tickets that sent answers c
 
 ### What is sent to Anthropic
 
-When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes (Dec 13 update), it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply. A Jira admin can switch drafting to Atlassian's built-in AI, or turn AI off, on the Setup page.
+When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes (Dec 13 update), it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply. If the AI is unavailable or the daily limit is reached, StillTrue marks each change Needs review instead of judging it.
 
 ### Sample data
 
@@ -122,7 +122,7 @@ A "Load sample data" button creates a sample Confluence space and Jira projects,
 - **Exactly what is sent:** each question, and the text of up to 6 matching policy sections and Jira tickets. After a cited page changes: the answer you sent, its claims, and the old and new text of the changed sections.
 - **Not sent:** customer names, user names, email addresses, attachments.
 - **Terms:** Anthropic's commercial terms apply.
-- **Switch:** an admin can move drafting to Atlassian's built-in AI or turn AI off on the Setup page.
+- **When AI is unavailable:** each change is marked Needs review for a person to check; nothing is cleared without the AI or a person.
 
 ### Data storage and residency
 

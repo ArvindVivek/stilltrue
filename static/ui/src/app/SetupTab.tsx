@@ -19,7 +19,7 @@ export const SETUP_SAVE_ERROR = 'Something went wrong saving Setup. Try again.';
 export const DONE_NOTE = 'We count a ticket as finished work when Jira marks it Done.';
 export const JOB_FAILED = 'That did not finish. Try again.';
 export const SENT_TO_ANTHROPIC =
-  "When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply. An admin can switch drafting to Atlassian's built-in AI on Setup.";
+  "When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply.";
 
 const PROVIDER_TEXT: Record<SetupData['provider'], string> = {
   claude: "Drafts are written by Anthropic's Claude.",

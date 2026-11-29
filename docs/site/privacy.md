@@ -42,7 +42,7 @@ StillTrue does not send customer names, user names, email addresses or attachmen
 
 Anthropic's commercial terms apply to this data. Read them at anthropic.com.
 
-A Jira admin can switch drafting to Atlassian's built-in AI, or turn AI off, on the Setup page. With AI off, StillTrue marks every change Needs review instead of judging it.
+If the AI is unavailable or the daily limit is reached, StillTrue marks every change Needs review instead of judging it.
 
 ## What we do not do
 

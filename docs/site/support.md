@@ -37,7 +37,7 @@ No. StillTrue watches from the day you record an answer. Edits made between the 
 It watches the pages and tickets the answer cites. A supporting page that is not cited is not watched.
 
 **What is sent outside Atlassian?**
-Questions and matching policy and ticket text go to Anthropic's Claude API to write and check drafts and to judge changes. Customer names, user names, email addresses and attachments are not sent. See the [privacy policy](privacy.md). A Jira admin can switch to Atlassian's built-in AI or turn AI off on the Setup page.
+Questions and matching policy and ticket text go to Anthropic's Claude API to write and check drafts and to judge changes. Customer names, user names, email addresses and attachments are not sent. See the [privacy policy](privacy.md). If the AI is unavailable, each change is marked Needs review for a person to check.
 
 **Can StillTrue tell me an answer is true?**
 No. It shows the sources and flags changes. A person decides whether an answer still holds.

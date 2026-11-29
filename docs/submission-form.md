@@ -81,7 +81,7 @@ Judges can test it on their own site. One button loads a sample company. The **P
   - is checked again in code and retried once;
   - is counted against a daily token cap per site and a monthly global cap.
   
-  An admin can switch drafting to Atlassian's built-in AI (Forge LLM). We built and tested that switch.
+  The code can also run on Atlassian's built-in AI (Forge LLM) through a deploy-time setting; that path is tested offline only.
 - **What is sent to Anthropic:** the question text and the text of up to 6 matching policy sections and tickets, to draft and check. When a page changes, the sent answer and the old and new text of the changed sections are sent. Customer names, user names, emails and attachments are not sent.
 - **Untrusted text is treated as data.** Questionnaire cells and page text are wrapped and labeled as data in every prompt. No AI call has tools. Every output is validated before use.
 - **Tests and evals:** [TEST_COUNT] unit and gold-file tests run on recorded AI responses. A local eval runs the real models after every prompt change. The proof run uses the same pipeline on the judge's own site.

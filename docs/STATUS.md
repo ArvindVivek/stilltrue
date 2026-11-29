@@ -216,9 +216,6 @@ What still looks weak:
 - The phone grid still spends 387 px under the tab bar before the first answer. The three legend lines are the
   largest part (about 120 px), and they stay because they explain the status words.
 - The Changes page error is one centered block on an empty page (the kit's `ErrorState`).
-- The AI disclosure on Setup ends "An admin can switch drafting to Atlassian's built-in AI on Setup", but Setup has no
-  control for that; the switch is the `LLM_PROVIDER` variable. The text is fixed by design 2.9 and quoted in the judge
-  guide, so it was left for the owner to decide.
 - The words "grid" and "Index" stay (tests and docs pin them).
 - Row-level errors in Changes are a small red line with an icon beside the row, not banners.
 - Sample data gaps that are left: the grid shows 8 drafted answers with 1 approved while Reviews says 5 were sent, and

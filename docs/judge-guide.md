@@ -207,7 +207,7 @@ TODO(Main): the MCP steps are unproven until spike S4 passes (build-plan section
 
 This is the text shown at the bottom of the **Setup** tab, under **AI**:
 
-> When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply. An admin can switch drafting to Atlassian's built-in AI on Setup.
+> When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply.
 
 The line above it says which AI writes the drafts and how much AI the site has used today. The Rovo agent and the MCP tools make no AI call of their own in StillTrue.
 
