@@ -2,11 +2,15 @@
 
 ## Live bring-up on cg26-build (2026-12-04)
 Kit `v0.3.1` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.2.0 (kit v0.3.2, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
-`one-atlas-jjei` (Jira and Confluence); production 2.2.0 is deployed with no installs, and its variables are the encrypted
-`ANTHROPIC_API_KEY` and `LLM_PROVIDER` (set before these deploys, so they are live); `cg26-clean` is untouched. Gate (Dec 4, kit
-v0.3.2 and the panel's not-found fix): kit check clean, 944 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK;
-`forge lint`: no issues. The production AI path is not proven on a site (no production install).
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.3.0 (kit v0.3.2, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
+`one-atlas-jjei` (Jira and Confluence); production 2.3.0 is deployed with no installs, and its variables are the encrypted
+`ANTHROPIC_API_KEY` and `LLM_PROVIDER` (set before these deploys, so they are live); `cg26-clean` is untouched. The judge copy has
+production 2.0.0 (same two variables, set before its first deploy) and a development deploy, Distribution "Sharing with anyone"
+with personal data Yes, and no installs; its link is in the private planning repo only. Gate (Dec 4, after the single-title and
+"None" cell fixes): kit check clean, 945 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK;
+`forge lint`: no issues. Live on cg26-build: the global page shows "StillTrue" once (Jira's header) and the empty "None" cells are
+14 px like the row text, `rgb(80, 82, 88)` on white, 7.81:1 (measured with the `contrast` step in `scripts/live/drive.mjs`). Dark mode
+was not measured live: the site follows the account's theme, not the browser's color scheme. The production AI path is not proven on a site (no production install).
 
 4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
 - Weekly personal data report (kit C20): trigger `privacy-report`, function `privacy-report-fn`, handler `index.personalData`,

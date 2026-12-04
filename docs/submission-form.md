@@ -26,13 +26,15 @@ Apps for Business Teams
 
 ### Marketplace bonus
 **Text (paste as is, filling the IDs):**
-> StillTrue is listed on the Atlassian Marketplace as app ID [LISTED_APP_ID]; Atlassian does not allow a listed app to be shared by install link, so judges install an identical unlisted copy, app ID [JUDGE_APP_ID], built from the same commit ([COMMIT_SHA]). The listing's Marketplace review ticket is shown in the screenshot below, because judges usually cannot open ecosystem.atlassian.net tickets.
+> StillTrue is listed on the Atlassian Marketplace as app ID 6de59dff-17db-46b0-be43-3362d54de74e; Atlassian does not allow a listed app to be shared by install link, so judges install an identical unlisted copy, app ID 09773ccf-3457-40e0-9e3e-f666e2c939b7, built from the same commit ([COMMIT_SHA]). The listing's Marketplace review ticket is shown in the screenshot below, because judges usually cannot open ecosystem.atlassian.net tickets.
 
 **Evidence to attach:**
 1. Listing URL: [MARKETPLACE_LISTING_URL]. If the listing is still in review, write "Submitted Dec 5, in review" with the app ID.
 2. Screenshot of the Marketplace review ticket: `listing/shots/marketplace-ticket.png`.
 3. Both app IDs and the commit hash (in the text above).
 4. Judge install link: [JUDGE_INSTALL_LINK].
+
+**Where `[JUDGE_INSTALL_LINK]` comes from:** link 1 in the private planning repo, `codegeist-2026/docs/install-links/stilltrue.txt`. It is the judge copy's link (its URL contains `09773ccf-3457-40e0-9e3e-f666e2c939b7`). Never paste the listed app's link (`6de59dff-...`, link 2 in that file): it stops working once the listing is submitted. The link itself never goes into this public repo; it goes only into the Devpost form.
 
 ### Other bonuses
 Only claim one if the rules page lists a matching bonus and we meet it in full. Main checks this on Dec 20 against the planning repo's rules notes.
