@@ -287,6 +287,7 @@ describe('st.draft job', () => {
     const { jobId } = await kit.enqueue(DRAFT_JOB, payload, draftIdemKey(payload));
     const { status } = await kit.run(jobId);
     expect(status.message).toBe('Drafted 1 answer.');
+    expect(status.progress).toEqual({ done: 1, total: 1 }); // the bar counts questions, not the padded steps
     expect(memoryTables().answers.find((a) => a.questionId === 'q-2')).toMatchObject({ id: 'a-rec', finalText: 'Sent from a sheet.', origin: 'recorded' });
     expect(kit.llmCalls.filter((r) => r.job === AI_JOB.draft && questionOf(r).includes('rotated'))).toHaveLength(0);
   });
@@ -314,6 +315,7 @@ describe('st.draft job', () => {
     const { status, state } = await kit.run(jobId);
     expect(status.status).toBe('done');
     expect(status.message).toBe(`${MESSAGE_CAP_REACHED} 2 of 8 answers were drafted.`);
+    expect(status.progress).toEqual({ done: 2, total: 8 });
     expect(state).toEqual({ done: 3, total: 8, stopped: 'cap_reached' });
     const t = memoryTables();
     expect(t.answers.map((a) => a.status)).toEqual(['supported', 'supported', 'no_evidence']);

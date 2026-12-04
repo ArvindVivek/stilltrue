@@ -216,7 +216,8 @@ async function runBatch(ctx: JobStepContext<DraftPayload, DraftState>, batch: nu
   const total = questions.length;
   const slice = questions.slice(batch * DRAFT_BATCH, (batch + 1) * DRAFT_BATCH);
   if (slice.length === 0) return { ...prior, total };
-  if (batch === 0) await ctx.progress(`Drafting answers: 0 of ${total}`);
+  // The counts fill the bar by questions, not by the padded step list (JobProgress hideSteps).
+  if (batch === 0) await ctx.progress(`Drafting answers: 0 of ${total}`, { done: 0, total });
 
   const src = await loadSources();
   // Reuse an answer id already stored for a question, so an upsert never strands the old answer's claims.
@@ -228,10 +229,10 @@ async function runBatch(ctx: JobStepContext<DraftPayload, DraftState>, batch: nu
     done += 1;
     if (drafted.failReason === 'cap_reached') {
       // Design 2.8: at the cap no more calls are made. The job ends normally with a plain message.
-      await ctx.progress(`${MESSAGE_CAP_REACHED} ${done - 1} of ${total} answers were drafted.`);
+      await ctx.progress(`${MESSAGE_CAP_REACHED} ${done - 1} of ${total} answers were drafted.`, { done: done - 1, total });
       return { done, total, stopped: 'cap_reached' };
     }
-    await ctx.progress(done === total ? `Drafted ${total} ${total === 1 ? 'answer' : 'answers'}.` : `Drafting answers: ${done} of ${total}`);
+    await ctx.progress(done === total ? `Drafted ${total} ${total === 1 ? 'answer' : 'answers'}.` : `Drafting answers: ${done} of ${total}`, { done, total });
   }
   return { done, total };
 }

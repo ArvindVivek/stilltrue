@@ -193,6 +193,7 @@ function Loaded(props: { data: PanelData; issueKey: string; refresh: () => void;
           <JobProgress
             key={activeJobId}
             jobId={activeJobId}
+            hideSteps // the draft job pads its step list to the import cap; the bar and message count questions
             onDone={(job) => {
               if (job.status === 'failed') {
                 state.setDraftFailed(true);
