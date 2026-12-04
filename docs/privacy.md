@@ -25,8 +25,9 @@ StillTrue stores its records in Forge SQL and Forge storage. Both are hosted by 
 The records are:
 - Reviews and sent answers: the customer name you enter, the send date, the questions, the answer text, its claims, and the pages and tickets each answer cites.
 - Copies of the policy sections and tickets StillTrue indexed, so it can compare old and new text.
+- Who approved each answer and who reopened a Wording only result, by Atlassian account id.
 - Detected changes, their verdicts, and links to the follow-up tasks.
-- Setup choices: the policy spaces, the security and deals projects, and the people to ask (their Jira account id and name).
+- Setup choices: the policy spaces, the security and deals projects, and the people to ask (their account id only; StillTrue asks Jira for their names each time Setup opens).
 - Draft jobs (who started each one, by account id), proof run results, and daily AI usage counts.
 
 ## What leaves Atlassian
@@ -50,6 +51,7 @@ StillTrue does not send customer names, user names, email addresses or attachmen
 
 - Records stay while StillTrue is installed. You can remove the sample data at any time with Remove sample data.
 - When a site admin uninstalls StillTrue, all of its stored data (every record listed above) is deleted by Atlassian under Forge's data rules. Atlassian keeps uninstalled app data for a short recovery window (28 days in the [Forge storage documentation](https://developer.atlassian.com/platform/forge/runtime-reference/storage-api/)) and then deletes it.
+- Once a week StillTrue tells Atlassian which account ids it holds, as Atlassian requires. When Atlassian says an account was closed, StillTrue removes that id: it is blanked on approvals, reopens and jobs, and the person is taken off the people to ask. The answers themselves stay.
 - Jira tasks StillTrue created are ordinary Jira issues and stay on your site until you delete them.
 - Data that Anthropic receives is kept according to Anthropic's commercial terms.
 

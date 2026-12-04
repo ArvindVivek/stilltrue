@@ -25,12 +25,13 @@ Answers for the Forge developer console, **Distribution** page, field by field. 
 ## The personal data question
 
 The form's note says to answer Yes when an app stores personal data tied to user references such as an Atlassian account id. StillTrue stores:
-- the account id and display name of each person named under Setup, "Who to ask";
-- the account id of the person who started each draft or record job (the kit stores it so only that person can read the job).
+- the account id of each person named under Setup, "Who to ask" (names are fetched from Jira on each load, never stored);
+- the account id of who approved each answer and who reopened a Wording only result;
+- the account id of the person who started each job (the kit stores it so only that person can read the job).
 
-Both stay in Forge storage, inside Atlassian's cloud, and are deleted with the rest of the app's data on uninstall. It sends no user names, account ids or email addresses to Anthropic.
+All of it stays in Forge storage, inside Atlassian's cloud, and is deleted with the rest of the app's data on uninstall. It sends no user names, account ids or email addresses to Anthropic.
 
-Yes is the honest answer. If the form then asks about the personal data reporting API, stop and tell Claude: StillTrue does not call that API yet, and adding it is a code change.
+Yes is the honest answer. StillTrue uses the personal data reporting API: the weekly scheduled trigger `privacy-report` (scope `report:personal-data`, kit C20) reports these ids and erases closed accounts (`src/privacy/adapter.ts`).
 
 ## What leaves Atlassian (for any data or egress question)
 
