@@ -1,10 +1,15 @@
 # StillTrue build status
 
 ## Live bring-up on cg26-build (2026-12-04)
-Kit `v0.2.2`. Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.11.0 is deployed and installed on `cg26-build` (Jira and
-Confluence); `cg26-clean` is untouched. Gate: kit check clean, 929 passed and 3 skipped in 60 test files (59 passed,
+Kit `v0.2.9` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.12.0 is deployed and installed on `cg26-build` (Jira and
+Confluence); `cg26-clean` is untouched. Gate: kit check clean, 930 passed and 3 skipped in 60 test files (59 passed,
 1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0; `forge lint` no issues.
+
+3.12.0 (kit v0.2.9): Check now, clicked 19 s after the deploy, finished; the logs show the kit applying its two
+first-call migrations (`kit_v4_job_progress_done`, `kit_v4_job_progress_total`) before the sweep ran. A 10-question draft
+on DEAL-3 showed "Drafting answers: 3 of 10" with the bar filled by questions (2 of 10 done) and no step line, then
+opened the grid. Resolvers use the kit's `defineResolver`, and the UI calls `invokeResolver`.
 
 3.11.0 (seeder race fix): Remove then Load on cg26-build created NWSEC with the v1 create (space 1376721), rewrote
 its home page from the create's home page id, and loaded 13 pages. Load took over 400 seconds: the first queue event
@@ -31,9 +36,9 @@ Bugs found live and fixed (each with a test here, except the kit one, which the 
 - A reopen's follow-up suggested "In Progress" as the new answer: `src/tasks/followup.ts` loadAnswers, `src/tasks/adf.ts`.
 - Reopen failed with "Something went wrong": a Forge SQL duplicate key is only in `context.debug`, and
   `src/platform.ts` matched the message ("Unknown SQL execution error"); now `isDuplicateEntry`.
-- The Proof run tab was blank: Forge delivers a resolver's `null` as `{}`; `NULL_RESULT` in `src/contracts.ts`.
+- The Proof run tab was blank: Forge delivers a resolver's `null` as `{}`; now every resolver is a kit `defineResolver` and the UI unwraps with `invokeResolver`.
 - A second Find sources with the same paste failed: kit v0.1.1 `isDuplicateKeyError` (`src/kit/internal/sql.ts:7-9`)
-  read `error.debug`, not `error.context.debug`. Fixed upstream in kit v0.2.0; synced v0.2.2.
+  read `error.debug`, not `error.context.debug`. Fixed upstream in kit v0.2.0; synced v0.2.9.
 
 Still open:
 - Rovo agent (S4) passed on one-atlas-jjei.atlassian.net (Rovo on; dev 3.10.0 installed in Jira and Confluence,
