@@ -130,7 +130,8 @@ export async function readClicker(fallbackAccountId: string | null): Promise<{ a
 /**
  * Creates the sample project as the app, led by the clicker, and records its id in KVS for removal. A recorded
  * project that still exists is reused; a key taken by a project we did not create fails the create, as in the kit.
- * Kit v0.1.2 `ensureProject` reads the lead with asUser, which a queue consumer cannot do (see SeedPayload).
+ * Written before kit v0.2.0, whose `ensureProject` read the lead with asUser, which a queue consumer cannot do
+ * (see SeedPayload). It is proven live on cg26-build, so it stays.
  */
 async function ensureSampleProject(key: string, name: string, lead: string | null | undefined): Promise<string> {
   const recorded = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};

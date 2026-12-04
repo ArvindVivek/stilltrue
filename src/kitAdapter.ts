@@ -36,7 +36,7 @@ export interface KitRuntime {
   runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
   lastEval(setId: string): Promise<EvalResult | null>;
   canRerun(setId: string): Promise<boolean>;
-  ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<{ id: string; key: string }>;
+  ensureProject(key: string, name: string, type: 'software' | 'service_desk', leadAccountId: string): Promise<{ id: string; key: string }>;
   ensureIssue(externalKey: string, fields: IssueFields): Promise<{ id: string; key: string }>;
   ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
   ensureSpace(key: string, name: string): Promise<string>;
