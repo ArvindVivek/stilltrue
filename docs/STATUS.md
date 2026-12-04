@@ -1,7 +1,46 @@
 # StillTrue build status
 
-Updated 2026-11-29. This is the offline build on the real vendored kit, `forge-agent-kit` tag `v0.1.1`, in
-`src/kit/`. There is no Atlassian site. AI runs through the kit (`getLlm`, caps, the Claude adapter); tests use the
+## Live bring-up on cg26-build (2026-12-04)
+Kit `v0.2.2`. Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.8.0 is deployed and installed on `cg26-build` (Jira and
+Confluence); `cg26-clean` is untouched. Gate: kit check clean, 932 passed and 3 skipped in 60 test files (59 passed,
+1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0; `forge lint` no issues.
+
+Checked live, with the browser driver (`scripts/live/drive.mjs`) and REST as the user (`scripts/live/rest.mjs`):
+- Load and Remove sample data; index 13 pages (86 sections) and 30 tickets; the deal panel ledger.
+- Policy edits (backups, a typo, TLS) are flagged with the right verdicts; a typo is Wording only; the TLS suggestion
+  keeps the sentences that did not change.
+- Reopening a Done ticket (seed SEC-412, SEC-20 on this site) is caught by the Jira event in under a minute: Needs
+  review "SEC-20 was reopened." with a follow-up task and no suggested answer. See the change, Mark resolved and
+  Reopen work.
+- Proof run: 84 of 98 claims backed by a correct source; 10 of 10 no-evidence questions; 6 of 6 cosmetic edits
+  cleared; 18 of 18 real changes flagged (4 of 4 elsewhere on the page); 4 of 4 reopens; 59 of 64 cases passed.
+  156 AI calls, 271,871 tokens (250,073 in, 21,798 out), $0.17. Draft 5.8 s per question.
+- Draft a 40-question questionnaire on DEAL-11: 20 supported, 10 policy only, 10 no evidence.
+- Record 10 sent answers on DEAL-12 (twice with the same paste): sources found, 10 saved and watched.
+- Setup people picker: search finds people, a saved topic shows the name after a reload (restored afterward).
+- A 40-question draft plus two 10-row record runs: 123 calls, 274k tokens, $0.035. The 1.3M daily cap holds
+  (src/config.ts).
+
+Bugs found live and fixed (each with a test here, except the kit one, which the kit's own tests pin):
+- Follow-up tasks suggested a rewrite from uncited sections: `src/tasks/followup.ts` (citedChanges).
+- A reopen's follow-up suggested "In Progress" as the new answer: `src/tasks/followup.ts` loadAnswers, `src/tasks/adf.ts`.
+- Reopen failed with "Something went wrong": a Forge SQL duplicate key is only in `context.debug`, and
+  `src/platform.ts` matched the message ("Unknown SQL execution error"); now `isDuplicateEntry`.
+- The Proof run tab was blank: Forge delivers a resolver's `null` as `{}`; `NULL_RESULT` in `src/contracts.ts`.
+- A second Find sources with the same paste failed: kit v0.1.1 `isDuplicateKeyError` (`src/kit/internal/sql.ts:7-9`)
+  read `error.debug`, not `error.context.debug`. Fixed upstream in kit v0.2.0; synced v0.2.2.
+
+Still open:
+- Rovo agent (S4) and MCP (S5): cg26-build shows no Rovo chat entry in Jira or Confluence, so neither ran. The owner
+  turns Rovo on for the site (admin.atlassian.com), then asks the "Can we say…?" agent a claim.
+- Checks that need a second, non-admin user (per-user access in Rovo, MCP and the panel): no such user exists.
+- Confluence page events see an empty database: Forge SQL is per product install without `app.compatibility`, so
+  edits are caught by Check now and the scheduled scan, not the page event. Sharing one database is an owner decision.
+- The draft progress line shows the kit's fixed step count ("Step 5 of 60") under "27 of 40"; `JobProgress` has no
+  way to hide it (kit request).
+
+Below is the offline build record from 2026-11-29, on kit `v0.1.1`. There was no Atlassian site then. AI runs through the kit (`getLlm`, caps, the Claude adapter); tests use the
 kit's own fakes from `src/kit/testing` for KVS, SQL, Forge fetch and the bridge, and never need a key.
 
 ## Gate now
@@ -99,17 +138,10 @@ and the bridge fake additions (`setInvoke`, `router`, `requestJira`; the app's `
 Remaining kit issues (reported, not edited):
 1. `getJob` still does not expose a job's saved state to its owner, so WP-23 keeps proposals in KVS.
 
-## Waiting on the measured proof run
-- The proof run's real token total (logged by `st.proof`) sets the `init()` daily tokens (U6). This needs a site.
-
 ## Waiting on a site or account
-- `forge lint` (spike S1): the CLI stops on a one-time analytics consent prompt that needs a TTY. The owner runs it once.
-- `forge register` for both app IDs (U4), then `node scripts/set-app-id.mjs listed|judge` with `app-ids.json`.
-- Rovo and MCP user context: per-user checks use `asUser` and fail closed. Confirm on a site.
-- The Setup people picker: `searchUsers` calls `GET /rest/api/3/user/search?query=&maxResults=20` as the viewer, and
-  `getSetup` reads names with `GET /rest/api/3/user/bulk?accountId=...` as the app. Both are written from the API's
-  documented shape and tested against fakes, never against a site. Confirm on a site that a search lists people, that
-  the names show after a reload, and that `read:jira-user` (already in the manifest) is enough for both calls.
+Done on 2026-12-04 (see the live section at the top): `forge lint`, `forge register` for both app ids, the measured
+proof run (U6), and the Setup people picker.
+- Rovo and MCP user context: per-user checks use `asUser` and fail closed. Needs Rovo on the site and a second user.
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
