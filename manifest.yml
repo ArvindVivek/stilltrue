@@ -4,13 +4,10 @@
 # the kit names win (kit-job 300 s, kit-reap every five minutes, kit-install).
 # Titles cannot import code: on a rename (owner item U13) change "StillTrue" here and in src/brand.ts.
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000 # scripts/set-app-id.mjs listed|judge
+  id: ari:cloud:ecosystem::app/6de59dff-17db-46b0-be43-3362d54de74e # scripts/set-app-id.mjs listed|judge
   runtime:
     name: nodejs22.x
     memoryMB: 1024
-  rovo:
-    # Required for Rovo modules from Jan 5, 2027; exact fields checked by forge lint (spike S1).
-    description: Answers from approved sent answers and lists sent answers at risk.
 
 modules:
   jira:issuePanel:
@@ -38,7 +35,7 @@ modules:
         - avi:jira:updated:issue
       filter:
         ignoreSelf: true
-    - key: kit-install
+    - key: kit-install-trigger # module keys share one namespace, and the function is kit-install
       function: kit-install
       events:
         - avi:forge:installed:app
@@ -62,7 +59,7 @@ modules:
     - key: main
       engine: mysql
   rovo:agent:
-    - key: can-we-say
+    - key: can-we-say-agent # the action owns the key can-we-say; module keys share one namespace
       name: Can we say…?
       description: Answers questions about what we have told customers, from approved sent answers.
       prompt: resource:prompts;can-we-say.md
@@ -94,7 +91,8 @@ modules:
           description: Customer name
   rovo:mcp: # Preview; spike Q13 decides whether the listed copy declares it (set-app-id.mjs strips it)
     - key: stilltrue-mcp
-      actions:
+      name: StillTrue
+      tools:
         - promises-at-risk
         - can-we-say
   function:
@@ -130,6 +128,10 @@ permissions:
     - read:confluence-space.summary
     - search:confluence
     - read:page:confluence # v2 page body and version list for the change watch
+    # The v2 API takes only granular scopes: without these two, GET /wiki/api/v2/spaces and
+    # POST /wiki/api/v2/pages answered 401 to the app on cg26-build (indexer, seeder).
+    - read:space:confluence # v2 space lookup (indexer, seeder)
+    - write:page:confluence # seeder only: v2 page create
     - write:confluence-content # seeder only
     - write:confluence-space # seeder only: creates the NWSEC sample space
     - delete:page:confluence # seeder only: Remove sample data
@@ -141,9 +143,10 @@ permissions:
   external:
     fetch:
       backend:
+        # forge lint (CLI 16) allows no category but "analytics", so this egress has none.
+        # inScopeEUD is true: questions, answers and policy text sent to Claude are end-user data.
         - address: api.anthropic.com
-          category: ai
-          inScopeEUD: false # kit section 10 value; design 2.2 said true. forge lint (S1) settles it
+          inScopeEUD: true
   content:
     styles:
       - unsafe-inline # Atlaskit emotion styles
