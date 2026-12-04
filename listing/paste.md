@@ -121,7 +121,7 @@ Load sample data to try it without your own policies; Remove sample data deletes
 - **Terms:** Anthropic's commercial terms apply.
 - **If the AI is unavailable:** each change is marked Needs review for a person; nothing is cleared without the AI or a person.
 
-**Does the app process personal data?** Yes, Atlassian account ids only: who approved an answer, who reopened a change, who started a draft, and the people to ask chosen in Setup. Names are not stored; they are read from Jira when shown. Once a week StillTrue reports the account ids it holds to Atlassian (the `report:personal-data` scope) and removes any that Atlassian says were closed.
+**Does the app process personal data?** No (the form says to choose No when an app stores only account ids). StillTrue stores Atlassian account ids only: who approved an answer, who reopened a change, who started a draft, and the people to ask chosen in Setup. Names are not stored; they are read from Jira when shown. Once a week StillTrue reports the account ids it holds to Atlassian (the `report:personal-data` scope) and removes any that Atlassian says were closed.
 
 **Is data shared or sold?** No data is sold. The one outside call is the Anthropic call above.
 
