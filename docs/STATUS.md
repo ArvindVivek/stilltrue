@@ -32,8 +32,11 @@ Bugs found live and fixed (each with a test here, except the kit one, which the 
   read `error.debug`, not `error.context.debug`. Fixed upstream in kit v0.2.0; synced v0.2.2.
 
 Still open:
-- Rovo agent (S4) and MCP (S5): cg26-build shows no Rovo chat entry in Jira or Confluence, so neither ran. The owner
-  turns Rovo on for the site (admin.atlassian.com), then asks the "Can we say…?" agent a claim.
+- Rovo agent (S4) passed on one-atlas-jjei.atlassian.net (Rovo on; dev 3.10.0 installed in Jira and Confluence,
+  sample data loaded, 13 pages and 30 tickets indexed), 2026-12-04: asked "Can we say all backups are encrypted with
+  AES-256?", the "Can we say…?" agent listed the three matching sent answers (Initech, Globex twice) and their sources
+  (Encryption Policy: Backups and Data at rest, SEC-3). cg26-build has no Rovo.
+- MCP (S5) not run: connecting a client needs MCP turned on in site admin (U9), which only the owner may change.
 - Checks that need a second, non-admin user (per-user access in Rovo, MCP and the panel): no such user exists.
 - Page edits are found only by Check now and the hourly check. Forge SQL is per product install, so the Confluence
   page trigger saw an empty database; it was removed (2026-12-04). `app.compatibility` is not adopted (no free listings,
