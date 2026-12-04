@@ -1,9 +1,9 @@
 # StillTrue build status
 
 ## Live bring-up on cg26-build (2026-12-04)
-Kit `v0.3.1` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.3.0 (kit v0.3.2, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
-`one-atlas-jjei` (Jira and Confluence); production 2.3.0 is deployed with no installs, and its variables are the encrypted
+Kit `v0.3.3` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.4.0 (kit v0.3.3, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
+`one-atlas-jjei` (Jira and Confluence); production 2.4.0 is deployed with no installs, and its variables are the encrypted
 `ANTHROPIC_API_KEY` and `LLM_PROVIDER` (set before these deploys, so they are live); `cg26-clean` is untouched. The judge copy has
 production 2.0.0 (same two variables, set before its first deploy) and a development deploy, Distribution "Sharing with anyone"
 with personal data Yes, and no installs; its link is in the private planning repo only. Gate (Dec 4, after the single-title and
@@ -12,9 +12,12 @@ with personal data Yes, and no installs; its link is in the private planning rep
 14 px like the row text, `rgb(80, 82, 88)` on white, 7.81:1 (measured with the `contrast` step in `scripts/live/drive.mjs`). Dark mode
 was not measured live: the site follows the account's theme, not the browser's color scheme. The production AI path is not proven on a site (no production install).
 
-Not yet deployed (ships with the next deploy, on purpose): the global page's tagline now sits left under the tabs, and the
-empty header row is gone (`AppRoot.tsx`, `Tagline` in `shared/kitUi.tsx`). The mock captures in `docs/screens` show it;
-the live site still shows the tagline alone on the right until that deploy.
+Development 4.4.0 and production 2.4.0 (Dec 4) carry kit v0.3.3 (`JobProgress` says "Waiting to start…" while a job is
+queued) and the tagline move: the global page's tagline sits left under the tabs, and the empty header row is gone
+(`AppRoot.tsx`, `Tagline` in `shared/kitUi.tsx`). Live on cg26-build: the tagline is the first line under the tabs,
+`rgb(80, 82, 88)` on white, 7.81:1 at 12 px. The waiting state was not clicked live (it is the kit's, tested there). The judge
+copy is still on production 2.0.0. Gate at that commit: 945 passed and 3 skipped in 61 files (60 passed, 1 skipped),
+typecheck 0, lint 0, build OK; `adf.test.ts` "shrinks a huge description" now has a 30 s timeout (it hit 5 s twice at load 42 to 54).
 
 4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
 - Weekly personal data report (kit C20): trigger `privacy-report`, function `privacy-report-fn`, handler `index.personalData`,
