@@ -390,7 +390,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 | U13 | Name veto: keep StillTrue or use Aftersend | Owner message | Dec 2 |
 | U14 | GitHub Pages for `docs/site` (privacy and support), repo private until submission | Repo settings → Pages | Dec 3 |
 | U15 | Join Devpost and the hackathon | Devpost | Dec 15 |
-| U16 | Video voice: captions plus a system voice (default), or the owner's voice | Owner message | Dec 15 |
+| U16 | Video voice: the owner records one voice file of the 16 paragraphs in `docs/video-script.md` (about 2 s of silence between paragraphs, file left in Downloads); Claude splits, aligns, captions and renders. The macOS voice is a build placeholder, never the final film | Voice file in Downloads | Dec 15 |
 | U17 | Make the repo public at submission | Repo settings | Dec 20 |
 
 ---
