@@ -92,7 +92,7 @@ describe('screenshot mock backend', () => {
         expect(Date.parse(card.detectedAt)).toBeGreaterThan(Date.parse(sentAt!));
       }
     }
-    // The hourly check ran before the newest change, which the edit event found.
+    // The hourly check ran before the newest change, which Check now found (a page has no edit event).
     const sweep = (await mockInvoke('getSweepStatus', {}, '')) as { lastAt: string };
     expect(cards.some((c) => Date.parse(c.detectedAt) > Date.parse(sweep.lastAt))).toBe(true);
     // The panel heading names one export day; a row with another day is one the user recorded by hand.

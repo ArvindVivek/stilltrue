@@ -27,11 +27,11 @@ export function afterEditText(delayMs: number): string {
   return `${plural(Math.round(hours / 24), 'day', 'days')} after the edit`;
 }
 
-/** Who found the change, in words. The source kind is known on the Changes tab, not on the panel alert. */
-export function detectedByText(by: DetectedBy, sourceKind?: 'page' | 'ticket'): string {
+/** Who found the change, in words. Only Jira tickets send an update event: there is no page trigger. */
+export function detectedByText(by: DetectedBy): string {
   switch (by) {
     case 'event':
-      return sourceKind === 'ticket' ? 'the ticket update event' : sourceKind === 'page' ? 'the page edit event' : 'the edit event';
+      return 'the ticket update event';
     case 'sweep':
       return 'the hourly check';
     case 'check_now':
@@ -41,9 +41,9 @@ export function detectedByText(by: DetectedBy, sourceKind?: 'page' | 'ticket'): 
   }
 }
 
-/** "Found by the page edit event, 8 minutes after the edit." */
-export function foundText(by: DetectedBy, delayMs: number, sourceKind?: 'page' | 'ticket'): string {
-  return `Found by ${detectedByText(by, sourceKind)}, ${afterEditText(delayMs)}.`;
+/** "Found by the hourly check, 8 minutes after the edit." */
+export function foundText(by: DetectedBy, delayMs: number): string {
+  return `Found by ${detectedByText(by)}, ${afterEditText(delayMs)}.`;
 }
 
 /** Sum of sent answers across every affected review of one alert. */
@@ -110,10 +110,10 @@ export function baselineSentences(b: ProofView['baselines']): { intro: string; l
 }
 
 const DELAY_LABEL: Record<DetectedBy, string> = {
-  event: 'edit events', sweep: 'the hourly check', check_now: 'Check now', proof: 'the proof run',
+  event: 'ticket events', sweep: 'the hourly check', check_now: 'Check now', proof: 'the proof run',
 };
 
-/** "Time to flag a real change (edit events): median 2 min 10 s, worst 3 min 40 s, over 12 changes." */
+/** "Time to flag a real change (ticket events): median 2 min 10 s, worst 3 min 40 s, over 12 changes." */
 export function delaySentences(delay: ProofView['delay']): string[] {
   return delay
     .filter((d) => d.n > 0)

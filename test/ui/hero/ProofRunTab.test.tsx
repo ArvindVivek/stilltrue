@@ -50,7 +50,7 @@ describe('ProofRunTab', () => {
     expect(screen.getByText('Compared with simpler checks (plain rules, no AI, on the same 24 changes):')).toBeInTheDocument();
     expect(screen.getByText('Flag any edit: flagged 18 of 18 real changes, but also flagged 6 of 6 cosmetic edits.')).toBeInTheDocument();
     expect(screen.getByText('Watch just the cited sentence: flagged 14 of 18 real changes and caught 0 of 4 edits elsewhere on the page.')).toBeInTheDocument();
-    expect(screen.getByText('Time to flag a real change (edit events): median 2 min 10 s, worst 3 min 40 s, over 12 changes.')).toBeInTheDocument();
+    expect(screen.getByText('Time to flag a real change (ticket events): median 2 min 10 s, worst 3 min 40 s, over 12 changes.')).toBeInTheDocument();
     expect(screen.queryByText(/hourly check\)/)).toBeNull(); // a source with no measured changes is left out
     expect(screen.getByText('Draft time, before human review: 3.1 s per question.')).toBeInTheDocument();
     expect(screen.getByText('Cost of this run: $0.63.')).toBeInTheDocument();

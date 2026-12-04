@@ -17,8 +17,8 @@ describe('heroText', () => {
   });
 
   it('names who found the change', () => {
-    expect(foundText('event', 120_000, 'page')).toBe('Found by the page edit event, 2 minutes after the edit.');
-    expect(foundText('event', 120_000, 'ticket')).toBe('Found by the ticket update event, 2 minutes after the edit.');
+    // Only Jira tickets have an update event (there is no Confluence page trigger).
+    expect(foundText('event', 120_000)).toBe('Found by the ticket update event, 2 minutes after the edit.');
     expect(foundText('sweep', 120_000)).toBe('Found by the hourly check, 2 minutes after the edit.');
     expect(foundText('proof', 120_000)).toBe('Found by the proof run, 2 minutes after the edit.');
   });

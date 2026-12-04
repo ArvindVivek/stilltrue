@@ -52,7 +52,7 @@ describe('ChangesTab', () => {
     mockBridge(handlers({ listChanges: () => [], getSweepStatus: () => ({ lastAt: null, pagesChecked: 0, ticketsChecked: 0 }) }));
     render(<ChangesTab />);
     expect(await screen.findByText('Nothing is at risk')).toBeInTheDocument();
-    expect(screen.getByText('When a page or ticket your sent answers cite changes, it shows up here within minutes.')).toBeInTheDocument();
+    expect(screen.getByText('When a page or ticket your sent answers cite changes, it shows up here when you press Check now, and at least once an hour.')).toBeInTheDocument();
     expect(await screen.findByText('No wording-only changes')).toBeInTheDocument();
     expect(await screen.findByText('Not checked yet. The check runs hourly, or use Check now.')).toBeInTheDocument();
     expect(screen.getByText(STATED_LIMIT)).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('ChangesTab', () => {
     }));
     render(<ChangesTab />);
     const atRisk = section('At risk');
-    expect(await within(atRisk).findByText('Found by the page edit event, 2 minutes after the edit.')).toBeInTheDocument();
+    expect(await within(atRisk).findByText('Found by the hourly check, 2 minutes after the edit.')).toBeInTheDocument();
     expect(within(atRisk).getByText(/^Encryption Policy changed on /)).toBeInTheDocument();
     const globex = within(atRisk).getByRole('listitem', { name: 'Globex: Do you encrypt backups?' });
     expect(within(globex).getByText('Needs review')).toBeInTheDocument();

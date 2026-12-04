@@ -77,7 +77,7 @@ const ROWS: GridRow[] = [
 ];
 
 const ALERT: AlertCard = {
-  changeEventId: 'c1', sourceTitle: 'Backup Policy', detectedAt: CHANGED.backup, detectedBy: 'event', delayMs: 8 * 60_000,
+  changeEventId: 'c1', sourceTitle: 'Backup Policy', detectedAt: CHANGED.backup, detectedBy: 'check_now', delayMs: 8 * 60_000,
   affected: [
     { customer: 'Globex Corporation', reviewIssueKey: 'DEAL-12', reviewDone: false, count: 2, taskKey: 'DEAL-31' },
     { customer: 'Initech', reviewIssueKey: 'DEAL-14', reviewDone: true, count: 1, taskKey: null },
@@ -94,7 +94,7 @@ const SENT_ROWS: SentRow[] = [
 
 const CHANGES_AT_RISK: ChangeCard[] = [
   {
-    changeEventId: 'c1', sourceTitle: 'Backup Policy', sourceKind: 'page', detectedAt: CHANGED.backup, detectedBy: 'event', delayMs: 8 * 60_000,
+    changeEventId: 'c1', sourceTitle: 'Backup Policy', sourceKind: 'page', detectedAt: CHANGED.backup, detectedBy: 'check_now', delayMs: 8 * 60_000,
     impacts: [
       { impactId: 'i1', customer: 'Globex Corporation', question: 'How often are backups taken and how long are they kept?', answerSent: 'Backups run daily and are kept for 35 days.', verdict: 'no_longer_true', reason: 'The page now says backups are kept for 14 days, not 35.', ruleUpgraded: false, suggested: 'Backups run daily and are kept for 14 days.', taskKey: 'DEAL-31' },
       { impactId: 'i2', customer: 'Initech', question: 'What is your backup retention period?', answerSent: 'Daily backups are kept for 35 days.', verdict: 'needs_review', reason: 'The sentence was reworded, and the number of days went from 35 to 14.', ruleUpgraded: true, suggested: null, taskKey: null },

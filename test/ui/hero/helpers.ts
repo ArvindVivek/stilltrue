@@ -4,7 +4,7 @@ import type { AlertCard, ChangeCard, DiffData, ImpactRow, ProofView } from '../.
 
 export function alertCard(over: Partial<AlertCard> = {}): AlertCard {
   return {
-    changeEventId: 'ce1', sourceTitle: 'Encryption Policy', detectedAt: '2026-12-10T15:00:00Z', detectedBy: 'event', delayMs: 8 * 60000,
+    changeEventId: 'ce1', sourceTitle: 'Encryption Policy', detectedAt: '2026-12-10T15:00:00Z', detectedBy: 'sweep', delayMs: 8 * 60000,
     affected: [
       { customer: 'Globex', reviewIssueKey: 'DEAL-1', reviewDone: false, count: 1, taskKey: 'DEAL-9' },
       { customer: 'Initech', reviewIssueKey: 'DEAL-2', reviewDone: true, count: 1, taskKey: 'DEAL-12' },
@@ -23,7 +23,7 @@ export function impact(over: Partial<ImpactRow> = {}): ImpactRow {
 export function changeCard(over: Partial<ChangeCard> = {}): ChangeCard {
   return {
     changeEventId: 'ce1', sourceTitle: 'Encryption Policy', sourceKind: 'page', detectedAt: '2026-12-10T15:00:00Z',
-    detectedBy: 'event', delayMs: 2 * 60000, impacts: [impact()], ...over,
+    detectedBy: 'sweep', delayMs: 2 * 60000, impacts: [impact()], ...over,
   };
 }
 

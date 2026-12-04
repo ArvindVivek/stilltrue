@@ -83,7 +83,7 @@ function CardHeader(props: { card: ChangeCard }): JSX.Element {
   return (
     <div style={{ display: 'grid', gap: token('space.050') }}>
       <h3 style={{ font: token('font.heading.xsmall'), margin: 0 }}>{`${c.sourceTitle} changed on ${dateTimeText(c.detectedAt)}.`}</h3>
-      <div style={subtleText}>{foundText(c.detectedBy, c.delayMs, c.sourceKind)}</div>
+      <div style={subtleText}>{foundText(c.detectedBy, c.delayMs)}</div>
     </div>
   );
 }
@@ -315,7 +315,7 @@ export function ChangesTab(): JSX.Element {
             cards={atRiskCards}
             errorText={AT_RISK_LOAD_ERROR}
             onRetry={atRisk.reload}
-            empty={{ title: 'Nothing is at risk', body: 'When a page or ticket your sent answers cite changes, it shows up here within minutes.' }}
+            empty={{ title: 'Nothing is at risk', body: 'When a page or ticket your sent answers cite changes, it shows up here when you press Check now, and at least once an hour.' }}
             renderCard={atRiskCard}
           />
         </section>

@@ -19,7 +19,7 @@ describe('AtRiskAlert', () => {
     render(<AtRiskAlert alerts={[alertCard()]} onOpenDiff={() => undefined} />);
     expect(screen.getByRole('heading', { name: 'Encryption Policy changed. 2 sent answers may no longer be true.' })).toBeInTheDocument();
     expect(screen.getByText('Sent to Globex (review open) and Initech (review done).')).toBeInTheDocument();
-    expect(screen.getByText('Found by the edit event, 8 minutes after the edit.')).toBeInTheDocument();
+    expect(screen.getByText('Found by the hourly check, 8 minutes after the edit.')).toBeInTheDocument();
     expect(screen.getByText('Needs review')).toBeInTheDocument(); // the state carries a word, not just amber
     expectCopyRules();
   });
@@ -32,7 +32,7 @@ describe('AtRiskAlert', () => {
     render(<AtRiskAlert alerts={[a]} onOpenDiff={() => undefined} />);
     expect(screen.getByText('Encryption Policy changed. 3 sent answers may no longer be true.')).toBeInTheDocument();
     expect(screen.getByText('Sent to Globex (3 answers, review open).')).toBeInTheDocument();
-    expect(screen.getByText('Found by the edit event, less than a minute after the edit.')).toBeInTheDocument();
+    expect(screen.getByText('Found by the hourly check, less than a minute after the edit.')).toBeInTheDocument();
   });
 
   it('says 1 sent answer in the singular and notes a task not opened yet', () => {
