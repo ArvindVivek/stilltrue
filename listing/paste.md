@@ -53,7 +53,7 @@ Each highlight is backed by a shot that shows exactly what its text says. Full s
   ```
   Globex's review issue: each answer sent on Nov 26, its policy and finished work, and that StillTrue is watching it.
   ```
-- **Proof in the shot:** "Sent to Globex on Nov 26, 2026: 11 answers", a "Policy:" and a "Done work:" source under each answer, and a "Watched" label on each row.
+- **Proof in the shot:** "Sent to Globex on Nov 26, 2026: 11 answers", a "Policy:" and a "Done work:" source under each answer, and a "Watched" label on each row. The crop shows the same heading and the first three rows whole.
 
 ### Highlight 2
 
@@ -70,7 +70,7 @@ Each highlight is backed by a shot that shows exactly what its text says. Full s
   ```
   Umbrella Corp, a sample customer, has 10 answers: 6 supported, 2 policy only, 2 with no evidence. Each row lists its sources.
   ```
-- **Proof in the shot:** the count line "10 answers: 6 supported · 2 policy only · 2 no evidence", the three status labels with their meanings, Export CSV, Approve, and the row 1 sources. The crop shows a Policy only row with its two policy sources.
+- **Proof in the shot:** the count line "10 answers: 6 supported · 2 policy only · 2 no evidence", the three status labels with their meanings, Export CSV, Approve, and the row 1 sources. The crop shows three whole rows side by side: No evidence, Supported and Policy only.
 
 ### Highlight 3
 
