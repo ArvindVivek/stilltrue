@@ -1,13 +1,9 @@
 // Confluence REST calls for the seeder (contract C13, design section 7). Pure HTTP.
 // Checked live on cg26-build (2026-12-04): space create and delete use the v1 endpoints
 // (/wiki/rest/api/space); the space check and pages use v2 (/wiki/api/v2/spaces, /pages).
+// An optional kit module (v0.2.9, "seed/confluence").
 import { asApp, route } from '@forge/api';
-
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
-
-function failed(what: string, status: number): Error {
-  return new Error(`seed: ${what} failed (status ${status})`);
-}
+import { failed, JSON_HEADERS } from './http';
 
 /** Creates a space and returns its key (the key is what pages and delete need). */
 export async function createSpace(key: string, name: string): Promise<string> {

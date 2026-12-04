@@ -23,7 +23,7 @@ import type {
 // vendored kit sees the same daily cap, proof-run count and app name.
 realKit.init({ dailyTokens: PROVISIONAL_DAILY_TOKENS, evalRerunsPerDay: PROOF_RUNS_PER_DAY, appName: BRAND.name });
 
-export type { EnqueueOptions, KitResolverOptions, EvalResult, IssueFields, JobStatus, JobStep, JobStepContext, LimitsInfo, LlmRequest, LlmResult, LlmUsage, Scorer, JsonSchema } from './kit';
+export type { EnqueueOptions, KitResolverOptions, EvalResult, IssueFields, JobProgressCounts, JobStatus, JobStep, JobStepContext, LimitsInfo, LlmRequest, LlmResult, LlmUsage, Scorer, JsonSchema } from './kit';
 
 export type LlmFailReason = Extract<LlmResult<unknown>, { ok: false }>['reason'];
 
@@ -36,7 +36,6 @@ export interface KitRuntime {
   runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
   lastEval(setId: string): Promise<EvalResult | null>;
   canRerun(setId: string): Promise<boolean>;
-  ensureProject(key: string, name: string, type: 'software' | 'service_desk', leadAccountId: string): Promise<{ id: string; key: string }>;
   ensureIssue(externalKey: string, fields: IssueFields): Promise<{ id: string; key: string }>;
   ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
   removeAll(seedTag: string): Promise<{ removed: number }>;
@@ -62,7 +61,6 @@ const vendored: KitRuntime = {
   runEval: realKit.runEval,
   lastEval: realKit.lastEval,
   canRerun: realKit.canRerun,
-  ensureProject: realKit.ensureProject,
   ensureIssue: realKit.ensureIssue,
   ensurePage: realKit.ensurePage,
   removeAll: realKit.removeAll,

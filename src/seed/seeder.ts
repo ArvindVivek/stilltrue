@@ -132,7 +132,7 @@ export async function readClicker(fallbackAccountId: string | null): Promise<{ a
  * project that still exists is reused; a key taken by a project we did not create stops the seed with a plain message.
  * Issues go only into these projects, and the kit reuses an issue only by its own record, never by Jira key.
  * Written before kit v0.2.0, whose `ensureProject` read the lead with asUser, which a queue consumer cannot do
- * (see SeedPayload). It is proven live on cg26-build, so it stays.
+ * (see SeedPayload). It is proven live on cg26-build, so it stays, and kit.config.json leaves the kit's seed/jira-project out.
  */
 async function ensureSampleProject(key: string, name: string, lead: string | null | undefined): Promise<string> {
   const recorded = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};

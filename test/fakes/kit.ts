@@ -3,7 +3,7 @@
 // a KitUserError's message becomes the job message) without timers: `drain()` runs queued jobs.
 // LLM replies are scripted per job name (from test/fixtures/llm/ or inline); every request is logged.
 import { PROOF_RUNS_PER_DAY, PROVISIONAL_DAILY_TOKENS } from '../../src/config';
-import { setKit, type EnqueueOptions, type JobStatus, type JobStep, type KitRuntime, type LimitsInfo, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
+import { setKit, type EnqueueOptions, type JobProgressCounts, type JobStatus, type JobStep, type KitRuntime, type LimitsInfo, type LlmRequest, type LlmResult, type LlmUsage } from '../../src/kitAdapter';
 import type { EvalResult } from '../../src/kitAdapter';
 import { platform } from '../../src/platform';
 
@@ -98,7 +98,8 @@ export class FakeKit implements KitRuntime {
         try {
           j.state = await steps[i].run({
             jobId, payload: j.payload, state: j.state, step: i, attempt,
-            progress: async (message: string) => {
+            progress: async (message: string, counts?: JobProgressCounts) => {
+              if (counts) j.status.progress = counts;
               j.status.message = message;
             },
           });
@@ -159,11 +160,6 @@ export class FakeKit implements KitRuntime {
     if (prior) return prior.id;
     this.seeded.set(externalKey, { kind, args, id });
     return id;
-  }
-
-  /** Like the kit (v0.1.0): `{ id, key }`. */
-  async ensureProject(key: string, name: string, type: 'software' | 'service_desk'): Promise<{ id: string; key: string }> {
-    return { id: this.seed('project', `project:${key}`, [name, type], `p-${key}`), key };
   }
 
   /** Like the kit (v0.1.0): `{ id, key }`. The fake's issue id is its Jira key, as the platform fakes answer. */
