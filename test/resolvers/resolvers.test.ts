@@ -1,6 +1,6 @@
 // WP-09: every resolver key is registered, permission checks hold, and the screens' data builds from repo rows.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PanelData, ResolverKey as ContractKey } from '../../src/contracts';
+import { NULL_RESULT, type PanelData, type ResolverKey as ContractKey } from '../../src/contracts';
 import * as repo from '../../src/db/repo';
 import { DRAFT_JOB, registerDraftJob } from '../../src/draft/pipeline';
 import { setPlatform, type HttpResponse, type RequestOptions } from '../../src/platform';
@@ -590,6 +590,7 @@ describe('changes', () => {
     expect(await call('startProofRun')).toEqual({ jobId: 'job-proof' });
     vi.mocked(startProofRun).mockResolvedValue({ refused: 'daily_limit' });
     expect(await call('startProofRun')).toEqual({ refused: 'daily_limit' });
-    expect(await call('getProofRun')).toBeNull();
+    // Forge delivers a bare null as {} (cg26-build), so "no run yet" travels as NULL_RESULT.
+    expect(await call('getProofRun')).toEqual(NULL_RESULT);
   });
 });
