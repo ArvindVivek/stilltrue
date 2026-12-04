@@ -10,6 +10,7 @@ import { RefusedError } from './access';
 import * as changes from './changes';
 import * as grid from './grid';
 import * as panel from './panel';
+import * as resume from './resume';
 import * as setup from './setup';
 
 /** Every key in build-plan 3.3, including WP-23's four. A test checks each one is registered. */
@@ -17,7 +18,7 @@ export const RESOLVER_KEYS = [
   'getPanel', 'importQuestions', 'startDraft', 'getJob', 'getGrid', 'saveAnswer', 'approve', 'exportReview',
   'parseRecorded', 'startRecord', 'getRecordProposals', 'saveRecorded',
   'listReviews', 'listChanges', 'getDiff', 'reopenImpact', 'markResolved', 'checkNow', 'getSweepStatus',
-  'startProofRun', 'getProofRun', 'getSetup', 'saveSetup', 'searchUsers', 'reindex', 'loadSample', 'removeSample', 'getUsage',
+  'startProofRun', 'getProofRun', 'getSetup', 'saveSetup', 'searchUsers', 'reindex', 'loadSample', 'removeSample', 'getUsage', 'resumeJob',
 ] as const;
 export type ResolverKey = (typeof RESOLVER_KEYS)[number];
 
@@ -70,6 +71,7 @@ export const handlers: Handlers = {
   loadSample: setup.loadSample,
   removeSample: setup.removeSample,
   getUsage: setup.getUsage,
+  resumeJob: resume.resumeJob,
 };
 
 /**

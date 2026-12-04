@@ -86,6 +86,14 @@ export class FakeKit implements KitRuntime {
     return j ? { ...j.status } : { status: 'failed', step: 0, total: 0, message: 'This job was not found.' };
   }
 
+  /** Like the kit's C21 lookup: the newest queued or running job of this type that this owner started. */
+  async findActiveJob(type: string, owner: string): Promise<{ jobId: string } | null> {
+    if (!owner) return null;
+    const live = [...this.jobs.values()].filter((j) => j.type === type && j.owner === owner && (j.status.status === 'queued' || j.status.status === 'running'));
+    const newest = live.at(-1);
+    return newest ? { jobId: newest.id } : null;
+  }
+
   /** Runs one job to the end. Returns its final status and state. */
   async run(jobId: string): Promise<{ status: JobStatus; state: unknown }> {
     const j = this.jobs.get(jobId);

@@ -9,6 +9,7 @@ import type { ChangeCard, ImpactRow } from '../../../../src/contracts';
 import { call } from '../shared/api';
 import { EmptyState, ErrorState, JobProgress, PrimaryButton, type FinishedJob } from '../shared/kitUi';
 import { Banner, Bar, SecondaryButton } from '../shared/ui';
+import { useResumeJob } from '../shared/resume';
 import { useResource } from '../shared/useResource';
 import { DiffView } from './DiffView';
 import { dateTimeText, foundText } from './heroText';
@@ -150,6 +151,7 @@ export function ChangesTab(): JSX.Element {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [checkJob, setCheckJob] = useState<string | null>(null);
   const [checkMsg, setCheckMsg] = useState<{ kind: 'error' | 'done'; text: string } | null>(null);
+  const resuming = useResumeJob('changes', (job) => setCheckJob((cur) => cur ?? job.jobId));
 
   const setError = (key: string, text: string | null): void =>
     setErrors((prev) => {
@@ -297,7 +299,7 @@ export function ChangesTab(): JSX.Element {
                 {sweep.status === 'ready' ? <span>{sweepLine(sweep.data)}</span> : null}
                 {checkMsg?.kind === 'done' ? <div role="status" style={subtleText}>{checkMsg.text}</div> : null}
               </div>
-              <PrimaryButton onClick={() => void startCheck()} disabled={checkJob !== null}>Check now</PrimaryButton>
+              <PrimaryButton onClick={() => void startCheck()} disabled={checkJob !== null || resuming}>Check now</PrimaryButton>
             </div>
             {checkMsg?.kind === 'error' ? <InlineError>{checkMsg.text}</InlineError> : null}
           </div>

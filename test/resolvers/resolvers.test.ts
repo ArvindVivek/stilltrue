@@ -18,7 +18,7 @@ import { setKit } from '../../src/kitAdapter';
 vi.mock('../../src/db/repo', () => import('../fakes/memoryRepo'));
 vi.mock('../../src/watch/sweep', () => ({ SWEEP_JOB: 'st.sweep', getSweepStatus: vi.fn() }));
 vi.mock('../../src/tasks/followup', () => ({ createFollowups: vi.fn() }));
-vi.mock('../../src/proof/proofRun', () => ({ startProofRun: vi.fn(), getProofView: vi.fn() }));
+vi.mock('../../src/proof/proofRun', () => ({ PROOF_JOB: 'st.proof', startProofRun: vi.fn(), getProofView: vi.fn() }));
 
 /** Jira as the tests need it: which issues the user can see, whether they are an admin, and a few users. */
 class TestPlatform extends FakePlatform {
@@ -155,11 +155,11 @@ describe('registration', () => {
       getPanel: true, importQuestions: true, startDraft: true, getJob: true, getGrid: true, saveAnswer: true, approve: true, exportReview: true,
       parseRecorded: true, startRecord: true, getRecordProposals: true, saveRecorded: true, listReviews: true, listChanges: true, getDiff: true,
       reopenImpact: true, markResolved: true, checkNow: true, getSweepStatus: true, startProofRun: true, getProofRun: true, getSetup: true,
-      saveSetup: true, searchUsers: true, reindex: true, loadSample: true, removeSample: true, getUsage: true,
+      saveSetup: true, searchUsers: true, reindex: true, loadSample: true, removeSample: true, getUsage: true, resumeJob: true,
     };
     expect([...RESOLVER_KEYS].sort()).toEqual(Object.keys(contract).sort());
     const expected = RESOLVER_KEYS.filter((k) => !(RECORD_KEYS as readonly string[]).includes(k));
-    expect(expected).toHaveLength(28 - 4); // 27 keys plus searchUsers (the Setup people picker)
+    expect(expected).toHaveLength(29 - 4); // 27 keys plus searchUsers (the Setup people picker) and resumeJob (kit C21)
     expect([...resolver.defs.keys()].sort()).toEqual([...expected].sort());
     expect(Object.keys(handlers).sort()).toEqual([...expected].sort());
   });
@@ -596,5 +596,23 @@ describe('changes', () => {
     // Forge delivers a bare null as {} (cg26-build), so "no run yet" travels inside the kit envelope.
     expect(await raw('getProofRun')).toEqual({ __kitResult: 1, value: null });
     expect(await call('getProofRun')).toBeNull();
+  });
+
+  it('after a reload, resumeJob finds only the caller\'s own running job, never one named in the payload', async () => {
+    kitFake.defineJob('st.sweep', []);
+    kitFake.defineJob('st.seed', []);
+    expect(await call('resumeJob', { page: 'changes' })).toBeNull();
+    const mine = (await call('checkNow')) as { jobId: string };
+    expect(await call('resumeJob', { page: 'changes' })).toEqual({ jobId: mine.jobId, startedBy: 'checkNow' });
+    // Another person sees nothing, even naming the owner in the payload: the owner comes from the context.
+    expect(await call('resumeJob', { page: 'changes', owner: 'acc-1', accountId: 'acc-1' }, 'acc-2')).toBeNull();
+    // Setup says which button started the job, so the progress shows in that section.
+    const seed = await kitFake.enqueue('st.seed', {}, 'seed:1', { owner: 'acc-1' });
+    expect(await call('resumeJob', { page: 'setup' })).toEqual({ jobId: seed.jobId, startedBy: 'loadSample' });
+    // A finished job is not picked back up; an unknown page or no account gives null.
+    await kitFake.drain();
+    expect(await call('resumeJob', { page: 'changes' })).toBeNull();
+    expect(await call('resumeJob', { page: 'toString' })).toBeNull();
+    expect(await call('resumeJob', { page: 'changes' }, '')).toBeNull();
   });
 });

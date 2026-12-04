@@ -10,6 +10,7 @@ import { call, type SetupInput } from '../shared/api';
 import { timeAgo } from '../shared/format';
 import { StatusSuccessIcon } from '../shared/icons';
 import { ErrorState, JobProgress, LimitsLine, PrimaryButton } from '../shared/kitUi';
+import { useResumeJob } from '../shared/resume';
 import { useResource } from '../shared/useResource';
 import { Banner, Bar, LinkButton, SampleLozenge, SecondaryButton, headText, mutedText } from '../shared/ui';
 import { PersonPicker } from './PersonPicker';
@@ -90,6 +91,12 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
   /** The job last started, so its progress and its failure show in the section that started it. */
   const [jobKey, setJobKey] = useState<JobKey | null>(null);
   const [jobFailed, setJobFailed] = useState(false);
+  const resuming = useResumeJob('setup', (job) => {
+    const key = job.startedBy;
+    if (key !== 'reindex' && key !== 'loadSample' && key !== 'removeSample') return;
+    setJobKey((cur) => cur ?? key);
+    setJobId((cur) => cur ?? job.jobId);
+  });
 
   async function save(): Promise<void> {
     const input: SetupInput = {
@@ -223,7 +230,7 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
             ? `Indexed ${idx.pages} pages (${idx.sections} sections) and ${idx.tickets} tickets, ${timeAgo(idx.at)}.`
             : 'Nothing is indexed yet.'}
         </div>
-        <div><SecondaryButton onClick={() => void startJob('reindex')} isDisabled={jobId !== null}>Re-index</SecondaryButton></div>
+        <div><SecondaryButton onClick={() => void startJob('reindex')} isDisabled={jobId !== null || resuming}>Re-index</SecondaryButton></div>
         {jobState(['reindex'])}
       </Section>
 
@@ -236,9 +243,9 @@ function SetupForm(props: { data: SetupData; refresh: () => void }): JSX.Element
         </div>
         <div>
           {data.sampleLoaded ? (
-            <SecondaryButton onClick={() => void startJob('removeSample')} isDisabled={jobId !== null}>Remove sample data</SecondaryButton>
+            <SecondaryButton onClick={() => void startJob('removeSample')} isDisabled={jobId !== null || resuming}>Remove sample data</SecondaryButton>
           ) : (
-            <SecondaryButton onClick={() => void startJob('loadSample')} isDisabled={jobId !== null}>Load sample data</SecondaryButton>
+            <SecondaryButton onClick={() => void startJob('loadSample')} isDisabled={jobId !== null || resuming}>Load sample data</SecondaryButton>
           )}
         </div>
         {jobState(['loadSample', 'removeSample'])}

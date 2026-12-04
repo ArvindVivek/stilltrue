@@ -5,6 +5,12 @@ import type { SetupData } from '../../../../src/contracts';
 import { deferred, mockBridge, resetBridge } from '../shared/testing';
 import SetupTab, { DONE_NOTE, JOB_FAILED, SETUP_LOAD_ERROR, SETUP_SAVE_ERROR } from './SetupTab';
 
+/** Start buttons stay disabled until the page has asked whether a job is still running from before a reload (C21). */
+async function clickWhenReady(el: () => HTMLElement): Promise<void> {
+  await waitFor(() => expect(el()).toBeEnabled());
+  fireEvent.click(el());
+}
+
 const setup: SetupData = {
   spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-1', displayName: 'Sam Okafor' }],
   index: { pages: 12, sections: 61, tickets: 30, at: new Date(Date.now() - 2 * 60000).toISOString() }, provider: 'claude', sampleLoaded: false,
@@ -85,7 +91,7 @@ describe('SetupTab', () => {
     const gone: SetupData = { ...setup, expertMap: [{ keyword: 'hosting', accountId: 'acc-gone', displayName: null }] };
     const { calls } = mockBridge({ getSetup: () => gone, saveSetup: () => gone, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Add a topic' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Add a topic' }));
     fireEvent.change(screen.getByLabelText('Topic word 2'), { target: { value: 'backup' } }); // a word with no person
     fireEvent.click(screen.getByRole('button', { name: 'Save setup' }));
     expect(await screen.findByText('Setup saved.')).toBeInTheDocument();
@@ -95,9 +101,23 @@ describe('SetupTab', () => {
   it('shows a themed one-liner when saving fails', async () => {
     mockBridge({ getSetup: () => setup, saveSetup: () => { throw new Error('PERMISSION_DENIED admin only'); }, 'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }) });
     render(<SetupTab />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Save setup' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Save setup' }));
     expect(await screen.findByText(SETUP_SAVE_ERROR)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/PERMISSION_DENIED/);
+  });
+
+  it('after a reload, shows a running sample load in the section that started it', async () => {
+    const job = deferred<unknown>();
+    mockBridge({
+      getSetup: () => setup,
+      resumeJob: () => ({ jobId: 'j9', startedBy: 'loadSample' }),
+      'kit.getJob': () => job.promise,
+      'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
+    });
+    render(<SetupTab />);
+    const bar = await screen.findByRole('progressbar');
+    expect(bar.closest('section')).toBe(screen.getByRole('heading', { name: 'Sample data' }).closest('section'));
+    expect(screen.getByRole('button', { name: 'Re-index' })).toBeDisabled();
   });
 
   it('runs Re-index as a job with progress, then reloads Setup', async () => {
@@ -109,7 +129,7 @@ describe('SetupTab', () => {
       'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     render(<SetupTab />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Re-index' }));
     await waitFor(() => expect(loads).toBe(2));
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
@@ -123,7 +143,7 @@ describe('SetupTab', () => {
       'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     render(<SetupTab />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Re-index' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Re-index' }));
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent(JOB_FAILED);
     expect(alert.closest('section')).toBe(screen.getByRole('heading', { name: 'Index' }).closest('section'));
@@ -149,7 +169,7 @@ describe('SetupTab', () => {
       'kit.limits': () => ({ aiOn: true, usedTokens: 0, dailyLimit: 1, resetsAt: '' }),
     });
     const { unmount } = render(<SetupTab />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Load sample data' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Load sample data' }));
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
     expect(calls.some((c) => c.key === 'loadSample')).toBe(true);
     unmount();

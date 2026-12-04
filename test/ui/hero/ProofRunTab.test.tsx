@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { deferred, mockBridge, resetBridge, type Handler } from '../../../static/ui/src/shared/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ProofView } from '../../../src/contracts';
 import { PROOF_LOAD_ERROR, PROOF_NEVER_RUN, PROOF_RUN_FAILED, PROOF_START_ERROR, ProofRunTab } from '../../../static/ui/src/hero/ProofRunTab';
 import { PROOF_DAILY_REFUSED } from '../../../static/ui/src/hero/heroText';
@@ -9,6 +9,12 @@ import { accentElements, expectCopyRules, expectNoAccentOnStates, expectNoRawErr
 
 function runButton(): HTMLElement {
   return screen.getByRole('button', { name: 'Run the proof' });
+}
+
+/** Start buttons stay disabled until the page has asked whether a job is still running from before a reload (C21). */
+async function clickWhenReady(el: () => HTMLElement): Promise<void> {
+  await waitFor(() => expect(el()).toBeEnabled());
+  fireEvent.click(el());
 }
 
 beforeEach(() => {
@@ -91,7 +97,7 @@ describe('ProofRunTab', () => {
     });
     render(<ProofRunTab />);
     await screen.findByText('Cost of this run: $0.63.');
-    fireEvent.click(runButton());
+    await clickWhenReady(runButton);
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
     expect(screen.queryByText('Cost of this run: $0.63.')).toBeNull();
@@ -101,14 +107,14 @@ describe('ProofRunTab', () => {
     job.resolve({ status: 'done', step: 4, total: 4, message: 'Done' });
     expect(await screen.findByText('Cost of this run: $0.71.')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(bridge.calls.map((c) => c.key)).toEqual(['getProofRun', 'startProofRun', 'kit.getJob', 'getProofRun']);
+    expect(bridge.calls.map((c) => c.key)).toEqual(['getProofRun', 'resumeJob', 'startProofRun', 'kit.getJob', 'getProofRun']);
   });
 
   it('disables the start button with a plain reason when today\'s 2 runs are used', async () => {
     mockBridge({ getProofRun: () => proofView(), startProofRun: () => ({ refused: 'daily_limit' }) });
     render(<ProofRunTab />);
     await screen.findByText('Cost of this run: $0.63.');
-    fireEvent.click(runButton());
+    await clickWhenReady(runButton);
     expect(await screen.findByText(PROOF_DAILY_REFUSED)).toBeInTheDocument();
     expect(runButton()).toBeDisabled();
     expect(screen.getByText('Cost of this run: $0.63.')).toBeInTheDocument(); // the last result stays
@@ -119,7 +125,7 @@ describe('ProofRunTab', () => {
     mockBridge({ getProofRun: () => null, startProofRun: () => ({ limit: true }) });
     render(<ProofRunTab />);
     await screen.findByText(PROOF_NEVER_RUN);
-    fireEvent.click(runButton());
+    await clickWhenReady(runButton);
     expect(await screen.findByText(/This sample has used today's AI limit\. Everything else still works\./)).toBeInTheDocument();
     expect(runButton()).toBeDisabled();
   });
@@ -134,9 +140,9 @@ describe('ProofRunTab', () => {
     mockBridge(handlers);
     render(<ProofRunTab />);
     await screen.findByText(PROOF_NEVER_RUN);
-    fireEvent.click(runButton());
+    await clickWhenReady(runButton);
     expect(await screen.findByText(PROOF_START_ERROR)).toBeInTheDocument();
-    fireEvent.click(runButton());
+    await clickWhenReady(runButton);
     expect(await screen.findByText(PROOF_RUN_FAILED)).toBeInTheDocument();
     expect(screen.getByText(PROOF_NEVER_RUN)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/kit enqueue|provider_error/);

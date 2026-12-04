@@ -11,6 +11,7 @@ import { AiLimitNote } from '../shared/AiLimitNote';
 import { EmptyState, ErrorState, JobProgress, PrimaryButton, type FinishedJob } from '../shared/kitUi';
 import { plural } from '../shared/format';
 import { Bar, headText } from '../shared/ui';
+import { useResumeJob } from '../shared/resume';
 import { useResource } from '../shared/useResource';
 import {
   PROOF_DAILY_REFUSED, baselineSentences, dateTimeText, delaySentences, dollars, draftTimeSentence, proofCountSentences,
@@ -117,6 +118,7 @@ export function ProofRunTab(): JSX.Element {
   const [jobId, setJobId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [refused, setRefused] = useState<'daily_limit' | 'cap' | null>(null);
+  const resuming = useResumeJob('proof', (job) => setJobId((cur) => cur ?? job.jobId));
   const [message, setMessage] = useState<string | null>(null);
 
   const start = async (): Promise<void> => {
@@ -149,7 +151,7 @@ export function ProofRunTab(): JSX.Element {
   // At the AI cap the kit's own limit message says so, below the button; this line keeps the run limits.
   const refusedText = refused === 'daily_limit' ? PROOF_DAILY_REFUSED : null;
   const limitsText = `2 runs per site per day.${last ? ` A run costs about ${dollars(last.costCents)} of AI use.` : ''}`;
-  const disabled = jobId !== null || starting || refused !== null || res.status === 'loading';
+  const disabled = jobId !== null || resuming || starting || refused !== null || res.status === 'loading';
 
   let body: JSX.Element;
   if (jobId) {

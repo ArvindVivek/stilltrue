@@ -33,6 +33,8 @@ export interface KitRuntime {
   /** `options.owner` is who may read the job's state through `kit.getJob`; resolvers pass `req.context.accountId`. */
   enqueue<P>(type: string, payload: P, idemKey: string, options?: EnqueueOptions): Promise<{ jobId: string }>;
   getJob(jobId: string): Promise<JobStatus>;
+  /** C21: the owner's newest queued or running, not stale, job of this type. `owner` is only ever req.context.accountId. */
+  findActiveJob(type: string, owner: string): Promise<{ jobId: string } | null>;
   runEval<I, L>(setId: string, items: { input: I; label: L }[], run: (i: I) => Promise<L>, score: Scorer<L>): Promise<EvalResult>;
   lastEval(setId: string): Promise<EvalResult | null>;
   canRerun(setId: string): Promise<boolean>;
@@ -58,6 +60,7 @@ const vendored: KitRuntime = {
   defineJob: realKit.defineJob,
   enqueue: realKit.enqueue,
   getJob: realKit.getJob,
+  findActiveJob: realKit.findActiveJob,
   runEval: realKit.runEval,
   lastEval: realKit.lastEval,
   canRerun: realKit.canRerun,

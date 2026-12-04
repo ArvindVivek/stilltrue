@@ -68,6 +68,9 @@ export interface SetupInput { spaces: string[]; projectKey: string | null; dealP
 export interface UsageView { tokensUsedToday: number; tokensPerDay: number; resetsAt: string; }
 /** Returned instead of data when the user cannot view the issue (themed "not available"). */
 export interface NotAvailable { notAvailable: true; }
+/** Added 2026-12-04 (kit C21): the pages that pick a running job back up after a reload, and the resolver key that started each job. */
+export type ResumePage = 'changes' | 'setup' | 'proof';
+export type ResumeStarter = 'checkNow' | 'reindex' | 'loadSample' | 'removeSample' | 'startProofRun';
 
 export interface ResolverMap {
   getPanel: [{ issueKey: string }, PanelData | NotAvailable];
@@ -98,5 +101,6 @@ export interface ResolverMap {
   loadSample: [Record<string, never>, { jobId: string }];
   removeSample: [Record<string, never>, { jobId: string }];
   getUsage: [Record<string, never>, UsageView];
+  resumeJob: [{ page: ResumePage }, { jobId: string; startedBy: ResumeStarter } | null];
 }
 export type ResolverKey = keyof ResolverMap;

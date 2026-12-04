@@ -27,6 +27,12 @@ function section(name: string): HTMLElement {
   return screen.getByRole('region', { name });
 }
 
+/** Start buttons stay disabled until the page has asked whether a job is still running from before a reload (C21). */
+async function clickWhenReady(el: () => HTMLElement): Promise<void> {
+  await waitFor(() => expect(el()).toBeEnabled());
+  fireEvent.click(el());
+}
+
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -282,7 +288,7 @@ describe('ChangesTab', () => {
     }));
     render(<ChangesTab />);
     await screen.findByText(/12 pages and 30 tickets/);
-    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
     // The progress stays with the check control, above the lists it is about to refresh.
     expect(within(screen.getByRole('region', { name: 'Check for changes' })).getByRole('progressbar')).toBeInTheDocument();
@@ -298,6 +304,23 @@ describe('ChangesTab', () => {
     expect(bridge.calls.filter((c) => c.key === 'kit.getJob')).toEqual([{ key: 'kit.getJob', payload: { jobId: 'job-1' } }]);
   });
 
+  it('after a reload, picks a running check back up instead of offering Check now over it', async () => {
+    const job = deferred<unknown>();
+    const bridge = mockBridge(handlers({
+      resumeJob: () => ({ jobId: 'job-7', startedBy: 'checkNow' }),
+      checkNow: () => ({ jobId: 'job-new' }),
+      'kit.getJob': () => job.promise,
+    }));
+    render(<ChangesTab />);
+    expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Check now' })).toBeDisabled();
+    expect(bridge.calls.filter((c) => c.key === 'resumeJob')).toEqual([{ key: 'resumeJob', payload: { page: 'changes' } }]);
+    job.resolve({ status: 'done', step: 3, total: 3, message: 'Checked' });
+    expect(await screen.findByText('Check finished. The lists below are up to date.')).toBeInTheDocument();
+    expect(bridge.calls.filter((c) => c.key === 'kit.getJob')).toEqual([{ key: 'kit.getJob', payload: { jobId: 'job-7' } }]);
+    expect(bridge.calls.some((c) => c.key === 'checkNow')).toBe(false);
+  });
+
   it('says so in one line when the Check now job fails or cannot start', async () => {
     let start = 0;
     mockBridge(handlers({
@@ -305,9 +328,9 @@ describe('ChangesTab', () => {
       'kit.getJob': () => ({ status: 'failed', step: 1, total: 3, message: 'Error: timeout' }),
     }));
     render(<ChangesTab />);
-    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByText(CHECK_START_ERROR)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Check now' }));
+    await clickWhenReady(() => screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByText(CHECK_FAILED)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/kit enqueue|Error: timeout/);
   });

@@ -274,6 +274,8 @@ const handlers: Handlers = {
   loadSample: () => startJob('sample'),
   removeSample: () => startJob('sample'),
   getUsage: () => ({ tokensUsedToday: 120_000, tokensPerDay: 1_000_000, resetsAt: new Date().toISOString() }),
+  // No job left running from before a reload; the resume path is pinned by the resolver and page tests.
+  resumeJob: () => null,
 };
 
 const hang = (): Promise<never> => new Promise<never>(() => undefined);
