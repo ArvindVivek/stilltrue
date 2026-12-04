@@ -16,6 +16,7 @@ import type {
   LlmProvider,
   LlmRequest,
   LlmResult,
+  PrivacyAdapter,
   Scorer,
 } from './kit';
 
@@ -51,6 +52,8 @@ export interface KitRuntime {
   jobConsumer(event: unknown, context: unknown): Promise<unknown>;
   reaperTrigger(event: unknown, context: unknown): Promise<unknown>;
   installTrigger(event: unknown, context: unknown): Promise<unknown>;
+  /** The weekly personal data report (C20): reports the adapter's accounts and erases the closed ones. Never throws. */
+  personalDataReport(adapter: PrivacyAdapter): Promise<void>;
   /** Today's AI use for this site: used plus reserved tokens, the daily cap, and the next reset. */
   limits(): Promise<LimitsInfo>;
 }
@@ -75,6 +78,7 @@ const vendored: KitRuntime = {
   jobConsumer: realKit.jobConsumer as KitRuntime['jobConsumer'],
   reaperTrigger: realKit.reaperTrigger as KitRuntime['reaperTrigger'],
   installTrigger: realKit.installTrigger as KitRuntime['installTrigger'],
+  personalDataReport: (adapter) => realKit.makePersonalDataHandler(adapter)(),
   limits: realKit.limits,
 };
 

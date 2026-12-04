@@ -218,6 +218,13 @@ export class FakeKit implements KitRuntime {
     return undefined;
   }
 
+  /** The adapter of each weekly personal data report run, in order. */
+  personalDataRuns: unknown[] = [];
+
+  async personalDataReport(adapter: unknown): Promise<void> {
+    this.personalDataRuns.push(adapter);
+  }
+
   /** What limits() reports; null means AI on, nothing used, the provisional cap, reset at the next UTC midnight. */
   limitsInfo: LimitsInfo | null = null;
 

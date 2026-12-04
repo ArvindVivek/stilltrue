@@ -15,6 +15,7 @@ import { registerSweepJob, sweep as runSweep } from './watch/sweep';
 import { onIssueUpdated as handleIssueUpdated } from './watch/triggers';
 import { registerProofJob } from './proof/proofRun';
 import { rovoActions as handleRovoActions } from './rovo/actions';
+import { privacyAdapter } from './privacy/adapter';
 
 const definitions = new Resolver();
 let wired = false;
@@ -51,3 +52,5 @@ export const rovoActions = wired$((payload, context) => handleRovoActions(payloa
 export const kitJobConsumer = wired$((event, context) => kit().jobConsumer(event, context));
 export const kitReaper = wired$((event, context) => kit().reaperTrigger(event, context));
 export const kitInstall = wired$((event, context) => kit().installTrigger(event, context));
+/** Weekly scheduled trigger `privacy-report` (kit C20): tells Atlassian which accounts we hold, erases closed ones. */
+export const personalData = wired$(() => kit().personalDataReport(privacyAdapter));

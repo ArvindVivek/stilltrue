@@ -46,6 +46,9 @@ modules:
     - key: kit-reaper
       function: kit-reap
       interval: fiveMinute
+    - key: privacy-report # trigger and function keys share one namespace, so they differ
+      function: privacy-report-fn
+      interval: week
   consumer:
     - key: kit-jobs-consumer
       queue: kit-jobs
@@ -110,6 +113,8 @@ modules:
       handler: index.kitReaper
     - key: kit-install
       handler: index.kitInstall
+    - key: privacy-report-fn
+      handler: index.personalData
 
 resources:
   # One resource for both modules: static/ui/src/main.tsx picks the panel or the global page by module key.
@@ -137,6 +142,9 @@ permissions:
     - manage:jira-configuration # seeder only: creates the SEC and DEAL projects
     - read:jira-user
     - storage:app
+    # Weekly personal data report (kit C20). forge lint does not ask for it; Atlassian requires it for apps that
+    # store account ids (approved_by, reopened_by, Setup's "Who to ask"). Added Dec 4: a major version.
+    - report:personal-data
   external:
     fetch:
       backend:
