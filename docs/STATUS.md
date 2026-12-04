@@ -1,10 +1,24 @@
 # StillTrue build status
 
 ## Live bring-up on cg26-build (2026-12-04)
-Kit `v0.2.9` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.13.0 (one visible panel title) is deployed and installed on `cg26-build` (Jira and
-Confluence); `cg26-clean` is untouched. Gate: kit check clean, 930 passed and 3 skipped in 60 test files (59 passed,
-1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0; `forge lint` no issues.
+Kit `v0.3.1` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.0.0 is deployed and upgraded on `cg26-build` and `one-atlas-jjei` (Jira and
+Confluence, all four installs "Up-to-date"); production 2.0.0 is deployed with no installs; `cg26-clean` is untouched. Gate: kit check
+clean, 942 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0;
+`forge lint`: only the expected MAJOR_VERSION_RULE approval.
+
+4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
+- Weekly personal data report (kit C20): trigger `privacy-report`, function `privacy-report-fn`, handler `index.personalData`,
+  scope `report:personal-data` (the major version). `src/privacy/adapter.ts` reports `approved_by`, `reopened_by` and Setup's
+  "Who to ask" ids; erase blanks the columns and drops the Who to ask entries. `detected_by` is the detection method, not an
+  account, so it is not reported. Kit gap, not ours: a SEED job's payload in `kit_job` keeps the clicker's accountId; the kit
+  blanks only `owner_account_id`.
+- Reload resume (kit C21 `findActiveJob`): resolver `resumeJob({page})` reconnects Check now, Setup's jobs and the proof run to
+  the caller's own running job after a reload (drafting already resumed).
+- The Confluence installs upgraded to 4 without errors. Not yet clicked through on the site after the upgrade.
+- Distribution (listed id): "Sharing with anyone", vendor Arvind Vivekanandan, blob/main privacy and terms URLs, personal data
+  Yes, link for Jira and Confluence. Production has no `ANTHROPIC_API_KEY` variable yet, so an install from the link has no AI.
+  `docs/distribution.md` still says the judge copy should be the shared one (a listed app cannot share by link).
 
 3.12.0 (kit v0.2.9): Check now, clicked 19 s after the deploy, finished; the logs show the kit applying its two
 first-call migrations (`kit_v4_job_progress_done`, `kit_v4_job_progress_total`) before the sweep ran. A 10-question draft
