@@ -31,6 +31,18 @@ export class DuplicateKeyError extends Error {
   }
 }
 
+/**
+ * True when a Forge SQL error is a unique-key violation (MySQL 1062). On a real site the error's message is only
+ * "Unknown SQL execution error"; the "Duplicate entry" text and `ER_DUP_ENTRY` are in `context.debug`.
+ */
+export function isDuplicateEntry(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const e = error as { message?: unknown; context?: { debug?: { code?: unknown; message?: unknown } } };
+  const debug = e.context?.debug;
+  if (debug?.code === 'ER_DUP_ENTRY') return true;
+  return /Duplicate entry/i.test(`${String(e.message ?? '')} ${String(debug?.message ?? '')}`);
+}
+
 export interface KeyValueStore {
   get<T>(key: string): Promise<T | undefined>;
   set<T>(key: string, value: T): Promise<void>;
@@ -86,15 +98,13 @@ function forgePlatform(): Platform {
       return res.rows as T[];
     },
     async execute(statement: string, params: unknown[] = []): Promise<{ affectedRows: number }> {
-      const { sql, errorCodes } = await import('@forge/sql');
+      const { sql } = await import('@forge/sql');
       try {
         const res = await sql.prepare(statement).bindParams(...(params as never[])).execute();
         const rows = res.rows as unknown as { affectedRows?: number };
         return { affectedRows: rows.affectedRows ?? 0 };
       } catch (e) {
-        const code = (e as { code?: string }).code;
-        const message = String((e as Error).message ?? '');
-        if (code === errorCodes.SQL_EXECUTION_ERROR && /Duplicate entry/i.test(message)) throw new DuplicateKeyError();
+        if (isDuplicateEntry(e)) throw new DuplicateKeyError();
         throw e;
       }
     },
