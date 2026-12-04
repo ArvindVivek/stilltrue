@@ -2,10 +2,11 @@
 
 ## Live bring-up on cg26-build (2026-12-04)
 Kit `v0.3.1` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.0.0 is deployed and upgraded on `cg26-build` and `one-atlas-jjei` (Jira and
-Confluence, all four installs "Up-to-date"); production 2.0.0 is deployed with no installs; `cg26-clean` is untouched. Gate: kit check
-clean, 942 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0;
-`forge lint`: only the expected MAJOR_VERSION_RULE approval.
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.1.0 (minor: `rovo:mcp` removed) is deployed on `cg26-build` and `one-atlas-jjei`
+(Jira and Confluence); production 2.1.0 is deployed with no installs, and its variables are the encrypted `ANTHROPIC_API_KEY` and
+`LLM_PROVIDER` (set before the 2.1.0 deploy, so they are live in it); `cg26-clean` is untouched. Gate (Dec 4, after the MCP cut): kit
+check clean, 942 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK;
+`forge lint`: no issues. The production AI path is not proven on a site (no production install).
 
 4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
 - Weekly personal data report (kit C20): trigger `privacy-report`, function `privacy-report-fn`, handler `index.personalData`,
