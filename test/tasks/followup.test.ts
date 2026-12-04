@@ -46,6 +46,15 @@ async function seedReview(r: ReviewImpacts, answerIndexes: number[], impactNumbe
   }
 }
 
+/** Points one answer's single kept claim at another section. */
+async function citeOnly(answerId: string, section: string): Promise<void> {
+  await repo.replaceClaims(
+    answerId,
+    [{ id: `${answerId}-c`, answerId, text: 'claim', kept: true, dropReason: null }],
+    [{ id: `${answerId}-cite`, claimId: `${answerId}-c`, kind: 'policy', sectionId: section, issueKey: null, quote: 'q', hashAtCite: 'h', pageVersionAtCite: 1, statusAtCite: null }],
+  );
+}
+
 beforeEach(async () => {
   resetMemoryRepo();
   jira = installFakePlatform();
@@ -227,6 +236,30 @@ describe('createFollowups', () => {
     await createFollowups(EVENT, hero.sourceTitle, [REVIEW]);
     expect(kit.llmCalls.length).toBe(asked);
     expect((await repo.listImpacts(EVENT)).find((i) => i.id === 'impact-1')?.suggestedAnswer).toBe(hero.suggestion);
+  });
+
+  it('asks no suggestion for an answer whose cited section did not change, and says why in the task', async () => {
+    // On cg26-build the TLS answer (citing "Data in transit") was rewritten from the Backups text.
+    const untouched = sectionId(hero.pageId, 'data-in-transit');
+    await repo.upsertSections([{ id: untouched, pageId: hero.pageId, pageTitle: hero.sourceTitle, spaceKey: 'SEC', pageVersion: 6, anchor: 'data-in-transit', heading: 'Data in transit', text: 'TLS 1.2 or higher.', hash: 'b'.repeat(64) }], '2026-12-01T10:00:00Z');
+    await citeOnly(`${REVIEW.reviewId}-a1`, untouched);
+    await createFollowups(EVENT, hero.sourceTitle, [REVIEW]);
+    const fix = kit.llmCalls.filter((c) => c.job === AI_JOB.suggestFix);
+    expect(fix).toHaveLength(1);
+    expect((await repo.listImpacts(EVENT)).find((i) => i.id === 'impact-2')?.suggestedAnswer).toBeNull();
+    expect(JSON.stringify(created[0].body.fields.description)).toContain('The sections this answer cites did not change');
+  });
+
+  it('finds a cited section that was renamed and edited by its old text', async () => {
+    const old = sectionId(hero.pageId, 'old-heading');
+    await repo.upsertSections([{ id: old, pageId: hero.pageId, pageTitle: hero.sourceTitle, spaceKey: 'SEC', pageVersion: 6, anchor: 'old-heading', heading: 'Old heading', text: hero.change.oldText!, hash: 'c'.repeat(64) }], '2026-12-01T10:00:00Z');
+    await citeOnly(`${REVIEW.reviewId}-a0`, old);
+    await citeOnly(`${REVIEW.reviewId}-a1`, old);
+    expect(memoryTables().citations.filter((c) => c.claimId.startsWith(REVIEW.reviewId)).map((c) => c.sectionId)).toEqual([old, old]);
+    await createFollowups(EVENT, hero.sourceTitle, [REVIEW]);
+    const fix = kit.llmCalls.filter((c) => c.job === AI_JOB.suggestFix);
+    expect(fix).toHaveLength(2);
+    expect(fix[0].user).toContain(hero.change.newText);
   });
 
   it('skips the suggestion for a wording-only impact', async () => {

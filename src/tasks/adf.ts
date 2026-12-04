@@ -164,11 +164,10 @@ function answerBlock(a: TaskAnswer, n: number, cap: number): AdfNode[] {
     out.push({ type: 'bulletList', content: shown.map((c) => changeItem(c, cap)) });
     if (a.changes.length > shown.length) out.push(paragraph(text(`${a.changes.length - shown.length} more changes are in StillTrue.`)));
   }
-  out.push(
-    a.suggested !== null
-      ? paragraph(text('Suggested answer: ', true), text(a.suggested))
-      : paragraph(text('Suggested answer: ', true), text('none this time. Write the new answer from the changed text above.')),
-  );
+  const none = a.changes.length === 0
+    ? 'none. The sections this answer cites did not change; another part of the same page did, so check the answer against the page.'
+    : 'none this time. Write the new answer from the changed text above.';
+  out.push(paragraph(text('Suggested answer: ', true), text(a.suggested ?? none)));
   return out;
 }
 

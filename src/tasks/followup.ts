@@ -4,7 +4,7 @@ import { suggestFix } from '../ai/calls';
 import { TASK_PREFIX } from '../brand';
 import type { SectionChange } from '../contracts';
 import {
-  getAnswer, getChangeEvent, getReviewTask, getSentAnswers, listCitations, listClaims, listImpacts, listQuestions, lockReviewTask,
+  getAnswer, getChangeEvent, getReviewTask, getSectionsByIds, getSentAnswers, listCitations, listClaims, listImpacts, listQuestions, lockReviewTask,
   setReviewTaskKey, unlockReviewTask, updateImpact, type ImpactRecord,
 } from '../db/repo';
 import { sectionId } from '../index/hash';
@@ -149,13 +149,21 @@ async function loadAnswers(review: ReviewImpacts, impacts: ImpactRecord[], pageI
   return rows.sort((a, b) => a.ordinal - b.ordinal).map((r) => r.answer);
 }
 
-/** The changed sections this answer's kept claims cite. When none match (a renamed or moved heading), all of them. */
+/**
+ * The changed sections this answer's kept claims cite. A cited section that was renamed or moved and edited is
+ * reported under its new anchor, so it is found by its old text instead (this runs before detect updates the
+ * index, so the index still holds the old text). An answer whose cited sections did not change gets none: it was
+ * flagged because another section of the same page changed (design 2.5 step 6), and rewriting it from that other
+ * section's text gave a wrong suggestion (on cg26-build the TLS answer was "fixed" to the Backups text).
+ */
 async function citedChanges(answerId: string, pageId: string | null, changes: SectionChange[]): Promise<SectionChange[]> {
   if (pageId === null || changes.length === 0) return changes;
   const claims = (await listClaims([answerId])).filter((c) => c.kept);
   const cited = new Set((await listCitations(claims.map((c) => c.id))).flatMap((c) => (c.sectionId ? [c.sectionId] : [])));
   const own = changes.filter((c) => cited.has(sectionId(pageId, c.anchor)));
-  return own.length > 0 ? own : changes;
+  if (own.length > 0) return own;
+  const oldTexts = new Set((await getSectionsByIds([...cited])).filter((s) => s.pageId === pageId).map((s) => s.text));
+  return changes.filter((c) => c.oldText !== null && oldTexts.has(c.oldText));
 }
 
 /**

@@ -163,5 +163,7 @@ describe('prompt snapshots', () => {
     const user = fixUser(i.fix.oldAnswer, i.fix.newSourceText);
     expect(user).toBe(`<answer>${i.fix.oldAnswer}</answer>\n<source_new>${i.fix.newSourceText}</source_new>`);
     expect(FIX_SYSTEM).toContain('Do not add anything the new text does not say.');
+    expect(FIX_SYSTEM).toContain('keep every other part of the answer as it was');
+    expect(FIX_SYSTEM).not.toContain('exactly');
   });
 });
