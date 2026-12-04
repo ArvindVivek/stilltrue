@@ -1,10 +1,12 @@
-// WP-12: the Forge event triggers. They parse defensively, ignore what they do not know, and only
-// enqueue st.detect (keyed by source and version, so a repeat event runs once).
+// WP-12: the Jira issue trigger. It parses defensively, ignores what it does not know, and only
+// enqueues st.detect (keyed by source and version, so a repeat event runs once).
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setKit } from '../../src/kitAdapter';
 import { setPlatform } from '../../src/platform';
 import { DETECT_JOB, registerDetectJob } from '../../src/watch/detect';
-import { onIssueUpdated, onPageUpdated, parseIssueEvent, parsePageEvent } from '../../src/watch/triggers';
+import { onIssueUpdated, parseIssueEvent } from '../../src/watch/triggers';
 import { installFakeKit, type FakeKit } from '../fakes/kit';
 import { resetMemoryRepo } from '../fakes/memoryRepo';
 import { installFakePlatform } from '../fakes/platform';
@@ -12,30 +14,16 @@ import { World } from './world';
 
 vi.mock('../../src/db/repo', () => import('../fakes/memoryRepo'));
 
-const pageEvent = (id: unknown, version: unknown) => ({ eventType: 'avi:confluence:updated:page', content: { id, type: 'page', version: { number: version } } });
 const issueEvent = (key: string, category: string, changelogId: unknown = '10001', field = 'status') => ({
   issue: { key, fields: { status: { name: 'x', statusCategory: { key: category } } } },
   changelog: { id: changelogId, items: [{ field, fromString: 'Done', toString: 'In Progress' }] },
 });
 
-describe('parsePageEvent', () => {
-  it('reads the page id and version', () => {
-    expect(parsePageEvent(pageEvent('1001', 3))).toEqual({ pageId: '1001', version: 3 });
-    expect(parsePageEvent(pageEvent(1001, '3'))).toEqual({ pageId: '1001', version: 3 });
-  });
-
-  it.each([
-    ['null', null],
-    ['a string', 'page'],
-    ['no content', {}],
-    ['a blog post', { content: { id: '1', type: 'blogpost', version: { number: 2 } } }],
-    ['no version', { content: { id: '1' } }],
-    ['version 0', pageEvent('1', 0)],
-    ['a fractional version', pageEvent('1', 1.5)],
-    ['a non-numeric id', pageEvent('abc', 2)],
-    ['an array', [1, 2]],
-  ])('returns null for %s', (_name, event) => {
-    expect(parsePageEvent(event)).toBeNull();
+describe('the manifest', () => {
+  it('has no Confluence event trigger: it would run in the Confluence installation, whose database is empty', () => {
+    const manifest = readFileSync(resolve(__dirname, '../../manifest.yml'), 'utf8');
+    expect(manifest).not.toMatch(/^\s*-\s*avi:confluence:/m);
+    expect(manifest).toMatch(/^\s*-\s*avi:jira:updated:issue$/m);
   });
 });
 
@@ -85,31 +73,12 @@ describe('the handlers', () => {
 
   const queued = () => [...k.jobs.values()].filter((j) => j.type === DETECT_JOB);
 
-  it('a page edit enqueues one detect job, and a repeat event is deduped', async () => {
-    const id = world.pageId('encryption');
-    await onPageUpdated(pageEvent(id, 2), {});
-    await onPageUpdated(pageEvent(id, 2), {});
-    expect(queued()).toHaveLength(1);
-    expect(queued()[0].payload).toEqual({ sourceKind: 'page', sourceRef: id, detectedBy: 'event' });
-    expect(k.llmCalls).toHaveLength(0);
-  });
-
-  it('ignores a version the index already holds, and pages it never indexed', async () => {
-    await onPageUpdated(pageEvent(world.pageId('encryption'), 1), {});
-    await onPageUpdated(pageEvent('424242', 5), {});
-    expect(queued()).toHaveLength(0);
-  });
-
-  it('logs and ignores an unknown page shape without throwing', async () => {
-    await expect(onPageUpdated({ surprise: true }, {})).resolves.toBeUndefined();
-    expect(warn).toHaveBeenCalledOnce();
-    expect(queued()).toHaveLength(0);
-  });
-
-  it('a Done ticket that is reopened enqueues detect', async () => {
+  it('a Done ticket that is reopened enqueues detect once, without calling the model', async () => {
+    await onIssueUpdated(issueEvent('SEC-412', 'indeterminate'), {});
     await onIssueUpdated(issueEvent('SEC-412', 'indeterminate'), {});
     expect(queued()).toHaveLength(1);
     expect(queued()[0].payload).toEqual({ sourceKind: 'ticket', sourceRef: 'SEC-412', detectedBy: 'event' });
+    expect(k.llmCalls).toHaveLength(0);
   });
 
   it('ignores a Done ticket moving to another Done status, and tickets it never indexed', async () => {
@@ -128,7 +97,6 @@ describe('the handlers', () => {
 
   it('does nothing when M2 is off', async () => {
     vi.stubEnv('M2_ENABLED', 'false');
-    await onPageUpdated(pageEvent(world.pageId('encryption'), 2), {});
     await onIssueUpdated(issueEvent('SEC-412', 'indeterminate'), {});
     expect(queued()).toHaveLength(0);
   });

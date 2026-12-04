@@ -12,7 +12,7 @@ import { KIT_RESOLVER_OPTIONS } from './resolvers/setup';
 import { registerSeedJobs } from './seed/seeder';
 import { registerDetectJob } from './watch/detect';
 import { registerSweepJob, sweep as runSweep } from './watch/sweep';
-import { onIssueUpdated as handleIssueUpdated, onPageUpdated as handlePageUpdated } from './watch/triggers';
+import { onIssueUpdated as handleIssueUpdated } from './watch/triggers';
 import { registerProofJob } from './proof/proofRun';
 import { rovoActions as handleRovoActions } from './rovo/actions';
 
@@ -45,7 +45,6 @@ const wired$ = (fn: Handler): Handler => (event, context) => {
 const resolverDefinitions = definitions.getDefinitions() as unknown as Handler;
 
 export const resolver = wired$((payload, context) => resolverDefinitions(payload, context));
-export const onPageUpdated = wired$(async (event, context) => (isM2Enabled() ? handlePageUpdated(event, context) : undefined));
 export const onIssueUpdated = wired$(async (event, context) => (isM2Enabled() ? handleIssueUpdated(event, context) : undefined));
 export const sweep = wired$(async (event, context) => (isM2Enabled() ? runSweep(event, context) : undefined));
 export const rovoActions = wired$((payload, context) => handleRovoActions(payload, context));

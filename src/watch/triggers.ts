@@ -1,5 +1,7 @@
-// WP-12: Forge event triggers. They only enqueue `st.detect` and return fast; nothing runs when
+// WP-12: the Jira issue trigger. It only enqueues `st.detect` and returns fast; nothing runs when
 // M2 is off (config.isM2Enabled). Events are a speed-up; the sweep is the source of truth.
+// There is no Confluence page trigger: it would run in the Confluence installation, whose Forge SQL
+// database holds no sent answers (each product installation has its own database).
 // Payloads are read defensively: a shape we do not know is logged and ignored, never thrown, so a
 // platform change cannot make the trigger fail and be retried for nothing.
 import { isM2Enabled } from '../config';
@@ -11,18 +13,6 @@ import { DETECT_JOB, type DetectPayload } from './detect';
 type Raw = Record<string, unknown>;
 const rec = (v: unknown): Raw => (v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : {});
 const ISSUE_KEY = /^[A-Za-z][A-Za-z0-9_]*-\d+$/;
-
-/** avi:confluence:updated:page: `content.id` and `content.version.number`, no body. */
-export function parsePageEvent(event: unknown): { pageId: string; version: number } | null {
-  const content = rec(rec(event).content);
-  if (content.type !== undefined && content.type !== 'page') return null;
-  const id = content.id;
-  const pageId = typeof id === 'string' ? id.trim() : typeof id === 'number' && Number.isInteger(id) ? String(id) : '';
-  const rawVersion = rec(content.version).number;
-  const version = typeof rawVersion === 'string' ? Number(rawVersion) : rawVersion;
-  if (!/^\d+$/.test(pageId) || typeof version !== 'number' || !Number.isInteger(version) || version < 1) return null;
-  return { pageId, version };
-}
 
 /**
  * avi:jira:updated:issue: only a status change whose category moves from or to Done counts.
@@ -44,20 +34,6 @@ export function parseIssueEvent(event: unknown): { issueKey: string; leftDone: b
 
 async function enqueueDetect(payload: DetectPayload, version: string): Promise<void> {
   await kit().enqueue(DETECT_JOB, payload, `detect:${payload.sourceRef}:${version}`);
-}
-
-export async function onPageUpdated(event: unknown, _context: unknown): Promise<void> {
-  if (!isM2Enabled()) return;
-  const parsed = parsePageEvent(event);
-  if (!parsed) {
-    console.warn('triggers: page event with an unknown shape; ignored');
-    return;
-  }
-  // Only indexed pages are watched, and a version the index already holds was already seen.
-  const sections = await repo.getSectionsByPage(parsed.pageId);
-  if (sections.length === 0) return;
-  if (sections.every((s) => s.pageVersion >= parsed.version)) return;
-  await enqueueDetect({ sourceKind: 'page', sourceRef: parsed.pageId, detectedBy: 'event' }, String(parsed.version));
 }
 
 export async function onIssueUpdated(event: unknown, _context: unknown): Promise<void> {

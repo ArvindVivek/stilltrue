@@ -1,7 +1,8 @@
 // WP-12: the hourly sweep and Check now (`st.sweep`). Compares stored page versions and ticket statuses
 // with the live ones and enqueues `st.detect` for each mismatch. Never calls the model.
-// Each detect job is keyed `detect:{sourceRef}:{sourceVersion}`: a page edit the event already queued
-// gets the same key, so the kit runs it once, and uq_change covers the rest.
+// It is the only way a page edit is found (there is no page trigger). Each detect job is keyed
+// `detect:{sourceRef}:{sourceVersion}`: a ticket change the event already queued gets the same key,
+// so the kit runs it once, and uq_change covers the rest.
 import { isM2Enabled, KVS_KEY } from '../config';
 import * as repo from '../db/repo';
 import { getPageVersions } from '../index/confluence';

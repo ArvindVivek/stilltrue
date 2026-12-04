@@ -25,10 +25,9 @@ modules:
       title: StillTrue
       icon: resource:ui;icon.svg
   trigger:
-    - key: on-page-updated
-      function: onPageUpdated
-      events:
-        - avi:confluence:updated:page
+    # No Confluence page trigger: it ran in the Confluence installation, whose Forge SQL database is empty
+    # (each product installation has its own), so it never matched a sent answer. Page edits are caught
+    # by the hourly sweep and Check now, which run in the Jira installation (CLAUDE.md, "Live site").
     - key: on-issue-updated
       function: onIssueUpdated
       events:
@@ -98,8 +97,6 @@ modules:
   function:
     - key: resolver
       handler: index.resolver
-    - key: onPageUpdated
-      handler: index.onPageUpdated
     - key: onIssueUpdated
       handler: index.onIssueUpdated
     - key: sweep
