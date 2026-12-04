@@ -21,7 +21,7 @@ const TABS: { id: TabId; label: string }[] = [
 export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element {
   const [tab, setTab] = useState<TabId>(props.initialRoute?.tab ?? 'reviews');
   return (
-    <AppShell title="StillTrue">
+    <AppShell title="StillTrue" hideTitle>
       <div role="tablist" aria-label="StillTrue" style={{ display: 'flex', gap: token('space.300'), borderBottom: `1px solid ${token('color.border')}`, marginBottom: token('space.250'), overflowX: 'auto' }}>
         {TABS.map((t) => {
           const selected = t.id === tab;

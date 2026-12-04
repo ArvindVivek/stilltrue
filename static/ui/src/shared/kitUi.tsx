@@ -16,13 +16,16 @@ export const TAGLINE = 'Know when answers you already sent to customers go stale
 
 /**
  * The kit shell with StillTrue's accent, which follows the Atlassian color mode (theme.ts). The tagline
- * sits beside the title; the kit's compact header is one small line, because Jira already titles the page.
+ * sits beside the title in the kit's compact one-line header. `hideTitle` drops the title where Jira's own
+ * page header already says "StillTrue" (the global page), so the name never shows twice; the tagline stays
+ * and the main region keeps the name for screen readers.
  */
-export function AppShell(props: { title: string; children?: ReactNode }) {
+export function AppShell(props: { title: string; hideTitle?: boolean; children?: ReactNode }) {
   return (
     <KitAppShell
       accent={accent}
       compact
+      hideTitle={props.hideTitle}
       title={props.title}
       actions={<span style={{ color: token('color.text.subtle'), font: token('font.body.small') }}>{TAGLINE}</span>}
     >
