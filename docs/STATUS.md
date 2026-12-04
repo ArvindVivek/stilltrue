@@ -2,9 +2,13 @@
 
 ## Live bring-up on cg26-build (2026-12-04)
 Kit `v0.2.2`. Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.8.0 is deployed and installed on `cg26-build` (Jira and
-Confluence); `cg26-clean` is untouched. Gate: kit check clean, 932 passed and 3 skipped in 60 test files (59 passed,
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.11.0 is deployed and installed on `cg26-build` (Jira and
+Confluence); `cg26-clean` is untouched. Gate: kit check clean, 929 passed and 3 skipped in 60 test files (59 passed,
 1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0; `forge lint` no issues.
+
+3.11.0 (seeder race fix): Remove then Load on cg26-build created NWSEC with the v1 create (space 1376721), rewrote
+its home page from the create's home page id, and loaded 13 pages. Load took over 400 seconds: the first queue event
+was resent once before the job started.
 
 Checked live, with the browser driver (`scripts/live/drive.mjs`) and REST as the user (`scripts/live/rest.mjs`):
 - Load and Remove sample data; index 13 pages (86 sections) and 30 tickets; the deal panel ledger.
