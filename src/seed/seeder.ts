@@ -128,8 +128,9 @@ export async function readClicker(fallbackAccountId: string | null): Promise<{ a
 }
 
 /**
- * Creates the sample project as the app, led by the clicker, and records its id in KVS for removal. A recorded
- * project that still exists is reused; a key taken by a project we did not create fails the create, as in the kit.
+ * Creates the sample project as the app, led by the clicker, and records its id in KVS for removal. Only a recorded
+ * project that still exists is reused; a key taken by a project we did not create stops the seed with a plain message.
+ * Issues go only into these projects, and the kit reuses an issue only by its own record, never by Jira key.
  * Written before kit v0.2.0, whose `ensureProject` read the lead with asUser, which a queue consumer cannot do
  * (see SeedPayload). It is proven live on cg26-build, so it stays.
  */
@@ -149,7 +150,13 @@ async function ensureSampleProject(key: string, name: string, lead: string | nul
       projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-agility-kanban',
     },
   });
-  if (!created.ok) throw new Error(`seed: create project ${key} failed (status ${created.status})`);
+  if (!created.ok) {
+    // A key taken by a project we did not create is the customer's: say so plainly and write nothing there.
+    if (created.status === 400 && (await platform().jira(`/rest/api/3/project/${key}`)).ok) {
+      throw kit().userError(`A project with key ${key} already exists. StillTrue won't change it.`);
+    }
+    throw new Error(`seed: create project ${key} failed (status ${created.status})`);
+  }
   const { id } = (await created.json()) as { id: number | string };
   const latest = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};
   await platform().kvs.set(KVS_KEY.sampleProjects, { ...latest, [key]: String(id) });
@@ -173,12 +180,43 @@ async function removeSampleProjects(): Promise<number> {
   return removed;
 }
 
-/** The sample space when it is on the site, through the v2 API (the v1 space GET is gone for apps). */
-async function findSampleSpace(): Promise<{ homepageId?: string } | null> {
+/** The space with the sample key when it is on the site, through the v2 API (the v1 space GET is gone for apps). */
+async function findSampleSpace(): Promise<{ id: string; homepageId?: string } | null> {
   const r = await platform().confluence(`/wiki/api/v2/spaces?keys=${SPACE_KEY}`);
   if (!r.ok) throw new Error(`seed: look up space failed (status ${r.status})`);
-  const body = (await r.json()) as { results?: { homepageId?: string }[] };
-  return body.results?.[0] ?? null;
+  const body = (await r.json()) as { results?: { id: string | number; homepageId?: string }[] };
+  const hit = body.results?.[0];
+  return hit ? { id: String(hit.id), homepageId: hit.homepageId } : null;
+}
+
+const SPACE_CREATING = 'creating';
+
+/**
+ * The sample space, created by us or recorded as ours. A space with the sample key that we did not create is a
+ * customer's: the seed stops before it writes anything, so its home page and pages are never touched.
+ * The record says CREATING from just before our create until the new space shows in the lookup, so a step retried
+ * after the create (or a create the lookup does not show yet) still finds the space ours.
+ */
+async function ensureSampleSpace(): Promise<{ id: string; homepageId?: string } | null> {
+  const recorded = await platform().kvs.get<string>(KVS_KEY.sampleSpace);
+  const found = await findSampleSpace();
+  if (found) {
+    if (found.id !== recorded && recorded !== SPACE_CREATING) {
+      throw kit().userError(`A space with key ${SPACE_KEY} already exists. StillTrue won't change it.`);
+    }
+    if (recorded === SPACE_CREATING) await platform().kvs.set(KVS_KEY.sampleSpace, found.id);
+    return found;
+  }
+  await platform().kvs.set(KVS_KEY.sampleSpace, SPACE_CREATING);
+  try {
+    await tagged(() => kit().ensureSpace(SPACE_KEY, SPACE_NAME));
+  } catch (e) {
+    await platform().kvs.delete(KVS_KEY.sampleSpace); // nothing was created, so nothing is ours
+    throw e;
+  }
+  const created = await findSampleSpace();
+  if (created) await platform().kvs.set(KVS_KEY.sampleSpace, created.id);
+  return created;
 }
 
 /** The sample space's home page: one paragraph, no headings, so the index reads it as one short section. */
@@ -245,14 +283,10 @@ const spaceStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the policy space');
-    // Kit v0.1.1 checks a recorded space with the v1 GET /wiki/rest/api/space/{key}, which answers
-    // 410 Gone to apps on Confluence Cloud, so a second Load sample data failed at this step. The v2
-    // lookup answers first; the kit creates the space (v1 create still works) and records it for removal.
-    const found = await findSampleSpace();
-    const id = found ? SPACE_KEY : await tagged(() => kit().ensureSpace(SPACE_KEY, SPACE_NAME));
-    const homepageId = (found ?? (await findSampleSpace()))?.homepageId;
-    if (homepageId) await settleHomepage(homepageId);
-    return finish(s, 'space', { [`space:${SPACE_KEY}`]: id });
+    // The home page is rewritten only in a space we created (ensureSampleSpace refuses any other).
+    const space = await ensureSampleSpace();
+    if (space?.homepageId) await settleHomepage(space.homepageId);
+    return finish(s, 'space', { [`space:${SPACE_KEY}`]: SPACE_KEY });
   },
 };
 

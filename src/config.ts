@@ -102,5 +102,11 @@ export const KVS_KEY = {
   sweepLast: 'st:sweep:last',
   /** Sample projects the seeder created, key to project id; Remove sample data deletes only these. */
   sampleProjects: 'st:sample:projects',
+  /**
+   * The v2 id of the sample space the seeder created. Load sample data reuses a space with the sample key only
+   * when its id matches, so it never writes into a customer's own space. Space ids are never reused, so a
+   * record left after the space is deleted cannot match a new space.
+   */
+  sampleSpace: 'st:sample:space',
   judgeCount: (changeEventId: string) => `st:judge:${changeEventId}`,
 } as const;

@@ -349,6 +349,63 @@ describe('seeding', () => {
     expect(ensureSpace).not.toHaveBeenCalled();
   });
 
+  it('records the space it creates, and reuses it on the next load', async () => {
+    await runJob(SEED_JOB, 'one');
+    expect(platform.store.get('st:sample:space')).toBe('1310723');
+    const r = await runJob(SEED_JOB, 'two');
+    expect(r.status.status).toBe('done');
+    expect(platform.store.get('st:sample:space')).toBe('1310723');
+  });
+
+  it('never writes into a space with the sample key that it did not create', async () => {
+    // A customer's own NWSEC space: Load sample data used to replace its home page and add pages to it.
+    platform = installFakePlatform();
+    scriptJira(platform, false);
+    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: { results: [{ id: '777', key: 'NWSEC', homepageId: '1310994' }] } });
+    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0, message: "A space with key NWSEC already exists. StillTrue won't change it." });
+    expect(platform.calls.filter((c) => c.opts.method === 'PUT')).toHaveLength(0);
+    expect(platform.calls.some((c) => c.path.includes('/pages/1310994'))).toBe(false);
+    expect(ensureSpace).not.toHaveBeenCalled();
+    expect([...fakeKit.seeded.values()].filter((s) => s.kind === 'page')).toHaveLength(0);
+    expect(platform.store.has('st:sample:space')).toBe(false);
+  });
+
+  it('adopts its own space on a retry when the lookup did not show it right after the create', async () => {
+    platform = installFakePlatform();
+    scriptJira(platform, false);
+    let visible = false;
+    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: () => ({ results: visible ? [{ id: '1310723', key: 'NWSEC', homepageId: '1310994' }] : [] }) });
+    await runJob(SEED_JOB, 'one');
+    expect(platform.store.get('st:sample:space')).toBe('creating');
+    visible = true;
+    const r = await runJob(SEED_JOB, 'two');
+    expect(r.status.status).toBe('done');
+    expect(platform.store.get('st:sample:space')).toBe('1310723');
+    expect(homepage.body).toBe(HOMEPAGE_BODY);
+  });
+
+  it('refuses a recorded space id that no longer matches the space with the sample key', async () => {
+    await runJob(SEED_JOB, 'one');
+    platform.store.set('st:sample:space', '999'); // ours was deleted; someone made a new NWSEC space
+    const putsBefore = platform.calls.filter((c) => c.opts.method === 'PUT').length;
+    const r = await runJob(SEED_JOB, 'two');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0 });
+    expect(platform.calls.filter((c) => c.opts.method === 'PUT')).toHaveLength(putsBefore);
+  });
+
+  it('stops with a plain sentence when a project with the sample key is not ours', async () => {
+    platform = installFakePlatform();
+    platform.route('jira', { method: 'POST', match: '/rest/api/3/project', status: 400, reply: { errors: { projectKey: 'taken' } } });
+    platform.route('jira', { match: '/rest/api/3/project/SEC', reply: { id: '555', key: 'SEC' } });
+    scriptJira(platform);
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 2, message: "A project with key SEC already exists. StillTrue won't change it." });
+    expect([...fakeKit.seeded.values()].filter((s) => s.kind === 'issue')).toHaveLength(0);
+    expect(platform.store.has('st:sample:projects')).toBe(false);
+  });
+
   it('replaces the template text on the space home page once, so the index does not read it as policy', async () => {
     await runJob(SEED_JOB, 'one');
     expect(homepage).toEqual({ version: 2, body: HOMEPAGE_BODY });
