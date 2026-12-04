@@ -24,7 +24,7 @@ Built for Atlassian Codegeist 2026, in the Apps for Business Teams category.
 | Proof run | Jira → Apps → StillTrue → **Proof run** → **Run the proof**. It drafts 40 questions and replays 24 scripted changes on your site, then shows every case. 2 runs per site per day. |
 | Marketplace | The listed copy is app ID [LISTED_APP_ID] ([MARKETPLACE_LISTING_URL]). The judge copy is app ID [JUDGE_APP_ID]. Both are built from the same commit. |
 | What is sent to Anthropic | When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API, to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. |
-| Limits | A daily sample limit per site. Pages that no answer cites are not watched. Page events can take a few minutes to arrive; **Check now** runs the check at once. |
+| Limits | A daily sample limit per site. Pages that no answer cites are not watched. Page edits are found by the hourly check; **Check now** runs it at once. |
 
 ## Status
 
@@ -33,7 +33,7 @@ Built for Atlassian Codegeist 2026, in the Apps for Business Teams category.
 - [ ] Cloud spikes (needs the owner to unlock cloud work), Nov 29 to Dec 1 (demo site provisioned Dec 1)
 - [ ] M1: import, draft, check, statuses, review grid, export with the sent-answer record, record answers you already sent, seeder, caps, provider switch, Dec 4
 - [ ] Marketplace listing submitted, Dec 5
-- [ ] M2: change watch (events, hourly sweep, Check now), meaning check, wording-only list, one task per customer, Dec 9
+- [ ] M2: change watch (ticket events, hourly sweep, Check now), meaning check, wording-only list, one task per customer, Dec 9
 - [ ] Proof run, Dec 10
 - [ ] Rovo agent and MCP tool, Dec 11
 - [ ] Fresh-site install from the judge guide, Dec 12 to 13

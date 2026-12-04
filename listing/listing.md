@@ -79,7 +79,7 @@ You can also record answers you already sent with another tool. StillTrue propos
 
 ### How the change watch works (Dec 13 update)
 
-StillTrue notices edits to Confluence pages and Jira tickets that sent answers cite, usually within minutes, and checks again every hour. It compares the old and new text, judges whether the answer may be affected, and lists the customers who were sent it. It opens one Jira task per affected customer. Changes judged as wording only are never cleared silently: they stay in the list with the diff and a Reopen button. If the AI check fails, the change is marked Needs review.
+StillTrue checks the Confluence pages and Jira tickets that sent answers cite every hour, and at once when you press Check now. A reopened Jira ticket is usually noticed within minutes. It compares the old and new text, judges whether the answer may be affected, and lists the customers who were sent it. It opens one Jira task per affected customer. Changes judged as wording only are never cleared silently: they stay in the list with the diff and a Reopen button. If the AI check fails, the change is marked Needs review.
 
 ### Stated limits
 

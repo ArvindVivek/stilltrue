@@ -86,7 +86,7 @@ The build reads the numbered lines below. Lines starting with `>` are delivery n
 2. Run the proof once the day before, so a real receipt exists. Leave the second daily run for the take.
 3. Turn MCP on in admin (U9) and connect Claude Code to the endpoint.
 4. Have the edit text in the clipboard: `Backups are encrypted, except legacy archives created before 2024.` Have the 10-row "already sent" sample (`test/fixtures/wp23/globex-old.tsv`) open in a sheet for scene 6.
-5. If page events are slow on the day (K3), use Check now in scene 3. Never fake a timing.
+5. Scene 3 uses Check now: a page edit is found by the hourly check or Check now (there is no page event). Never fake a timing.
 6. Site 1 in light theme at 1920x1080, browser zoom 110%, cursor highlight on. One take per scene. Record the dark-theme B-roll separately, for 2 seconds in scene 15.
 
 ## Shot list
@@ -95,7 +95,7 @@ The build reads the numbered lines below. Lines starting with `>` are delivery n
 | --- | --- | --- | --- |
 | 1 | 0:00–0:06 | Jira issue DEAL-1 "Globex – Q4 renewal security review". The StillTrue panel shows "Sent to Globex on {date}: 38 answers." (the seeder sets {date} to 8 days before the day the sample is loaded). Slow zoom on the ledger | "Some contracts allow 72 hours to report a material security change." |
 | 2 | 0:06–0:16 | Cut to Confluence, "Encryption Policy", Backups section. Edit "All backups are encrypted with AES-256" to the clipboard text. Publish | "Policy edited: {real edit time}" |
-| 3 | 0:16–0:30 | Back on DEAL-1. The amber alert appears (or press Check now on the Changes tab, then return): "Encryption Policy changed. 2 sent answers may no longer be true. Sent to Globex (review open) and Initech (review done)." | "Found 2 minutes after the edit" (real measured delay) |
+| 3 | 0:16–0:30 | Press Check now on the Changes tab, then back on DEAL-1 the amber alert appears: "Encryption Policy changed. 2 sent answers may no longer be true. Sent to Globex (review open) and Initech (review done)." | "Found by Check now, 2 minutes after the edit" (real measured delay) |
 | 4 | 0:30–0:40 | Click "Open the task for Globex". The Jira task: old answer as sent, old and new text side by side, the suggested corrected answer, assigned to the deal owner | "One task per customer told" |
 | 5 | 0:40–0:52 | Title card on the rust accent: "StillTrue. Know when answers you already sent to customers go stale." | "StillTrue for Jira & Confluence" |
 | 6 | 0:52–1:01 | Globex panel → "Record answers you already sent". Paste 10 rows from last year's spreadsheet, date sent set to a past date. Suggested source chips appear on each row → "Confirm top suggestion for all rows" → Save. The sent list shows 10 more rows tagged "Recorded" | "Answers sent before StillTrue are watched too" |
@@ -126,7 +126,7 @@ The build reads the numbered lines below. Lines starting with `>` are delivery n
 
 ## Fallbacks
 
-- **Events are slow on the day:** use Check now in scene 3. Change the caption to "Found by Check now. Page events usually arrive within minutes." Never edit out a wait to fake a time. A sped-up wait gets a "sped up" label.
+- **Check now is slow on the day:** keep the real wait. Never edit out a wait to fake a time. A sped-up wait gets a "sped up" label.
 - **MCP is not available (S4 failed):** drop the Claude Code half of scene 13, keep Rovo, and record paragraph 13 as: "Other AI agents can ask the same question. In Rovo, an agent hears what is at risk before it answers." Give 10 more seconds to the proof run.
 - **Rovo and MCP are both cut:** replace scene 13 with the Reviews tab ledger across 3 customers (Globex, Initech, Contoso), and record paragraph 13 as: "The Reviews tab shows the same record across every customer, with what is at risk for each one."
 - **Over time:** shorten scene 10 first (drafting is not our claim), then scene 12. Never cut scene 6.

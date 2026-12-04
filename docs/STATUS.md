@@ -35,8 +35,10 @@ Still open:
 - Rovo agent (S4) and MCP (S5): cg26-build shows no Rovo chat entry in Jira or Confluence, so neither ran. The owner
   turns Rovo on for the site (admin.atlassian.com), then asks the "Can we say…?" agent a claim.
 - Checks that need a second, non-admin user (per-user access in Rovo, MCP and the panel): no such user exists.
-- Confluence page events see an empty database: Forge SQL is per product install without `app.compatibility`, so
-  edits are caught by Check now and the scheduled scan, not the page event. Sharing one database is an owner decision.
+- Page edits are found only by Check now and the hourly check. Forge SQL is per product install, so the Confluence
+  page trigger saw an empty database; it was removed (2026-12-04). `app.compatibility` is not adopted (no free listings,
+  cannot be removed). The Confluence install must stay: with it uninstalled, the Jira install's asApp
+  `GET /wiki/api/v2/spaces?keys=NWSEC` answered 403 (Load sample data failed at step "space", 3 attempts).
 - The draft progress line shows the kit's fixed step count ("Step 5 of 60") under "27 of 40"; `JobProgress` has no
   way to hide it (kit request).
 

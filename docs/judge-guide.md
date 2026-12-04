@@ -105,14 +105,14 @@ You have just told StillTrue that backups are no longer all encrypted. Two Globe
 
 ## 6. See who was told
 
-Time: about 3 minutes. Confluence tells apps about edits within minutes, and it can take up to 3 minutes. You can also skip the wait.
+Time: about 2 minutes. StillTrue checks the pages your answers cite every hour; **Check now** runs the same check at once.
 
-1. Go back to the Globex issue in Jira and reload the page. If the amber alert is not there yet, either wait a minute and reload, or:
+1. Run the check:
    - Click **Apps**, **StillTrue**, then the **Changes** tab.
    - At the bottom, under **Check now**, click **Check now**. A progress bar runs for about a minute. When it ends you read "Check finished. The lists below are up to date."
-   - Return to the Globex issue and reload.
+   - Go back to the Globex issue in Jira and reload the page.
 2. At the top of the StillTrue panel an amber box reads like: "Encryption Policy changed. 3 sent answers may no longer be true." It then lists "Sent to Globex (2 answers, review open) and Initech (review done)." The count can differ by one, because an AI judges each answer; any count above 0 means it worked.
-3. Under it you read how it was found, for example "Found by the page edit event, 2 minutes after the edit." or "Found by Check now, ...".
+3. Under it you read how it was found, for example "Found by Check now, 2 minutes after the edit."
 4. Click **Open the task for Globex**. A Jira task opens. Its title starts with "StillTrue:". It is assigned to the deal owner (you) and holds, for each answer: the question, the answer as it was sent and its date, the verdict and the reason, the old and new policy text, and a suggested corrected answer.
 5. Go back and click **See the change**. You see the old and new text side by side, with the changed words marked.
 6. Open the **Changes** tab. Under **At risk** there is one card, "Encryption Policy changed on {date, time}.", with one line per affected sent answer: customer, question, the answer sent, the reason and the verdict label (**Needs review** or **No longer true**), and the task link. Initech has its own task, because that review is closed but the customer still holds the answer.
@@ -216,7 +216,7 @@ The line above it says which AI writes the drafts and how much AI the site has u
 - **Daily AI limit.** Each site has a daily limit on AI use. When it is used up, the panel says "Today's AI limit for this site is used up. It resets at midnight UTC." and no AI call is made. The sample data, the change watch for reopened tickets and everything you have already drafted still work.
 - **Proof run.** 2 runs per site per day.
 - **Pages no answer cites are not watched.** On the Changes tab: "StillTrue checks the pages and tickets your answers cite. A contradiction on a page no answer cites is not caught."
-- **Events take a few minutes.** Confluence and Jira can take up to 3 minutes, and sometimes longer, to tell an app about an edit. StillTrue also checks every hour, and **Check now** runs the same check at once.
+- **Page edits are found by the check.** StillTrue checks cited pages every hour, and **Check now** runs the same check at once. A reopened Jira ticket is usually found within minutes, because Jira tells the app (this can take up to 3 minutes, sometimes longer).
 - **Answers recorded after the fact.** StillTrue watches them from the day you record them. Edits made between the send date and that day are not compared.
 - **Sizes.** Up to 300 questions in one paste, and up to 100 rows at a time when you record answers you already sent.
 
