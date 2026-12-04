@@ -99,6 +99,21 @@ export async function deleteSectionsNotIn(pageId: string, keepIds: string[]): Pr
   return before - t.sections.length;
 }
 
+export async function deleteSectionsOfPagesNotIn(seenPageIds: string[]): Promise<number> {
+  const seen = inSet(seenPageIds);
+  const cited = new Set(t.citations.map((c) => c.sectionId));
+  const before = t.sections.length;
+  t.sections = t.sections.filter((s) => seen.has(s.pageId) || cited.has(s.id));
+  return before - t.sections.length;
+}
+
+export async function deleteSampleIndex(spaceKey: string, projectKey: string): Promise<number> {
+  const before = t.sections.length + t.tickets.length;
+  t.sections = t.sections.filter((s) => s.spaceKey !== spaceKey);
+  t.tickets = t.tickets.filter((k) => !k.issueKey.startsWith(`${projectKey}-`));
+  return before - t.sections.length - t.tickets.length;
+}
+
 export async function getSectionsByPage(pageId: string): Promise<Section[]> {
   return t.sections.filter((s) => s.pageId === pageId).sort((a, b) => cmp(a.anchor, b.anchor)).map(stripSection);
 }
@@ -438,7 +453,7 @@ export async function deleteReviewData(reviewIds: string[]): Promise<number> {
 // Compile-time guard: typecheck fails when this file is missing a repo function or has a different signature.
 type RepoApi = typeof RealRepo;
 export const memoryRepoShape = {
-  upsertSections, deleteSectionsNotIn, getSectionsByPage, getSectionsByIds, listSections, listIndexedPages, upsertTickets, getTickets,
+  upsertSections, deleteSectionsNotIn, deleteSectionsOfPagesNotIn, deleteSampleIndex, getSectionsByPage, getSectionsByIds, listSections, listIndexedPages, upsertTickets, getTickets,
   listTickets, countIndex, getReviewByIssue, getReview, listReviews, ensureReview, insertQuestions, listQuestions, upsertAnswer, getAnswer,
   listAnswersForReview, setFinalText, approveAnswers, replaceClaims, listClaims, listCitations, refreshCitations, insertSentAnswers,
   listSentForReview, getSentAnswers, listSentCitingPage, listSentCitingTicket, setSentState, listSentAtRisk, listAllSent, insertChangeEvent,

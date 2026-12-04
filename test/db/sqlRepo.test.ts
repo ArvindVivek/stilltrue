@@ -66,6 +66,21 @@ describe('index: sections and tickets', () => {
     expect(calls().filter((c) => c.kind === 'execute')).toHaveLength(0);
   });
 
+  it('deleteSectionsOfPagesNotIn reads uncited sections and deletes those of unseen pages', async () => {
+    fp.onSql(/^SELECT s\.id, s\.page_id FROM st_section s LEFT JOIN st_citation c/, () => [{ id: 'a', page_id: 'p1' }, { id: 'g', page_id: 'gone' }]);
+    fp.onSql(/^DELETE FROM st_section WHERE id IN/, (p) => ({ affectedRows: p.length }));
+    expect(await repo.deleteSectionsOfPagesNotIn(['p1'])).toBe(1);
+    expect(calls()[0]!.sql).toMatch(/WHERE c\.id IS NULL$/);
+    expect(calls().filter((c) => c.kind === 'execute').map((c) => c.params)).toEqual([['g']]);
+  });
+
+  it('deleteSampleIndex deletes the space sections and the project tickets by key prefix', async () => {
+    fp.onSql(/^DELETE FROM st_section WHERE space_key/, () => ({ affectedRows: 86 }));
+    fp.onSql(/^DELETE FROM st_ticket WHERE issue_key LIKE/, () => ({ affectedRows: 30 }));
+    expect(await repo.deleteSampleIndex('NWSEC', 'SEC')).toBe(116);
+    expect(calls().map((c) => c.params)).toEqual([['NWSEC'], ['SEC-%']]);
+  });
+
   it('getSectionsByPage maps rows and orders by anchor', async () => {
     fp.onSql(/FROM st_section WHERE page_id = \?/, () => [rawSection]);
     expect(await repo.getSectionsByPage('p1')).toEqual([section()]);

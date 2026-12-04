@@ -33,6 +33,22 @@ export function repoContract(name: string, repo: Repo, reset: () => void | Promi
         expect((await repo.listSections()).map((s) => s.id)).toEqual(['x']);
       });
 
+      it('prunes sections of pages the index no longer saw, but keeps cited ones', async () => {
+        await repo.upsertSections([section({ id: 'a', anchor: 'a-1' }), section({ id: 'g', pageId: 'gone' }), section({ id: 'k', pageId: 'gone-cited' })], T0);
+        await repo.replaceClaims('a-1', [claim({ id: 'c-1' })], [citation({ id: 'ci-1', claimId: 'c-1', sectionId: 'k' })]);
+        expect(await repo.deleteSectionsOfPagesNotIn(['p1'])).toBe(1);
+        expect((await repo.listSections()).map((s) => s.id).sort()).toEqual(['a', 'k']);
+        expect(await repo.deleteSectionsOfPagesNotIn(['p1'])).toBe(0);
+      });
+
+      it('deletes the sample space sections and sample project tickets only', async () => {
+        await repo.upsertSections([section({ id: 'a', spaceKey: 'NWSEC' }), section({ id: 'b', pageId: 'p2', spaceKey: 'OTHER' })], T0);
+        await repo.upsertTickets([ticket({ issueKey: 'SEC-1' }), ticket({ issueKey: 'SECX-1' }), ticket({ issueKey: 'OPS-1' })], T0);
+        expect(await repo.deleteSampleIndex('NWSEC', 'SEC')).toBe(2);
+        expect((await repo.listSections()).map((s) => s.id)).toEqual(['b']);
+        expect((await repo.listTickets()).map((x) => x.issueKey)).toEqual(['OPS-1', 'SECX-1']);
+      });
+
       it('lists one row per indexed page with its version', async () => {
         await repo.upsertSections([
           section({ id: 'a', anchor: 'a-1', pageVersion: 3 }), section({ id: 'b', anchor: 'b-1', pageVersion: 3 }),

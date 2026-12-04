@@ -206,6 +206,26 @@ export async function deleteSectionsNotIn(pageId: string, keepIds: string[]): Pr
   return executeIn('DELETE FROM st_section WHERE page_id = ? AND id IN ({IN})', stale, [pageId]);
 }
 
+/**
+ * Deletes the sections of every page not in `seenPageIds` (pages a full index no longer finds: deleted, moved,
+ * or in a space taken out of Setup), except sections a citation still points at, which the records need.
+ * Without it the index kept deleted pages forever: on cg26-build, Remove sample data, Load sample data and Re-index
+ * showed 26 pages for a 13-page space, and drafts could cite pages that are gone. Returns the number deleted.
+ */
+export async function deleteSectionsOfPagesNotIn(seenPageIds: string[]): Promise<number> {
+  const seen = new Set(seenPageIds);
+  const stale = (await query('SELECT s.id, s.page_id FROM st_section s LEFT JOIN st_citation c ON c.section_id = s.id WHERE c.id IS NULL'))
+    .filter((r) => !seen.has(str(r.page_id))).map((r) => str(r.id));
+  return executeIn('DELETE FROM st_section WHERE id IN ({IN})', stale);
+}
+
+/** Remove sample data: the sample space's sections and the sample project's tickets. Returns the number deleted. */
+export async function deleteSampleIndex(spaceKey: string, projectKey: string): Promise<number> {
+  const sections = (await execute('DELETE FROM st_section WHERE space_key = ?', [spaceKey])).affectedRows;
+  const tickets = (await execute('DELETE FROM st_ticket WHERE issue_key LIKE ?', [`${projectKey}-%`])).affectedRows;
+  return sections + tickets;
+}
+
 export async function getSectionsByPage(pageId: string): Promise<Section[]> {
   return (await query(`SELECT ${SECTION_COLS} FROM st_section WHERE page_id = ? ORDER BY anchor`, [pageId])).map(mapSection);
 }

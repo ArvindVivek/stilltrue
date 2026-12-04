@@ -52,6 +52,10 @@ export interface IndexState {
   skipped?: number;
   /** True when the step caps ran out before every page or ticket was read. */
   truncated?: boolean;
+  /** Every page id the page steps saw, so `finish` can drop the sections of pages that are gone. */
+  seenPages?: string[];
+  /** Sections of pages no longer found that `finish` deleted. */
+  pruned?: number;
 }
 
 /** 30 page steps hold 300 pages: a large policy wiki. More than this would pass the daily AI cap of one questionnaire anyway. */
@@ -119,6 +123,7 @@ function pagesStep(n: number): JobStep<IndexPayload, IndexState> {
         ...state,
         spaceCursor,
         pages: state.pages + res.pages.length,
+        seenPages: [...(state.seenPages ?? []), ...res.pages.map((p) => p.id)],
         sections: state.sections + sections,
         skipped: (state.skipped ?? 0) + (res.skipped ? 1 : 0),
       };
@@ -162,7 +167,11 @@ const finishStep: JobStep<IndexPayload, IndexState> = {
     const state = ctx.state ?? emptyState();
     const truncated = state.spaceCursor !== null || state.ticketCursor !== 'done';
     await ctx.progress(`Indexed ${state.sections} sections and ${state.tickets} tickets`);
-    return truncated ? { ...state, truncated: true } : state;
+    if (truncated) return { ...state, truncated: true };
+    // Only a full read may prune: after a truncated run, or with a space the app could not read, an unseen page
+    // may still exist. Sections a citation points at stay, so sent-answer records keep their sources.
+    if ((state.skipped ?? 0) > 0) return state;
+    return { ...state, pruned: await repo.deleteSectionsOfPagesNotIn(state.seenPages ?? []) };
   },
 };
 

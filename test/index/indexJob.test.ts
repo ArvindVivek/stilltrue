@@ -182,6 +182,38 @@ describe('st.index job', () => {
     expect(hidden.state).toMatchObject({ tickets: 0, skipped: 1 });
   });
 
+  it('drops the sections of a page that is gone on the next full run, but keeps one a sent answer cites', async () => {
+    // cg26-build: Remove sample data, Load sample data and Re-index showed 26 pages for a 13-page space.
+    world();
+    await runJob(PAYLOAD, 'a');
+    const t = memoryTables();
+    const lastTwo = [...new Set(t.sections.map((s) => s.pageId))].sort().slice(-2);
+    const cited = t.sections.find((s) => s.pageId === lastTwo[1])!;
+    await sendAnswerCiting(cited.id, 'SEC-147');
+    setPlatform(null);
+    platform = installFakePlatform();
+    world({ pages2: () => ({ results: [], _links: {} }) }); // the two pages of the second list call were deleted
+    const r = await runJob(PAYLOAD, 'b');
+    expect(r.state).toMatchObject({ pages: 10, pruned: t.sections.filter((s) => lastTwo.includes(s.pageId)).length - 1 });
+    const left = memoryTables().sections;
+    expect(left.filter((s) => s.pageId === lastTwo[0])).toEqual([]);
+    expect(left.filter((s) => s.pageId === lastTwo[1]).map((s) => s.id)).toEqual([cited.id]);
+  });
+
+  it('prunes nothing when a space could not be read: its pages may still exist', async () => {
+    world();
+    await runJob(PAYLOAD, 'a');
+    const before = memoryTables().sections.length;
+    setPlatform(null);
+    platform = installFakePlatform();
+    platform.route('confluence', { match: /\/spaces\?keys=/, reply: () => fixture('spaces.json') });
+    platform.route('confluence', { match: /\/spaces\/98304\/pages\?/, reply: {}, status: 403 });
+    const r = await runJob({ spaces: ['NWSEC'], projectKey: null }, 'b');
+    expect(r.state).toMatchObject({ skipped: 1 });
+    expect(r.state.pruned).toBeUndefined();
+    expect(memoryTables().sections).toHaveLength(before);
+  });
+
   it('removes the row of a section that was deleted from a page, and updates the one that was edited', async () => {
     world();
     await runJob(PAYLOAD, 'a');
@@ -288,6 +320,10 @@ describe('st.index job', () => {
     expect((await run(base)).truncated).toBeUndefined();
     expect((await run({ ...base, spaceCursor: { index: 0, cursor: 'x' } })).truncated).toBe(true);
     expect((await run({ ...base, ticketCursor: 'tok' })).truncated).toBe(true);
+    // A truncated run never prunes: the pages it did not reach still exist.
+    await repo.upsertSections([{ id: 's1', pageId: 'p1', pageTitle: 'P', spaceKey: 'NWSEC', pageVersion: 1, anchor: 'a', heading: 'A', text: 't', hash: 'h' }], '2026-12-01T00:00:00.000Z');
+    expect((await run({ ...base, spaceCursor: { index: 0, cursor: 'x' } })).pruned).toBeUndefined();
+    expect(memoryTables().sections).toHaveLength(1);
   });
 });
 
