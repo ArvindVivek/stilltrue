@@ -14,8 +14,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "noEmit": true
+    "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "eval/**/*.ts", "vitest.config.ts", "vite.config.ts"],
   "exclude": ["node_modules", "static", "test/ui/**", "src/kit/**"]
