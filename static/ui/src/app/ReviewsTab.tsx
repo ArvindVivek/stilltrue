@@ -139,7 +139,9 @@ function RecordEntry(props: { reviews: ReviewSummary[]; onStart: (issueKey: stri
 
 function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => void }): JSX.Element {
   const cell = { minWidth: 0, overflowWrap: 'anywhere' } as const;
-  const none = (text: string): JSX.Element => <span style={mutedText}>{text}</span>;
+  // An empty cell keeps the row's own font size (a smaller gray "None" was hard to read on the live site);
+  // only the color is softer. color.text.subtle measures at least 4.5:1 on the page surface in both modes.
+  const none = (text: string): JSX.Element => <span className="st-none" style={{ color: token('color.text.subtle') }}>{text}</span>;
   return (
     <div role="table" aria-label="Reviews" className="st-reviews">
       <div role="row" className="st-row st-head" style={headText}>
@@ -152,8 +154,8 @@ function ReviewTable(props: { reviews: ReviewSummary[]; onOpen: (id: string) => 
             <span role="cell" style={{ ...cell, fontWeight: 600 }}>{r.customer}</span>
             <span role="cell" data-label="Issue" style={cell}><span>{r.issueKey}</span></span>
             <span role="cell" data-label="Issue status" style={cell}><span>{r.issueStatus ? r.issueStatus : none('Not known')}</span></span>
-            <span role="cell" data-label="Drafted answers" style={cell}><span>{drafted > 0 ? countsLine(r.counts) : none('None drafted')}</span></span>
-            <span role="cell" data-label="Sent" style={cell}><span>{r.sentCount > 0 ? plural(r.sentCount, 'answer', 'answers') : none('None sent')}</span></span>
+            <span role="cell" data-label="Drafted answers" style={cell}><span>{drafted > 0 ? countsLine(r.counts) : none('None')}</span></span>
+            <span role="cell" data-label="Sent" style={cell}><span>{r.sentCount > 0 ? plural(r.sentCount, 'answer', 'answers') : none('None')}</span></span>
             <span role="cell" data-label="Last export" style={cell}><span>{r.lastExportedAt ? formatDate(r.lastExportedAt) : none('None')}</span></span>
             <span role="cell" data-label="At risk" style={cell}>
               <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.075') }}>

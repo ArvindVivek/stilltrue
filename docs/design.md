@@ -77,7 +77,7 @@ States, in the order a user meets them:
 #### C. Reviews tab (list)
 Above the list, one sentence: "StillTrue is watching 58 sent answers across 3 reviews." When any are at risk, a warning line under it: "2 sent answers are at risk because a page or ticket they cite changed. [See the changes]" (opens the Changes tab).
 
-Ledger table, one row per review: customer, issue key, status of the issue, answers sent, last export date, at-risk count. A zero is a word ("None drafted", "None sent", "None"), never a row of zeros. On a narrow page each review is a card with its labels. Empty state: "No reviews yet. Load sample data on Setup to see how it works." with [Open Setup].
+Ledger table, one row per review: customer, issue key, status of the issue, answers sent, last export date, at-risk count. A zero is the word "None" at the row's own text size, never a row of zeros. On a narrow page each review is a card with its labels. Empty state: "No reviews yet. Load sample data on Setup to see how it works." with [Open Setup].
 
 #### D. Changes tab
 Three parts, top to bottom:

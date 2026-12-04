@@ -20,7 +20,7 @@ describe('format helpers', () => {
     expect(countsLine({ supported: 9, policy_only: 1, no_evidence: 0 })).toBe('9 supported · 1 policy only');
     expect(countsLine({ supported: 0, policy_only: 0, no_evidence: 10 })).toBe('10 no evidence');
     expect(countsLine({ supported: 10, policy_only: 0, no_evidence: 3 })).toBe('10 supported · 3 no evidence');
-    // No answers at all: never an empty line (the screens show "None drafted" before they get here).
+    // No answers at all: never an empty line (the screens show "None" before they get here).
     expect(countsLine({ supported: 0, policy_only: 0, no_evidence: 0 })).toBe('0 supported · 0 policy only · 0 no evidence');
   });
   it('says how long ago', () => {

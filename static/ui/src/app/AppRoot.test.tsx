@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReviewSummary } from '../shared/api';
 import { deferred, gridRow, mockBridge, resetBridge } from '../shared/testing';
+import { TAGLINE } from '../shared/kitUi';
 import AppRoot from './AppRoot';
 import { REVIEWS_ERROR, atRiskLine, watchingLine } from './ReviewsTab';
 
@@ -29,6 +30,17 @@ afterEach(() => {
 });
 
 describe('AppRoot tabs', () => {
+  it('leaves the StillTrue title to Jira\'s own page header, so the name shows once, and keeps the tagline', async () => {
+    mockBridge({ listReviews: () => reviews });
+    render(<AppRoot />);
+    await screen.findByText('Globex');
+    // Jira's page header already reads "StillTrue" above the app (live on cg26-build); a second visible title doubled it.
+    expect(screen.queryByRole('heading', { name: 'StillTrue' })).toBeNull();
+    expect(screen.queryByText('StillTrue', { exact: true })).toBeNull();
+    expect(screen.getByText(TAGLINE)).toBeInTheDocument();
+    expect(screen.getByRole('main', { name: 'StillTrue' })).toBeInTheDocument();
+  });
+
   it('shows the four tabs with Reviews selected, and switches to Changes, Proof run and Setup', async () => {
     mockBridge({
       listReviews: () => reviews,
@@ -180,13 +192,17 @@ describe('Reviews tab wording', () => {
     expect(atRiskLine([reviews[1]])).toBeNull();
   });
 
-  it('says None drafted and None sent in words, never a row of zeros', async () => {
+  it('says None in words, never a row of zeros, at the row text size', async () => {
     mockBridge({ listReviews: () => [{ ...reviews[1], counts: { supported: 0, policy_only: 0, no_evidence: 0 }, sentCount: 0 }] });
     render(<AppRoot />);
     const row = (await screen.findAllByRole('row')).find((r) => within(r).queryByText('Initech'))!;
-    expect(within(row).getByText('None drafted')).toBeInTheDocument();
-    expect(within(row).getByText('None sent')).toBeInTheDocument();
+    const cellText = (label: string): string => row.querySelector(`[data-label="${label}"]`)!.textContent!;
+    expect(cellText('Drafted answers')).toBe('None');
+    expect(cellText('Sent')).toBe('None');
+    expect(cellText('At risk')).toBe('None');
     expect(row.textContent).not.toMatch(/0 supported|0 answers/);
+    // One wording, and no smaller font: an empty cell sets only its color, so it inherits the row's size.
+    for (const el of row.querySelectorAll<HTMLElement>('.st-none')) expect(el.style.font).toBe('');
   });
 
   it('offers Setup from the empty state', async () => {
