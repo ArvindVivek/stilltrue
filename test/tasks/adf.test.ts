@@ -138,7 +138,9 @@ describe('buildTaskDescription', () => {
     const doc = buildTaskDescription(input({ answers: many }));
     expect(JSON.stringify(doc).length).toBeLessThanOrEqual(30000);
     assertValidAdf(doc);
-  });
+    // 30 s, not the 5 s default: this takes about 1 s alone but ran 5.3 to 8 s in the full suite while other
+    // repos' tests shared the CPU (load average 42 to 54, Dec 4), failing the gate with nothing wrong.
+  }, 30_000);
 
   it('never uses the banned word "promise"', () => {
     expect(JSON.stringify(buildTaskDescription(input())).toLowerCase()).not.toContain('promise');
