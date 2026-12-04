@@ -207,12 +207,12 @@ Time: about 2 minutes. Rovo is Atlassian's AI assistant. A developer site may no
 
 MCP is a standard way for other AI tools, such as Claude Code, to call an app's tools.
 
-1. As a site admin, open admin.atlassian.com, then **Apps**, then **Connected apps**. Find the Rovo MCP setting and allow **StillTrue**.
+1. As a site admin, open admin.atlassian.com, pick your site, then **Connected apps**. StillTrue has a row for Jira and one for Confluence. For each one, click **View app details**, find **Expose tools to MCP-compatible apps** under Tools, and click **Enable tools**.
 2. The endpoint for the judge copy is `https://mcp.atlassian.com/forge/<app ID>`. The app ID is `<judge app ID>`.
-3. Connect your MCP client to that endpoint and sign in when asked. For Claude Code: `claude mcp add --transport http stilltrue https://mcp.atlassian.com/forge/<app ID>`.
-4. The tools are `promises_at_risk` (optional input: a customer name) and `can_we_say` (input: the claim). Ask: "Is anything we told Globex no longer true?"
+3. Connect your MCP client to that endpoint and sign in when asked. The sign-in page names your site; click **Accept**. For Claude Code: `claude mcp add --transport http stilltrue https://mcp.atlassian.com/forge/<app ID>`.
+4. The tools are `promises-at-risk` (optional input: a customer name) and `can-we-say` (input: the claim). Ask: "Is anything we told Globex no longer true?"
 
-TODO(Main): the MCP steps are unproven until spike S4 passes (build-plan section 5). Check the admin path, the endpoint and the command, and fix this section.
+TODO(Main): steps 1 to 3 are proven (S5, docs/STATUS.md), but the endpoint reads the Confluence installation's data, which is empty, so step 4 answers "nothing found". Fix that or drop this section before judges see it.
 
 ## 12. What is sent to Anthropic
 

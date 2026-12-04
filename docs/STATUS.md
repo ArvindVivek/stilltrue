@@ -2,7 +2,7 @@
 
 ## Live bring-up on cg26-build (2026-12-04)
 Kit `v0.2.9` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
-`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.12.0 is deployed and installed on `cg26-build` (Jira and
+`09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 3.13.0 (one visible panel title) is deployed and installed on `cg26-build` (Jira and
 Confluence); `cg26-clean` is untouched. Gate: kit check clean, 930 passed and 3 skipped in 60 test files (59 passed,
 1 skipped), typecheck 0 errors, lint 0 problems, build OK, exit 0; `forge lint` no issues.
 
@@ -45,7 +45,21 @@ Still open:
   sample data loaded, 13 pages and 30 tickets indexed), 2026-12-04: asked "Can we say all backups are encrypted with
   AES-256?", the "Can we say…?" agent listed the three matching sent answers (Initech, Globex twice) and their sources
   (Encryption Policy: Backups and Data at rest, SEC-3). cg26-build has no Rovo.
-- MCP (S5) not run: connecting a client needs MCP turned on in site admin (U9), which only the owner may change.
+- MCP (S5) ran on one-atlas-jjei, 2026-12-04, dev 3.13.0 (owner approved the switch on, then off). The connection
+  works, but the answers come from the wrong store: they are empty. Shot: `docs/screens/live/s5-mcp-one-atlas.png`.
+  - Path: admin.atlassian.com → the site → Connected apps → StillTrue (two rows, one per product) → View app
+    details → Tools → "Expose tools to MCP-compatible apps" → Enable tools.
+  - Client: `https://mcp.atlassian.com/forge/<app ID>` with OAuth 2.1 only (DCR + PKCE). The consent screen names the
+    site. Tools: `can-we-say_development` and `promises-at-risk_development` (hyphens plus an environment suffix, not
+    the manifest keys).
+  - With only the Jira installation's switch on: `-32014 ... not allowed to expose its tools`. With the Confluence
+    installation's switch on too, the calls work but read that installation's Forge SQL, which is empty:
+    `promises-at-risk` gave `{"count":0}` and `can-we-say "All backups are encrypted with AES-256"` gave no matches.
+    The Rovo agent (S4) found 3 for the same claim from the Jira store. Pass Muster saw the same thing.
+  - Both switches are back off; the 5 test grants ("S5 MCP check") were removed from the account, and the tokens
+    were revoked (401 `invalid_token` after).
+  - Open decision (team-lead): Pass Muster fixed this with `app.compatibility`, which StillTrue rejected (a paid-only
+    Marketplace listing, and it can't be removed). Until then the MCP steps can't show real answers to judges.
 - Checks that need a second, non-admin user (per-user access in Rovo, MCP and the panel): no such user exists.
 - Page edits are found only by Check now and the hourly check. Forge SQL is per product install, so the Confluence
   page trigger saw an empty database; it was removed (2026-12-04). `app.compatibility` is not adopted (no free listings,
