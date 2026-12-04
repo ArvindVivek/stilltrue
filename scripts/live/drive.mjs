@@ -1,7 +1,7 @@
 // Drives the StillTrue Custom UI on the build site in the signed-in Chrome profile.
 // Usage: node scripts/live/drive.mjs <steps.json> [--dark]
 // steps.json: { "url": "/path or https://...", "steps": [ ... ] } where each step is one of
-//   { "click": "Button text" }              clicks the first button or link with that text, in the app frame
+//   { "click": "Button text" }              clicks the first button, link, tab or list option with that text, in the app frame
 //   { "clickPage": "Text" }                  same, in the host page (Jira or Confluence) rather than the app
 //   { "clickLabel": "Apps" }                 clicks the first host-page control with that accessible label
 //   { "labels": true }                       prints the host page's button labels (to find a clickLabel)
@@ -56,7 +56,7 @@ try {
     else if (s.wait) await page.waitForTimeout(s.wait);
     else if (s.click) {
       const f = await appFrame();
-      const loc = f.getByRole('button', { name: s.click, exact: false }).or(f.getByRole('link', { name: s.click, exact: false })).or(f.getByRole('tab', { name: s.click, exact: false }));
+      const loc = f.getByRole('button', { name: s.click, exact: false }).or(f.getByRole('link', { name: s.click, exact: false })).or(f.getByRole('tab', { name: s.click, exact: false })).or(f.getByRole('option', { name: s.click, exact: false }));
       await loc.first().click({ timeout: s.timeout ?? 30_000 });
     } else if (s.labels) {
       const names = await page.locator('button').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') || e.textContent?.trim() || e.querySelector('[aria-label]')?.getAttribute('aria-label') || `?${e.getAttribute('data-testid')}`));

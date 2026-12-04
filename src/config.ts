@@ -87,10 +87,11 @@ export const EVAL_SET = { draft: 'st-draft-40', change: 'st-change-24' } as cons
 export const PROOF_RUNS_PER_DAY = 2;
 
 /**
- * Daily token cap per install, given to the kit as `init({ dailyTokens })`. Provisional 1,300,000 until
- * measured (design 2.8): 1.2 x (2 proof runs + one 40-question draft + one 40-row record + 10 judgeChange calls).
- * Estimate today: 1.2 x (940k + 310k + 170k + 65k) = about 1.78M, so 1.3M is a floor to be reset on Dec 10
- * from the first real proof run (owner item U6). The Forge variable LLM_DAILY_TOKENS_PER_INSTALL still
+ * Daily token cap per install, given to the kit as `init({ dailyTokens })` (design 2.8):
+ * 1.2 x (2 proof runs + one 40-question draft + record runs + 10 judgeChange calls).
+ * Measured on cg26-build, Dec 4: a proof run is 272k tokens (156 calls, $0.17); a 40-question draft plus two
+ * 10-row record runs is 274k; a judgeChange call is about 1.1k. 1.2 x (544k + 274k + 11k) = about 1.0M, so
+ * 1.3M covers a judge's day with room for a retry. The Forge variable LLM_DAILY_TOKENS_PER_INSTALL still
  * overrides it without a new build.
  */
 export const PROVISIONAL_DAILY_TOKENS = 1_300_000;
