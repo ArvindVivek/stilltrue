@@ -305,7 +305,7 @@ Report it as, for example: "gate: 214/214 tests, typecheck 0 errors, lint 0, bui
 ### 6.3 Site acceptance (from the design of record. Run on site 1, then on the fresh site)
 M1 (Dec 4):
 1. Load sample data in under 3 minutes. Remove leaves 0 seeded objects.
-2. Setup index counts match (12 pages, 61 sections, 30 tickets).
+2. Setup index counts match (13 pages, 86 sections, 30 tickets: the 12 policy pages plus the space homepage note).
 3. 40-row TSV import on the Globex issue. The 300-row CSV unit test passes.
 4. The draft job shows progress and never times out.
 5. At least 8 of 10 abstain. MFA is Policy only. At least 1 claim is dropped.

@@ -52,7 +52,7 @@ Time: about 2 minutes.
 1. In Jira, click **Apps**, then **StillTrue**. The StillTrue page opens with four tabs: **Reviews**, **Changes**, **Proof run** and **Setup**.
 2. Click the **Setup** tab.
 3. Under **Sample data**, click **Load sample data**. A progress bar shows the steps. Wait until it finishes.
-4. Click **Setup** again if the page does not refresh. Under **Index** you should read a line such as "Indexed 12 pages (61 sections) and 30 tickets, 2 min ago." If it says "Nothing is indexed yet.", click **Re-index** and wait for the bar to finish.
+4. Click **Setup** again if the page does not refresh. Under **Index** you should read a line such as "Indexed 13 pages (86 sections) and 30 tickets, 2 min ago." If it says "Nothing is indexed yet.", click **Re-index** and wait for the bar to finish.
 
 What this creates. Everything is marked with a **Sample data** label:
 - A Confluence space "Northwind Cloud Security" (key `NWSEC`) with 12 policy pages, such as "Encryption Policy" and "Access Control Policy".
@@ -139,10 +139,10 @@ Nothing is cleared silently. Every result judged **Wording only** stays on this 
 
 Time: about 2 minutes. Some sent answers rest on finished Jira work as well as on a policy page.
 
-1. In Jira, open the project **Northwind Security** and the ticket **SEC-412** "Pen-test: fix critical finding in auth service". Its status is **Done**.
+1. In Jira, open the project **Northwind Security** and the ticket "Pen-test: fix critical finding in auth service" (search for "Pen-test"). Its status is **Done**. Its key depends on your site, for example SEC-20; the steps below call it SEC-20.
 2. Change the status from **Done** to **In Progress**.
-3. Go to **Apps**, **StillTrue**, **Changes**, and click **Check now** (or wait a few minutes).
-4. Under **At risk** a new card appears for SEC-412. The answers about penetration testing, for Globex and for Initech, show **Needs review** with the reason "SEC-412 was reopened."
+3. Go to **Apps**, **StillTrue**, **Changes**. The card usually appears within a minute; if not, click **Check now**.
+4. Under **At risk** a new card appears for SEC-20. The answers about penetration testing, for Globex and for Initech, show **Needs review** with the reason "SEC-20 was reopened." The follow-up task has no suggested answer, because a reopened ticket gives no new text to rewrite the answer from.
 5. On the Globex issue, the pen-test answer in the list now shows **Needs review**.
 
 No AI is used for this check. A ticket that was Done and is not Done now always needs review.

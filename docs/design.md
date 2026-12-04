@@ -81,7 +81,7 @@ Ledger table, one row per review: customer, issue key, status of the issue, answ
 
 #### D. Changes tab
 Three parts, top to bottom:
-1. **Check for changes**, one line at the top: "Last checked 11:02 (hourly): 12 pages and 30 tickets. [Check now]". Check now runs the same detect function as events and the sweep, as a job with progress (the progress card sits right under the strip, above the lists), and ends with "Check finished. The lists below are up to date."
+1. **Check for changes**, one line at the top: "Last checked 11:02 (hourly): 13 pages and 30 tickets. [Check now]". Check now runs the same detect function as events and the sweep, as a job with progress (the progress card sits right under the strip, above the lists), and ends with "Check finished. The lists below are up to date."
 2. **At risk** (default), with a count beside the heading ("1 change affects 2 sent answers."): one card per change event. "Encryption Policy changed on {date, time}. Found by: page edit event, 2 min after the edit." Under it, one line per affected sent answer: customer, question, verdict, reason, Jira task link. Buttons: [See the change] (section diff, old and new side by side, changed words marked) and [Mark resolved].
 3. **Checked, wording only**: changes the meaning check judged cosmetic. Each shows the diff, the reason ("Punctuation changed. The meaning is the same.") and [Reopen], which sets Needs review and opens the task. Nothing is ever cleared silently; this list is the proof.
 
@@ -108,7 +108,7 @@ Stated limit at the foot of this tab, in small text: "StillTrue checks the pages
 #### F. Setup tab
 - Policy space(s) picker and security project picker (with "Done" status category explained: "We count a ticket as finished work when Jira marks it Done.").
 - Expert mapping ("Who to ask"): topic keyword → Jira user (e.g., "encryption" → security lead). Default: the security project's lead. The person is chosen with a people picker: type a name, and Jira's user search (run as the viewer, through the `searchUsers` resolver) lists up to 8 people as an initials badge and a name. The screen shows names and stores account ids; an account id is never shown. A person Jira no longer knows reads "Person not found". While a search runs the list shows skeleton rows; a failed search is one line with [Try again]; no match reads "No one found with that name." Avatar pictures are left out (they would need an image permission in the manifest).
-- Index status: "Indexed 12 pages (61 sections) and 30 tickets, 2 min ago." [Re-index], with one line on what the index is: "The index is StillTrue's copy of your policy pages and finished tickets. Re-index after you change the spaces or the project above."
+- Index status: "Indexed 13 pages (86 sections) and 30 tickets, 2 min ago." [Re-index], with one line on what the index is: "The index is StillTrue's copy of your policy pages and finished tickets. Re-index after you change the spaces or the project above."
 - A job started here (Re-index, sample data) shows its progress, or its one-line failure with [Try again], inside the section that started it.
 - Sample data: [Load sample data] / [Remove sample data], with what it creates.
 - AI: provider shown in plain words ("Drafts are written by Anthropic's Claude" or "by Atlassian's built-in AI"). Today's usage via kit `LimitsLine`.
@@ -552,9 +552,9 @@ Failure (any `ok:false`) → `needs_review` with reason "Could not check automat
 
 **suggestFix**
 ```
-System: Rewrite the answer so it matches the new source text exactly. Keep it short and in the same style.
+System: Rewrite the answer so it agrees with the new source text. Change only the parts the new text contradicts or no longer supports, and keep every other part of the answer as it was. Keep it short and in the same style.
 Do not add anything the new text does not say.
-User: <answer>{old}</answer><source_new>{new text of the changed sections}</source_new>
+User: <answer>{old}</answer><source_new>{new text of the changed sections this answer cites; an answer whose cited sections did not change gets no suggestion}</source_new>
 Schema: { "type":"object","additionalProperties":false,"properties":{"answer":{"type":"string","maxLength":800}},"required":["answer"] }
 ```
 Failure → the task says "No suggestion; please write the new answer."
