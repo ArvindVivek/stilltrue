@@ -4,7 +4,7 @@
 Each paragraph is one scene, and the film stretches each scene to fit your recording, so there is no clock to chase.
 The hero lands by 0:30: one policy edit becomes "2 sent answers may no longer be true. Sent to Globex and Initech", plus the task for Globex.
 Everything the film leaves out (the whole-page check, wording-only results with Reopen, a reopened ticket, the export
-record, Rovo and MCP) is in `docs/judge-guide.md`, "What the film leaves out".
+record, Rovo) is in `docs/judge-guide.md`, "What the film leaves out".
 
 ## How to record
 

@@ -310,7 +310,7 @@ const pagePath = (id: string): string => `/wiki/api/v2/pages/${encodeURIComponen
  *
  * Permissions: our rows live in Forge SQL, which has no per-user check, so the action asks the product instead. A sent
  * answer is shown only if the caller can open its deal issue, and a source only if the caller can open that page or
- * ticket, using `asUser`. If Forge gives a Rovo action no user context (for example over MCP), every check fails and
+ * ticket, using `asUser`. If Forge gives a Rovo action no user context, every check fails and
  * the agent sees nothing: that is the safe direction, and the spike must confirm `asUser` works in a Rovo action.
  */
 export async function rovoActions(payload: unknown, context: unknown): Promise<unknown> {

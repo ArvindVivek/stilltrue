@@ -35,7 +35,7 @@ Built for Atlassian Codegeist 2026, in the Apps for Business Teams category.
 - [ ] Marketplace listing submitted, Dec 5
 - [ ] M2: change watch (ticket events, hourly sweep, Check now), meaning check, wording-only list, one task per customer, Dec 9
 - [ ] Proof run, Dec 10
-- [ ] Rovo agent and MCP tool, Dec 11
+- [ ] Rovo agent, Dec 11
 - [ ] Fresh-site install from the judge guide, Dec 12 to 13
 - [ ] Video, Dec 15 to 19
 - [ ] Devpost submission, Dec 20 to 21

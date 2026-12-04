@@ -91,7 +91,7 @@
 manifest.yml                       WP-00 (Main)
 package.json, tsconfig.json, tsconfig.ui.json, eslint.config.js, vitest.config.ts   WP-00
 scripts/sync-kit.mjs               WP-00   copies the kit at tag into src/kit/
-scripts/set-app-id.mjs             WP-00   rewrites app.id (listed|judge) and strips rovo:mcp for listed if S5 says so
+scripts/set-app-id.mjs             WP-00   rewrites app.id (listed|judge)
 src/kit/**                         synced, read-only
 src/contracts.ts                   WP-00   shared types below
 src/index.ts                       WP-00   handler exports (wires everything)
@@ -251,7 +251,7 @@ Model tiers: **fable** only for showpiece taste work. **opus** (high effort) for
 | WP-12 | Change watch: trigger parsing, `detect`, the number and limiting-word rule, sweep and Check now, delay logging, `M2_ENABLED` | `src/watch/detect.ts`, `src/watch/rules.ts`, `src/watch/triggers.ts`, `src/watch/sweep.ts`, tests | Design 2.5 (paste all 10 steps), WP-02 matcher, WP-06 `judgeChange`, WP-13 `createFollowups` (stub signature), S6 payload shapes | opus | `npx vitest run test/watch`. Pass bar: 24 scripted changes on fixtures give the expected verdicts with recorded judge responses. The same change found by event and by sweep gives 1 change event. A reopen gives `needs_review` with no model call. `rules.ts` upgrades "AES-256" to "AES-128" and "all" to "all except". A failed judge call gives `needs_review` | WP-02, WP-06, WP-01 | Dec 6 to 7 |
 | WP-13 | One follow-up task per (change event, customer review) with ADF body and suggestFix | `src/tasks/followup.ts`, `src/tasks/adf.ts`, tests | Design 2.6 (paste). Insert-first locking with `st_review_task`. Jira `POST /rest/api/3/issue`, `POST /rest/api/3/issueLink` | sonnet | `npx vitest run test/tasks`. Pass bar: running twice gives 1 task per review. A failed create deletes the lock row and the step retries. ADF snapshot test | WP-12 stub, WP-06 | Dec 8 |
 | WP-14 | Proof run: draft set and change set through the real pipeline on in-memory copies, rule-only baselines, delay stats, cost, receipt rows, 2 a day | `src/proof/proofRun.ts`, `src/proof/baselines.ts`, tests | Design 1 screen E, design 4 eval harness. Kit `runEval`, `lastEval`, `canRerun` (2 runs per set per day; start only when both sets can rerun; no app counter). Contract `ProofView`. Record the run's real token total for the cap (U6) | opus | `npx vitest run test/proof`. Pass bar: with recorded responses, `ProofView` counts match the hand-computed expected file. The third run in a day is refused with no AI call (kit `canRerun` faked false for one set). Baselines give flag-any = 18/18 real and 6/6 cosmetic flagged, and cited-only = 14/18 real | WP-07, WP-12 | Dec 10 |
-| WP-15 | Rovo actions `can_we_say` and `promises_at_risk` (code only), agent prompt, MCP exposure | `src/rovo/actions.ts`, `prompts/can-we-say.md`, tests | Design 2.7 Rovo section. Manifest keys from WP-00 | sonnet | `npx vitest run test/rovo`. On site (owner unlock): `promises_at_risk("Globex")` over MCP returns 2 items, and the Rovo agent leads with "Careful:" | WP-12 | Dec 11 |
+| WP-15 | Rovo actions `can_we_say` and `promises_at_risk` (code only), agent prompt (MCP exposure cut 2026-12-04, see STATUS "Live bring-up") | `src/rovo/actions.ts`, `prompts/can-we-say.md`, tests | Design 2.7 Rovo section. Manifest keys from WP-00 | sonnet | `npx vitest run test/rovo`. On site (owner unlock): the Rovo agent leads with "Careful:" | WP-12 | Dec 11 |
 | WP-16 | Hero screens: the at-risk alert on the panel, the Changes tab (At risk, Checked wording only with Reopen, Check now), the diff view, the Proof run receipt | `static/ui/src/hero/AtRiskAlert.tsx`, `static/ui/src/hero/ChangesTab.tsx`, `static/ui/src/hero/DiffView.tsx`, `static/ui/src/hero/ProofRunTab.tsx`, `test/ui/hero/**` | Design 1 hero copy, screens D and E, accent and ledger and receipt layout, contracts 3.2 and 3.5. Atlaskit tokens only | **fable** | `npm run build` and `npx vitest run test/ui/hero`. Screenshots in light and dark on site 1 judged by Main: text readable on the actual background, no layout jump while loading | WP-10, WP-09 | Dec 8 to 9 |
 | WP-17 | Legal and support pages, listing copy, captions, Privacy and Security answers | `docs/privacy.md`, `docs/terms.md`, `docs/support.md`, `docs/distribution.md`, `listing/listing.md`, `listing/captions.md` | Design 3 (paste), disclosure 2.9 | sonnet | Main reviews. Every listing field is filled. Every scope has a reason. No "secure", "private", "never leaves", "first" or "only" (`grep` returns 0) | WP-00 | Dec 3 |
 | WP-18 | Judge guide (section 8 outline) | `docs/judge-guide.md` | Section 8 below | sonnet | Main follows it on a fresh site (Dec 12) without help | WP-15 | Dec 11 to 12 |
@@ -321,9 +321,9 @@ M2 (Dec 14):
 12. The added "Exceptions" section is flagged. A typo fix lands in "Checked, wording only" with Reopen.
 13. Reopening SEC-412 sets Needs review.
 14. Exactly one task per review. Repeating the change gives no duplicates.
-15. `promises_at_risk("Globex")` works over MCP. The Rovo agent leads with the warning.
+15. The Rovo agent leads with the warning. (MCP was cut on 2026-12-04: it read the empty Confluence install.)
 16. The proof run works and refuses a third run that day.
-17. A clean-site run from the judge guide works, including the MCP toggle.
+17. A clean-site run from the judge guide works.
 
 ---
 
@@ -364,7 +364,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 8. **Reopen finished work**: move SEC-412 back to In Progress. The answer that relied on it turns Needs review.
 9. **Draft a questionnaire** (optional, 1 minute): paste `seed/questionnaire.tsv` (linked) on DEAL-1 or a new issue. See Supported, Policy only, No evidence.
 10. **Proof run**: Changes → Proof run → Run the proof (2 a day). How to read the receipt.
-11. **Ask Rovo**: "Can we say we encrypt backups?". The **MCP** steps (optional): the admin toggle path, the endpoint, the tool name.
+11. **Ask Rovo**: "Can we say we encrypt backups?".
 12. **What is sent to Anthropic**: the disclosure, word for word.
 13. **Limits**: daily sample limit, uncited pages are not watched, events may take a few minutes.
 14. **Remove sample data** and uninstall.
@@ -383,7 +383,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 | U6 | Set Forge variables (each app ID, each environment) | `forge variables set --encrypt ANTHROPIC_API_KEY <key> -e production` · `forge variables set LLM_DAILY_TOKENS_PER_INSTALL <measured value> -e production` (1300000 provisionally on Dec 4; reset on Dec 10 to 1.2 × (2 measured proof runs + one measured draft + one record + 10 judgeChange), arithmetic in `src/config.ts`) · `forge variables set M2_ENABLED false -e production` (true after Dec 13) · `forge variables set LLM_PROVIDER claude -e production` | Dec 4 |
 | U7 | Deploy and install | `forge deploy -e production` · site 1: `forge install --demo-site -e production` (cannot be combined with `--site`) · site 2: `forge install --site <site>.atlassian.net --product jira -e production` · `forge install --site <site>.atlassian.net --product confluence -e production` | Dec 4, Dec 12 |
 | U8 | Judge install link | developer.atlassian.com/console → StillTrue (judges) → Distribution → Sharing → copy the install link | Dec 12 |
-| U9 | MCP toggle on each site | admin.atlassian.com → Apps → Connected apps (Rovo MCP) → allow StillTrue | Dec 1 (S4), Dec 12 |
+| U9 | MCP toggle on each site (cut 2026-12-04, no longer needed) | none | none |
 | U10 | Marketplace partner profile on a private-domain email | marketplace.atlassian.com/manage/vendors/create | Dec 1 |
 | U11 | Support mailbox | owner's choice of address | Dec 3 |
 | U12 | Submit the listing (listed ID) and screenshot the review ticket | marketplace.atlassian.com/manage → Create new app → select the Forge app | Dec 5 (Dec 12 latest) |
@@ -401,7 +401,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 0. WP-23's stretch line "This page was edited N times since you sent this".
 1. `answer_with_evidence` Rovo action.
 2. "Sent before" consistency hint (a stretch goal, never started before Dec 11).
-3. MCP exposure (it stays in the video as recorded only if S4 passed).
+3. MCP exposure (cut on 2026-12-04).
 4. Rovo agent "Can we say…?". (Planning cut order: StillTrue's Rovo and MCP go second, after Same Cause.)
 5. `suggestFix` (the task says "please write the new answer").
 6. The Reviews tab list (the panel is enough).
@@ -426,7 +426,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 | Weak retrieval on real policies | Medium | Drafts abstain too often | Synonyms, model pick, the proof run shows the truth. Drafting is not our main claim | WP-05 |
 | Outside AI call worries judges or Marketplace review | Medium | Listing questions | Full disclosure, scope reasons, the forge-llm switch built and tested | WP-17 |
 | Sonnet 5.5 thinking eats output tokens, so judge output is truncated | Medium | `invalid_output` | Max output tokens 2,500, effort medium. A failure gives needs_review | WP-06 |
-| `rovo:mcp` Preview not allowed on the listed app (Q13) | Medium | Listed and judge copies differ | `set-app-id.mjs` strips it for listed. The submission says so | Main |
+| `rovo:mcp` Preview not allowed on the listed app (Q13) | Medium | Listed and judge copies differ | Closed 2026-12-04: `rovo:mcp` is cut from both copies | Main |
 | Seed question licensing | Low | Takedown | MVSP CC0, VSAQ Apache-2.0 with NOTICE, no CAIQ | WP-11 |
 | Vouch or Questionnaire Drafter draft better | High | Drafting looks average | Drafting under 40 seconds in the video. Never compare. Our join is the claim | Main |
 | Overlap with our other entries | Low | Portfolio "substantially different" rule | Pair table (design 6), Main's pair check Dec 11 | Main |

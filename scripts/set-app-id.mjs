@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Rewrites only `app.id` in manifest.yml for the listed app or the judge copy (design 2.9: both are
 // built from the same commit). IDs come from app-ids.json at the repo root, written by the owner after
-// `forge register` (build-plan U4):  { "listed": "ari:cloud:ecosystem::app/...", "judge": "...", "stripMcpForListed": true }
-// With "stripMcpForListed" (spike S5 / Q13), the listed copy drops the `rovo:mcp` module block.
+// `forge register` (build-plan U4):  { "listed": "ari:cloud:ecosystem::app/...", "judge": "..." }
 // Usage: node scripts/set-app-id.mjs listed|judge [--manifest <path>] [--ids <path>]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -15,16 +14,6 @@ export function setAppId(manifest, id) {
   const re = /^(\s*id:\s*)ari:cloud:ecosystem::app\/[^\s#]+/m;
   if (!re.test(manifest)) throw new Error('manifest.yml has no app.id line');
   return manifest.replace(re, `$1${id}`);
-}
-
-/** Removes the `rovo:mcp:` block under modules (two-space indented key through the next key at that depth). */
-export function stripMcp(manifest) {
-  const lines = manifest.split('\n');
-  const start = lines.findIndex((l) => /^ {2}rovo:mcp:/.test(l));
-  if (start < 0) return manifest;
-  let end = start + 1;
-  while (end < lines.length && (/^ {4,}/.test(lines[end]) || lines[end].trim() === '')) end++;
-  return [...lines.slice(0, start), ...lines.slice(end)].join('\n');
 }
 
 function arg(name) {
@@ -41,8 +30,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const manifestPath = resolve(arg('--manifest') ?? resolve(root, 'manifest.yml'));
   const idsPath = resolve(arg('--ids') ?? resolve(root, 'app-ids.json'));
   const ids = JSON.parse(readFileSync(idsPath, 'utf8'));
-  let out = setAppId(readFileSync(manifestPath, 'utf8'), ids[which]);
-  if (which === 'listed' && ids.stripMcpForListed) out = stripMcp(out);
-  writeFileSync(manifestPath, out);
-  console.log(`manifest.yml app.id set for ${which}${which === 'listed' && ids.stripMcpForListed ? ' (rovo:mcp removed)' : ''}`);
+  writeFileSync(manifestPath, setAppId(readFileSync(manifestPath, 'utf8'), ids[which]));
+  console.log(`manifest.yml app.id set for ${which}`);
 }

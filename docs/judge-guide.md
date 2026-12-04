@@ -41,7 +41,7 @@ The demo film is under 3 minutes, so it shows the hero, recording answers alread
 - **A harmless edit is never hidden** (section 7): a typo fix is judged "Wording only", stays on the Changes tab with its diff, and anyone can reopen it.
 - **Finished Jira work counts as proof** (section 8): reopening the ticket that proved a fix flags the answer that relied on it.
 - **Every export is a record** (section 9, step 8): exporting a drafted review records what that customer was sent, so the next policy change finds them too.
-- **Other AI agents can ask** (section 11): the Rovo agent and the MCP tool say what is at risk before an agent answers.
+- **Other AI agents can ask** (section 11): the Rovo agent says what is at risk before an agent answers.
 
 ## 2. Install
 
@@ -203,24 +203,13 @@ Time: about 2 minutes. Rovo is Atlassian's AI assistant. A developer site may no
 4. If you did step 5, the reply starts with "Careful:" and says how many matching sent answers may no longer be true, names the changed page, and lists the customers and what each was sent. It answers from StillTrue's record alone. If nothing matches, it says so and does not guess.
 5. You can also ask: `Which sent answers may no longer be true?` or `Is anything we told Globex no longer true?`
 
-**Over MCP (optional)**
-
-MCP is a standard way for other AI tools, such as Claude Code, to call an app's tools.
-
-1. As a site admin, open admin.atlassian.com, pick your site, then **Connected apps**. StillTrue has a row for Jira and one for Confluence. For each one, click **View app details**, find **Expose tools to MCP-compatible apps** under Tools, and click **Enable tools**.
-2. The endpoint for the judge copy is `https://mcp.atlassian.com/forge/<app ID>`. The app ID is `<judge app ID>`.
-3. Connect your MCP client to that endpoint and sign in when asked. The sign-in page names your site; click **Accept**. For Claude Code: `claude mcp add --transport http stilltrue https://mcp.atlassian.com/forge/<app ID>`.
-4. The tools are `promises-at-risk` (optional input: a customer name) and `can-we-say` (input: the claim). Ask: "Is anything we told Globex no longer true?"
-
-TODO(Main): steps 1 to 3 are proven (S5, docs/STATUS.md), but the endpoint reads the Confluence installation's data, which is empty, so step 4 answers "nothing found". Fix that or drop this section before judges see it.
-
 ## 12. What is sent to Anthropic
 
 This is the text shown at the bottom of the **Setup** tab, under **AI**:
 
 > When you press Draft, StillTrue sends each question and the text of up to 6 matching policy sections and Jira tickets to Anthropic's Claude API to write and check the draft. When a cited page changes, it sends the answer you sent, its claims, and the old and new text of the changed sections, to judge whether the answer may be affected. It does not send customer names, user names, email addresses or attachments. Anthropic's commercial terms apply.
 
-The line above it says which AI writes the drafts and how much AI the site has used today. The Rovo agent and the MCP tools make no AI call of their own in StillTrue.
+The line above it says which AI writes the drafts and how much AI the site has used today. The Rovo agent makes no AI call of their own in StillTrue.
 
 ## 13. Limits
 

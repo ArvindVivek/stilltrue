@@ -21,7 +21,7 @@ Product, UX and architecture for StillTrue. The design of record is `codegeist-2
 1. **Issue panel "StillTrue"** (`jira:issuePanel`) on the deal's review issue. The hero lives here.
 2. **App page "StillTrue"** (`jira:globalPage`) with four tabs: Reviews, Changes, Proof run, Setup.
 
-Plus two Rovo surfaces with no UI of our own: the "Can we say…?" agent and the `promises_at_risk` MCP tool.
+Plus one Rovo surface with no UI of our own: the "Can we say…?" agent. (The `promises_at_risk` MCP tool was cut on 2026-12-04: outside MCP reads the empty Confluence install.)
 
 ### Visual identity (must differ from Day Zero, Closeout, Same Cause)
 - **Accent:** rust `#7C2D12` (light) / `#E8946A` (dark), used only for the primary button, the selected tab and links. Teal was dropped on 2026-11-28 because our old `#0B6E6E` was almost the same as Day Zero's `#0F766E`. The first light rust `#9A3412` failed the WP-00 check: it sat 11.4 Lab units from `text-danger` `#AE2E24`, so it was darkened to `#7C2D12` (20.7 from `text-danger`, 21.7 from `text-warning`). Measured contrast against the real `@atlaskit/tokens` 20.15.0 values (pinned by `test/brand.test.ts`): `#7C2D12` on `surface` `#FFFFFF` 9.37:1 and on `surface-sunken` `#F8F8F8` 8.82:1; white button text 9.37:1; `#E8946A` on the dark `surface` `#1F1F21` 6.95:1 and on `surface-sunken` `#18191A` 7.44:1, with `#1F1F21` button text 6.95:1. All pass 4.5:1.
@@ -231,9 +231,6 @@ modules:
       description: List sent answers that may no longer be true, optionally for one customer.
       inputs:
         customer: { title: Customer, type: string, required: false, description: Customer name }
-  rovo:mcp:            # Preview; spike Q13 decides whether the listed copy declares it
-    - key: stilltrue-mcp
-      actions: [promises-at-risk, can-we-say]
 
 resources:
   - key: ui
@@ -601,7 +598,7 @@ Customer names: the `judgeChange` prompt above contains no customer field; the b
 | Judge | `JUDGE_APP_ID` (registered as "StillTrue (judges)") | Unlisted; developer console → Distribution → Sharing install link | Judges via the link in the submission |
 
 - Atlassian's guidance for listed apps: "copy the app's code, create a new, unlicensed version of the app, and share this version via installation link." A listed app cannot be shared by link.
-- Both are built from the same commit. `scripts/set-app-id.mjs listed|judge` rewrites only `app.id` in `manifest.yml` (and `rovo:mcp` if spike Q13 says the listed copy cannot declare it). The deploy log records the commit hash for both.
+- Both are built from the same commit. `scripts/set-app-id.mjs listed|judge` rewrites only `app.id` in `manifest.yml`. The deploy log records the commit hash for both.
 - Marketplace review takes "10-15 business days": Dec 5 submit → about Dec 19 to 26. Plan for "submitted, in review" at the deadline. Dec 12 is the last acceptable submit date.
 
 ### Two listing versions

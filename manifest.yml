@@ -91,12 +91,6 @@ modules:
           type: string
           required: false
           description: Customer name
-  rovo:mcp: # Preview; spike Q13 decides whether the listed copy declares it (set-app-id.mjs strips it)
-    - key: stilltrue-mcp
-      name: StillTrue
-      tools:
-        - promises-at-risk
-        - can-we-say
   function:
     - key: resolver
       handler: index.resolver

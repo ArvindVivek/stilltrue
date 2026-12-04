@@ -36,7 +36,7 @@ Apps for Business Teams
 
 ### Other bonuses
 Only claim one if the rules page lists a matching bonus and we meet it in full. Main checks this on Dec 20 against the planning repo's rules notes.
-- Rovo / MCP use: we use `rovo:agent`, two actions, and `rovo:mcp` (Preview). Claim this only if such a bonus exists.
+- Rovo use: we use `rovo:agent` and two actions. Claim this only if such a bonus exists.
 
 ## Links
 | Field | Value |
@@ -60,7 +60,7 @@ StillTrue lives on the deal's Jira review issue. It does four things:
 3. **Remembers who was told what, including answers you already sent.** When you export, StillTrue records each answer sent: to which customer, on which date, and the exact state of every source it relied on. Answers sent before StillTrue, from a spreadsheet or another tool, can be pasted in with the customer and the date; StillTrue suggests the policy page or ticket behind each one, a person confirms it, and those answers are watched from that day on.
 4. **Tells you who to call when a source changes.** When a cited policy page is edited, StillTrue checks the whole page, not just the cited sentence. It also notices when a ticket used as proof is reopened. It judges whether each sent answer may be affected: Wording only, Needs review, or No longer true. It leans to Needs review, and it never hides a result. Then it shows exactly which customers were sent the affected answers, and opens one Jira task per customer with the old answer, the new text and a suggested correction.
 
-Other agents can ask too. The `promises_at_risk` MCP tool and the "Can we say…?" Rovo agent answer from the record of what was actually sent, and they lead with anything at risk.
+Rovo can ask too. The "Can we say…?" Rovo agent answers from the record of what was actually sent, and they lead with anything at risk.
 
 Judges can test it on their own site. One button loads a sample company. The **Proof run** page drafts 40 questions (10 with no answer in the sources) and replays 24 scripted policy and ticket changes. It shows every case, pass or fail, and how two simpler checks would have done.
 
@@ -70,9 +70,9 @@ Judges can test it on their own site. One button loads a sample company. The **P
   - Forge SQL for the records;
   - Forge storage for counters;
   - async event queues for long jobs;
-  - Confluence page and Jira issue triggers;
-  - an hourly scheduled sweep;
-  - a Rovo agent, Rovo actions, and `rovo:mcp`.
+  - a Jira issue trigger;
+  - an hourly scheduled sweep (it also finds Confluence page edits);
+  - a Rovo agent and Rovo actions.
 - **One index serves two jobs:** retrieval and the change watch. Policy pages are split into sections by heading. Each section is stored with a fingerprint. Security tickets are stored with their status. Drafting searches this index. The change watch compares against it.
 - **Drafting runs in three AI steps:** pick sources, draft with a claim-to-citation map, then check each claim against its cited text. The status (Supported, Policy only, No evidence) is computed in code from the kept claims. Whether a source counts as Policy or Done work is decided by its type in code, never by the model.
 - **The change watch has three entry points.** Page and issue events, the hourly sweep and a Check now button all call the same detect function, keyed so the same change is never counted twice. Events can arrive late, so the sweep is the safety net. Detect re-splits the whole page, matches old sections to new ones by heading, then by paragraph overlap, and sends every changed section to the meaning check. A rule in code overrides "wording only" whenever a number, a date or a limiting word like "except" or "not" changes. A reopened ticket is handled by code alone, with no AI call.

@@ -72,9 +72,11 @@ Still open:
     The Rovo agent (S4) found 3 for the same claim from the Jira store. Pass Muster saw the same thing.
   - Both switches are back off; the 5 test grants ("S5 MCP check") were removed from the account, and the tokens
     were revoked (401 `invalid_token` after).
-  - Open decision (team-lead): Pass Muster fixed this with `app.compatibility`, which StillTrue rejected (a paid-only
-    Marketplace listing, and it can't be removed). Until then the MCP steps can't show real answers to judges.
-- Checks that need a second, non-admin user (per-user access in Rovo, MCP and the panel): no such user exists.
+  - Decided 2026-12-04: MCP is cut. The only known fix is `app.compatibility` (one installation across both
+    products, as Pass Muster did), which StillTrue rejected (no free listings, and it can't be removed). The
+    `rovo:mcp` module and every MCP claim are gone from the manifest, README, judge guide, submission form and video
+    script; the Rovo agent and its two actions stay.
+- Checks that need a second, non-admin user (per-user access in Rovo and the panel): no such user exists.
 - Page edits are found only by Check now and the hourly check. Forge SQL is per product install, so the Confluence
   page trigger saw an empty database; it was removed (2026-12-04). `app.compatibility` is not adopted (no free listings,
   cannot be removed). The Confluence install must stay: with it uninstalled, the Jira install's asApp
@@ -183,7 +185,7 @@ Remaining kit issues (reported, not edited):
 ## Waiting on a site or account
 Done on 2026-12-04 (see the live section at the top): `forge lint`, `forge register` for both app ids, the measured
 proof run (U6), and the Setup people picker.
-- Rovo and MCP user context: per-user checks use `asUser` and fail closed. Needs Rovo on the site and a second user.
+- Rovo user context: per-user checks use `asUser` and fail closed. Needs Rovo on the site and a second user.
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
