@@ -1,6 +1,7 @@
 // WP-09: every resolver key is registered, permission checks hold, and the screens' data builds from repo rows.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { NULL_RESULT, type PanelData, type ResolverKey as ContractKey } from '../../src/contracts';
+import type { PanelData, ResolverKey as ContractKey } from '../../src/contracts';
+import { unwrapResult } from '../../src/kit/envelope';
 import * as repo from '../../src/db/repo';
 import { DRAFT_JOB, registerDraftJob } from '../../src/draft/pipeline';
 import { setPlatform, type HttpResponse, type RequestOptions } from '../../src/platform';
@@ -80,7 +81,9 @@ let p: TestPlatform;
 let kitFake: FakeKit;
 const resolver = new FakeResolver();
 registerResolvers(resolver as never);
-const call = (key: string, payload: unknown = {}, accountId = 'acc-1'): Promise<unknown> => resolver.defs.get(key)!({ payload, context: { accountId } });
+// Every key is defined through the kit's defineResolver, so its raw reply is the envelope the UI unwraps.
+const raw = (key: string, payload: unknown = {}, accountId = 'acc-1'): Promise<unknown> => resolver.defs.get(key)!({ payload, context: { accountId } });
+const call = async (key: string, payload: unknown = {}, accountId = 'acc-1'): Promise<unknown> => unwrapResult(await raw(key, payload, accountId));
 
 const SETUP = { spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL', expertMap: [{ keyword: 'encryption', accountId: 'acc-sam' }] };
 
@@ -590,7 +593,8 @@ describe('changes', () => {
     expect(await call('startProofRun')).toEqual({ jobId: 'job-proof' });
     vi.mocked(startProofRun).mockResolvedValue({ refused: 'daily_limit' });
     expect(await call('startProofRun')).toEqual({ refused: 'daily_limit' });
-    // Forge delivers a bare null as {} (cg26-build), so "no run yet" travels as NULL_RESULT.
-    expect(await call('getProofRun')).toEqual(NULL_RESULT);
+    // Forge delivers a bare null as {} (cg26-build), so "no run yet" travels inside the kit envelope.
+    expect(await raw('getProofRun')).toEqual({ __kitResult: 1, value: null });
+    expect(await call('getProofRun')).toBeNull();
   });
 });

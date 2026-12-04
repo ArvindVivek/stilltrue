@@ -16,6 +16,7 @@ import { statusFromSourceKinds } from '../draft/status';
 import { pickSources } from '../ai/calls';
 import { sentAnswerId, writeSentRecord } from '../export/export';
 import { parseRecorded, parseSentDate, rowProblem } from '../import/sent';
+import { defineResolver } from '../kit';
 import { kit, ownedBy, type JobStep, type JobStepContext } from '../kitAdapter';
 import { platform } from '../platform';
 
@@ -322,9 +323,12 @@ export async function saveRecordedResolver(
 
 // ---- Registration ----
 
+const accountOf = (context: unknown) => (context as { accountId?: string } | undefined)?.accountId ?? null;
+
+/** Through the kit's defineResolver, like every other key, so the UI's invokeResolver unwraps one reply shape. */
 export function registerRecordResolvers(resolver: Resolver): void {
-  resolver.define('parseRecorded', ({ payload }) => parseRecordedResolver(payload));
-  resolver.define('startRecord', ({ payload, context }) => startRecordResolver(payload, (context as { accountId?: string } | undefined)?.accountId ?? null));
-  resolver.define('getRecordProposals', ({ payload }) => getRecordProposalsResolver(payload));
-  resolver.define('saveRecorded', ({ payload, context }) => saveRecordedResolver(payload, (context as { accountId?: string } | undefined)?.accountId ?? null));
+  defineResolver(resolver, 'parseRecorded', ({ payload }) => parseRecordedResolver(payload as Parameters<typeof parseRecordedResolver>[0]));
+  defineResolver(resolver, 'startRecord', ({ payload, context }) => startRecordResolver(payload as Parameters<typeof startRecordResolver>[0], accountOf(context)));
+  defineResolver(resolver, 'getRecordProposals', ({ payload }) => getRecordProposalsResolver(payload as Parameters<typeof getRecordProposalsResolver>[0]));
+  defineResolver(resolver, 'saveRecorded', ({ payload, context }) => saveRecordedResolver(payload as Parameters<typeof saveRecordedResolver>[0], accountOf(context)));
 }

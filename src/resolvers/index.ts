@@ -3,7 +3,8 @@
 // A user who cannot view the issue gets the themed { notAvailable: true } result from getPanel; the other
 // issue-scoped keys refuse with a plain error (their result types carry no "not available" shape).
 import type Resolver from '@forge/resolver';
-import { NULL_RESULT, type ResolverMap } from '../contracts';
+import type { ResolverMap } from '../contracts';
+import { defineResolver } from '../kit';
 import { kit } from '../kitAdapter';
 import { RefusedError } from './access';
 import * as changes from './changes';
@@ -78,8 +79,7 @@ export const handlers: Handlers = {
 function guarded<K extends Key>(key: K, handler: Handler<K>) {
   return async ({ payload, context }: { payload: ResolverMap[K][0]; context: { accountId?: string } }): Promise<ResolverMap[K][1]> => {
     try {
-      const out = await handler(payload ?? ({} as ResolverMap[K][0]), context?.accountId ?? null);
-      return (out === null ? NULL_RESULT : out) as ResolverMap[K][1]; // Forge would deliver a bare null as {}
+      return await handler(payload ?? ({} as ResolverMap[K][0]), context?.accountId ?? null);
     } catch (e) {
       if (e instanceof RefusedError) throw e;
       console.error(`StillTrue: resolver ${key} failed`, e);
@@ -90,6 +90,7 @@ function guarded<K extends Key>(key: K, handler: Handler<K>) {
 
 export function registerResolvers(resolver: Resolver): void {
   for (const key of Object.keys(handlers) as Key[]) {
-    resolver.define(key, guarded(key, handlers[key] as Handler<typeof key>));
+    // defineResolver wraps the reply so a null (no proof run yet) reaches the UI as null; Forge makes a bare null {}.
+    defineResolver(resolver, key, guarded(key, handlers[key] as Handler<typeof key>) as Parameters<typeof defineResolver>[2]);
   }
 }

@@ -68,13 +68,6 @@ export interface SetupInput { spaces: string[]; projectKey: string | null; dealP
 export interface UsageView { tokensUsedToday: number; tokensPerDay: number; resetsAt: string; }
 /** Returned instead of data when the user cannot view the issue (themed "not available"). */
 export interface NotAvailable { notAvailable: true; }
-/**
- * What a resolver sends instead of null. Forge delivers a resolver's null to `invoke` as `{}` (seen on cg26-build:
- * the Proof run tab crashed reading the receipt of `{}`), so the resolver wrapper sends this and the UI's `call` turns it back into null.
- */
-export interface NullResult { nullResult: true; }
-export const NULL_RESULT: NullResult = { nullResult: true };
-export const isNullResult = (x: unknown): x is NullResult => typeof x === 'object' && x !== null && (x as NullResult).nullResult === true;
 
 export interface ResolverMap {
   getPanel: [{ issueKey: string }, PanelData | NotAvailable];
