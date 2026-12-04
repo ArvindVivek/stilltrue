@@ -4,8 +4,8 @@ StillTrue is a free app for Jira and Confluence Cloud. This page tells you how t
 
 ## Contact
 
-- Email: TODO(owner): support email address
-- Bugs and requests: TODO(owner): repository issues URL
+- Email: [arvind.vivekk@gmail.com](mailto:arvind.vivekk@gmail.com)
+- Bugs and requests: [github.com/ArvindVivek/stilltrue/issues](https://github.com/ArvindVivek/stilltrue/issues)
 
 Please include your site name (for example `yourcompany.atlassian.net`), what you did, what you expected and what happened. Do not include customer names or questionnaire answers in a message. A screenshot of the problem is enough.
 
@@ -28,7 +28,7 @@ Supported: finished (Done) Jira work backs the answer. Policy only: the answer r
 They are the verdicts on a change. Wording only: the change looks like a typo or rephrasing. It stays listed with a Reopen button. Needs review: a person must read it. No longer true: the new text contradicts the answer you sent.
 
 **How soon does StillTrue notice a change?**
-Usually within minutes of the edit. It also checks every hour, and you can press Check now.
+A reopened or edited Jira ticket is usually noticed within minutes. A Confluence page edit is found by the hourly check, or right away when you press Check now on the Changes tab.
 
 **Does it watch edits made before I recorded an answer?**
 No. StillTrue watches from the day you record an answer. Edits made between the send date and that day are not compared.
@@ -46,9 +46,10 @@ No. It shows the sources and flags changes. A person decides whether an answer s
 The change is marked Needs review. StillTrue never clears a change when the AI check fails.
 
 **How do I remove my data?**
-Delete records in the app, or uninstall StillTrue. Forge then deletes the app's storage.
+Uninstall StillTrue. Atlassian then deletes everything StillTrue stored (after a short recovery window). Remove sample data deletes the sample content at any time. See the [privacy policy](privacy.md).
 
 ## More
 
 - [Privacy policy](privacy.md)
-- [Back to the StillTrue home page](index.md)
+- [Terms of use](terms.md)
+- [StillTrue on GitHub](../README.md)

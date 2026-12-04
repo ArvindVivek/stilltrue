@@ -46,8 +46,9 @@ Only claim one if the rules page lists a matching bonus and we meet it in full. 
 | Code repository | https://github.com/[OWNER]/stilltrue (public from Dec 20) |
 | Judge guide | https://github.com/[OWNER]/stilltrue/blob/main/docs/judge-guide.md |
 | Marketplace listing | [MARKETPLACE_LISTING_URL] |
-| Privacy policy | [PAGES_URL]/privacy |
-| Support | [PAGES_URL]/support |
+| Privacy policy | https://github.com/ArvindVivek/stilltrue/blob/main/docs/privacy.md |
+| Terms of use | https://github.com/ArvindVivek/stilltrue/blob/main/docs/terms.md |
+| Support | https://github.com/ArvindVivek/stilltrue/blob/main/docs/support.md |
 
 ## What it does
 Before a company buys software, its security team sends the seller a questionnaire. The seller answers from its security policies, sends the answers, and moves on. Nobody keeps track of which customer holds which answer. When a policy changes, or a security fix is undone, no one can say which customers were told something that is no longer true. Answer libraries are re-checked once a year, and some customer contracts expect notice of a material security change within days.

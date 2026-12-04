@@ -47,6 +47,8 @@ Built for Atlassian Codegeist 2026, in the Apps for Business Teams category.
 - [docs/build-plan.md](docs/build-plan.md): the source of truth for the build (dates, work packages, gate)
 - [docs/video-script.md](docs/video-script.md): the demo video
 - [docs/submission-form.md](docs/submission-form.md): the Devpost text
+- [docs/privacy.md](docs/privacy.md), [docs/terms.md](docs/terms.md), [docs/support.md](docs/support.md): privacy policy, terms of use and support
+- [docs/distribution.md](docs/distribution.md): answers for the Forge Distribution form
 - [CLAUDE.md](CLAUDE.md): the operating manual for build sessions
 
 ## License

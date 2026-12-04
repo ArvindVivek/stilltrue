@@ -10,10 +10,11 @@ Every field of the Atlassian Marketplace listing, ready to paste. Two versions o
 - **Pricing:** Free
 - **Works with:** Jira and Confluence (Cloud)
 - **Categories:** Security and compliance, Project management (pick the closest two offered)
-- **Support email:** TODO(owner): support email address (build-plan owner item 7)
-- **Privacy policy URL:** TODO(owner): GitHub Pages URL, for example `https://<owner>.github.io/stilltrue/privacy`
-- **Support page URL:** TODO(owner): GitHub Pages URL, for example `https://<owner>.github.io/stilltrue/support`
-- **Documentation and source:** TODO(owner): `stilltrue` repository URL (`docs/site/` is the source of the policy and support pages)
+- **Support email:** arvind.vivekk@gmail.com
+- **Privacy policy URL:** https://github.com/ArvindVivek/stilltrue/blob/main/docs/privacy.md
+- **Support page URL:** https://github.com/ArvindVivek/stilltrue/blob/main/docs/support.md
+- **Terms of use URL:** https://github.com/ArvindVivek/stilltrue/blob/main/docs/terms.md
+- **Documentation and source:** https://github.com/ArvindVivek/stilltrue (`docs/privacy.md`, `docs/terms.md` and `docs/support.md` are the policy, terms and support pages; the URLs answer only once the repo is public)
 
 ## Summary
 
@@ -134,16 +135,17 @@ No data is sold. The one outside call is the one to Anthropic described above.
 
 ### Retention
 
-Records stay until the app is uninstalled. Forge then deletes the app's storage. "Remove sample data" deletes sample content at any time. For data held by Anthropic, Anthropic's commercial terms apply.
+Records stay until the app is uninstalled. Atlassian then deletes everything the app stored, after a short recovery window. "Remove sample data" deletes sample content at any time. For data held by Anthropic, Anthropic's commercial terms apply.
 
 ### Contact
 
-- Privacy policy: TODO(owner): GitHub Pages URL for `privacy`
-- Support: TODO(owner): GitHub Pages URL for `support`, and the support email address
+- Privacy policy: https://github.com/ArvindVivek/stilltrue/blob/main/docs/privacy.md
+- Support: https://github.com/ArvindVivek/stilltrue/blob/main/docs/support.md, arvind.vivekk@gmail.com
 
 ## Links
 
-- Privacy policy: TODO(owner): GitHub Pages URL for `privacy`
-- Support page: TODO(owner): GitHub Pages URL for `support`
-- Support email: TODO(owner): support email address
-- Source repository: TODO(owner): repository URL
+- Privacy policy: https://github.com/ArvindVivek/stilltrue/blob/main/docs/privacy.md
+- Terms of use: https://github.com/ArvindVivek/stilltrue/blob/main/docs/terms.md
+- Support page: https://github.com/ArvindVivek/stilltrue/blob/main/docs/support.md
+- Support email: arvind.vivekk@gmail.com
+- Source repository: https://github.com/ArvindVivek/stilltrue

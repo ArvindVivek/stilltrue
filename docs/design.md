@@ -619,7 +619,7 @@ The Dec 5 submission is the M1 build (the change watch is declared in the manife
   3. "Nothing cleared silently." Caption: "Edits judged as wording only stay listed with the diff and a Reopen button."
 - **More details:** the honest claim; how drafting works; stated limit (uncited pages); what is sent to Anthropic.
 - **Privacy & Security tab:** each scope with its reason (2.2); remote host with what is sent; data stored: Forge SQL and Forge storage in the customer's Atlassian site region; no data sold; retention: until uninstall (Forge deletes app storage).
-- **Links:** privacy policy and support page on GitHub Pages (`stilltrue` repo `docs/site/`); support email from owner item 7. Every field filled, every image captioned, no "beta" or "hackathon" in the title.
+- **Links:** privacy policy, terms and support page served from the public `stilltrue` repo (`docs/privacy.md`, `docs/terms.md`, `docs/support.md`); support email arvind.vivekk@gmail.com. Distribution form answers: `docs/distribution.md`. Every field filled, every image captioned, no "beta" or "hackathon" in the title.
 - **Pricing:** free.
 
 ### Evidence for the bonus (what the submission shows)
