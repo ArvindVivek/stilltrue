@@ -262,6 +262,25 @@ describe('createFollowups', () => {
     expect(fix[0].user).toContain(hero.change.newText);
   });
 
+  it('asks no suggestion for a reopened ticket and says to check the work instead', async () => {
+    // On cg26-build a reopen of SEC-20 gave the suggested answer "In Progress": the ticket's new status was sent as the new source text.
+    await repo.insertChangeEvent({
+      id: 'event-reopen', sourceKind: 'ticket', sourceRef: 'SEC-20', sourceVersion: '2026-12-04T01:04:00Z', detectedBy: 'event',
+      changedSections: [{ anchor: 'SEC-20', heading: 'Pen-test: fix critical finding', kind: 'edited', oldText: 'Done', newText: 'In Progress' }],
+      sourceChangedAt: '2026-12-04T01:04:00Z', detectedAt: '2026-12-04T01:04:30Z', delayMs: 30000,
+    });
+    await repo.insertImpacts([{
+      id: 'impact-r', changeEventId: 'event-reopen', sentAnswerId: `${REVIEW.reviewId}-s0`, verdict: 'needs_review',
+      reason: 'SEC-20 was reopened.', ruleUpgraded: false, suggestedAnswer: null, jiraTaskKey: null, reopenedBy: null, reopenedAt: null,
+    }]);
+    await createFollowups('event-reopen', 'SEC-20 Pen-test: fix critical finding', [{ ...REVIEW, impactIds: ['impact-r'] }]);
+    expect(kit.llmCalls.filter((c) => c.job === AI_JOB.suggestFix)).toHaveLength(0);
+    expect((await repo.listImpacts('event-reopen'))[0].suggestedAnswer).toBeNull();
+    const text = JSON.stringify(created[0].body.fields.description);
+    expect(text).toContain('The finished work this answer relies on was reopened');
+    expect(text).not.toContain('Write the new answer from the changed text above');
+  });
+
   it('skips the suggestion for a wording-only impact', async () => {
     await repo.updateImpact('impact-2', { verdict: 'wording_only' });
     await repo.updateImpact('impact-1', { verdict: 'wording_only' });

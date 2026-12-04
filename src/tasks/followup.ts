@@ -11,6 +11,8 @@ import { sectionId } from '../index/hash';
 import { platform } from '../platform';
 import { buildTaskDescription, type TaskAnswer } from './adf';
 
+type SourceKind = 'page' | 'ticket';
+
 export interface ReviewImpacts {
   reviewId: string;
   reviewIssueKey: string;
@@ -29,7 +31,7 @@ export async function createFollowups(changeEventId: string, sourceTitle: string
   const event = await getChangeEvent(changeEventId);
   for (const review of reviews) {
     if (review.impactIds.length === 0) continue;
-    const key = await followupForReview(changeEventId, sourceTitle, review, event?.sourceKind === 'page' ? event.sourceRef : null, event?.changedSections ?? []);
+    const key = await followupForReview(changeEventId, sourceTitle, review, event?.sourceKind ?? 'page', event?.sourceKind === 'page' ? event.sourceRef : null, event?.changedSections ?? []);
     if (key !== null) out[review.reviewId] = key;
   }
   return out;
@@ -42,7 +44,7 @@ export function taskSummary(count: number, customer: string, sourceTitle: string
   return summary.length <= SUMMARY_MAX_CHARS ? summary : `${summary.slice(0, SUMMARY_MAX_CHARS - 3).trimEnd()}...`;
 }
 
-async function followupForReview(changeEventId: string, sourceTitle: string, review: ReviewImpacts, pageId: string | null, changes: SectionChange[]): Promise<string | null> {
+async function followupForReview(changeEventId: string, sourceTitle: string, review: ReviewImpacts, kind: SourceKind, pageId: string | null, changes: SectionChange[]): Promise<string | null> {
   // The primary key makes this the one place that decides who creates the task. A second caller sees false and stops.
   if (!(await lockReviewTask(changeEventId, review.reviewId, PENDING_KEY))) {
     const row = await getReviewTask(changeEventId, review.reviewId);
@@ -52,7 +54,7 @@ async function followupForReview(changeEventId: string, sourceTitle: string, rev
   let impacts: ImpactRecord[];
   try {
     impacts = (await listImpacts(changeEventId)).filter((i) => review.impactIds.includes(i.id));
-    key = await createTask(sourceTitle, review, impacts, pageId, changes);
+    key = await createTask(sourceTitle, review, impacts, kind, pageId, changes);
   } catch (e) {
     // Nothing exists in Jira yet, so freeing the lock lets the retried step try again without a duplicate.
     try {
@@ -94,9 +96,9 @@ async function readReviewIssue(issueKey: string): Promise<ReviewIssue> {
   };
 }
 
-async function createTask(sourceTitle: string, review: ReviewImpacts, impacts: ImpactRecord[], pageId: string | null, changes: SectionChange[]): Promise<string> {
+async function createTask(sourceTitle: string, review: ReviewImpacts, impacts: ImpactRecord[], kind: SourceKind, pageId: string | null, changes: SectionChange[]): Promise<string> {
   const issue = await readReviewIssue(review.reviewIssueKey);
-  const answers = await loadAnswers(review, impacts, pageId, changes);
+  const answers = await loadAnswers(review, impacts, kind, pageId, changes);
   const description = buildTaskDescription({
     reviewIssueKey: review.reviewIssueKey,
     reviewUrl: issue.origin === '' ? '' : `${issue.origin}/browse/${review.reviewIssueKey}`,
@@ -129,7 +131,7 @@ async function createTask(sourceTitle: string, review: ReviewImpacts, impacts: I
 }
 
 /** One entry per affected answer, in questionnaire order, with the changed sections that answer cites. */
-async function loadAnswers(review: ReviewImpacts, impacts: ImpactRecord[], pageId: string | null, changes: SectionChange[]): Promise<TaskAnswer[]> {
+async function loadAnswers(review: ReviewImpacts, impacts: ImpactRecord[], kind: SourceKind, pageId: string | null, changes: SectionChange[]): Promise<TaskAnswer[]> {
   const sent = new Map((await getSentAnswers(impacts.map((i) => i.sentAnswerId))).map((s) => [s.id, s]));
   const questions = new Map((await listQuestions(review.reviewId)).map((q) => [q.id, q]));
   const rows: { ordinal: number; answer: TaskAnswer }[] = [];
@@ -139,11 +141,13 @@ async function loadAnswers(review: ReviewImpacts, impacts: ImpactRecord[], pageI
     const answer = await getAnswer(s.answerId);
     const question = answer ? questions.get(answer.questionId) : undefined;
     const relevant = await citedChanges(s.answerId, pageId, changes);
+    const reopened = kind === 'ticket';
     let suggested = impact.suggestedAnswer;
-    if (suggested === null) suggested = await suggest(impact, s.answerTextSent, relevant);
+    // A reopened ticket's "new text" is only its status, so a rewrite from it is nonsense (cg26-build: "In Progress").
+    if (suggested === null && !reopened) suggested = await suggest(impact, s.answerTextSent, relevant);
     rows.push({
       ordinal: question?.ordinal ?? Number.MAX_SAFE_INTEGER,
-      answer: { question: question?.text ?? 'Question', sentOn: s.sentOn, answerSent: s.answerTextSent, verdict: impact.verdict, reason: impact.reason, changes: relevant, suggested },
+      answer: { question: question?.text ?? 'Question', sentOn: s.sentOn, answerSent: s.answerTextSent, verdict: impact.verdict, reason: impact.reason, changes: relevant, suggested, reopened },
     });
   }
   return rows.sort((a, b) => a.ordinal - b.ordinal).map((r) => r.answer);
