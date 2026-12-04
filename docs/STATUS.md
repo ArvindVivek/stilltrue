@@ -5,7 +5,7 @@ Kit `v0.3.3` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Li
 `09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.4.0 (kit v0.3.3, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
 `one-atlas-jjei` (Jira and Confluence); production 2.4.0 is deployed with no installs, and its variables are the encrypted
 `ANTHROPIC_API_KEY` and `LLM_PROVIDER` (set before these deploys, so they are live); `cg26-clean` is untouched. The judge copy has
-production 2.0.0 (same two variables, set before its first deploy) and a development deploy, Distribution "Sharing with anyone"
+production 2.1.0 and development 2.1.0 (same two variables, set before its first deploy; same code as the listed app), Distribution "Sharing with anyone"
 with personal data Yes, and no installs; its link is in the private planning repo only. Gate (Dec 4, after the single-title and
 "None" cell fixes): kit check clean, 945 passed and 3 skipped in 61 test files (60 passed, 1 skipped), typecheck 0 errors, lint 0 problems, build OK;
 `forge lint`: no issues. Live on cg26-build: the global page shows "StillTrue" once (Jira's header) and the empty "None" cells are
@@ -16,7 +16,7 @@ Development 4.4.0 and production 2.4.0 (Dec 4) carry kit v0.3.3 (`JobProgress` s
 queued) and the tagline move: the global page's tagline sits left under the tabs, and the empty header row is gone
 (`AppRoot.tsx`, `Tagline` in `shared/kitUi.tsx`). Live on cg26-build: the tagline is the first line under the tabs,
 `rgb(80, 82, 88)` on white, 7.81:1 at 12 px. The waiting state was not clicked live (it is the kit's, tested there). The judge
-copy is still on production 2.0.0. Gate at that commit: 945 passed and 3 skipped in 61 files (60 passed, 1 skipped),
+copy then got the same code: production 2.1.0 and development 2.1.0 (manifest switched back to the listed id after). Gate at that commit: 945 passed and 3 skipped in 61 files (60 passed, 1 skipped),
 typecheck 0, lint 0, build OK; `adf.test.ts` "shrinks a huge description" now has a 30 s timeout (it hit 5 s twice at load 42 to 54).
 
 4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
