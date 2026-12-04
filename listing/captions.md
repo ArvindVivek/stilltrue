@@ -14,5 +14,5 @@ One caption per planned screenshot (build-plan WP-20: 8 screens, each in light a
 | 08 | Proof run | `08-proof-run-<theme>.png` | "The proof run checks StillTrue on sample data and prints its results as a receipt, with the real cost." | M1 (Dec 5) |
 
 Notes:
-- Every screenshot that shows sample content carries the "Sample data" lozenge in frame.
+- The app shows the "Sample data" lozenge only on the issue panel (01) and in Setup, so only 01 has it in frame. The answers grid (07) and the proof run (08) have no lozenge, so a crop cannot show one: their listing captions say "sample data" in words instead (`paste.md`).
 - No caption states a score or a percentage without the sentence it means.

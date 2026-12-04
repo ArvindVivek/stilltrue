@@ -68,7 +68,7 @@ Each highlight is backed by a shot that shows exactly what its text says. Full s
 - **Screenshot:** `shots/07-grid-light.png`; cropped: `shots/07-grid-light-580.png`
 - **Caption:**
   ```
-  Umbrella Corp's 10 answers: 6 supported, 2 policy only, 2 with no evidence. Each row lists its sources.
+  Umbrella Corp, a sample customer, has 10 answers: 6 supported, 2 policy only, 2 with no evidence. Each row lists its sources.
   ```
 - **Proof in the shot:** the count line "10 answers: 6 supported · 2 policy only · 2 no evidence", the three status labels with their meanings, Export CSV, Approve, and the row 1 sources. The crop shows a Policy only row with its two policy sources.
 
@@ -85,7 +85,7 @@ Each highlight is backed by a shot that shows exactly what its text says. Full s
 - **Screenshot:** `shots/07-grid-no-evidence-light.png`; cropped: `shots/07-grid-no-evidence-light-580.png`
 - **Caption:**
   ```
-  The SOC 2 question has no source, so the answer is "No evidence found. Ask Arvind Vivekanandan."
+  In the sample data, the SOC 2 question has no source, so the answer is "No evidence found. Ask Arvind Vivekanandan."
   ```
 - **Proof in the shot:** row 3 (SOC 2) with the answer "No evidence found. Ask Arvind Vivekanandan." and the No evidence status; row 2 above it is Supported for contrast.
 
