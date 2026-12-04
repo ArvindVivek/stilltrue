@@ -332,6 +332,22 @@ describe('searchUsers (the Setup people picker)', () => {
     expect(await call('getSetup')).toMatchObject({ spaces: ['NWSEC'], projectKey: 'SEC', dealProjectKey: 'DEAL' });
   });
 
+  it('loading the sample reads the clicker as the user and hands them to the job, which cannot call as the user', async () => {
+    kitFake.defineJob('st.seed', []);
+    p.route('jira', { match: '/rest/api/3/myself', reply: { accountId: 'acc-1', timeZone: 'Europe/Berlin' } });
+    const { jobId } = (await call('loadSample')) as { jobId: string };
+    expect(kitFake.jobs.get(jobId)?.payload).toEqual({ accountId: 'acc-1', timeZone: 'Europe/Berlin' });
+    expect(p.calls.find((c) => c.path === '/rest/api/3/myself')?.opts.asUser).toBe(true);
+  });
+
+  it('loading the sample falls back to the resolver account and UTC when the user read fails', async () => {
+    kitFake.defineJob('st.seed', []);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { jobId } = (await call('loadSample', {}, 'acc-7')) as { jobId: string };
+    expect(kitFake.jobs.get(jobId)?.payload).toEqual({ accountId: 'acc-7', timeZone: 'UTC' });
+    warn.mockRestore();
+  });
+
   it('reports sampleLoaded from the sample review ids', async () => {
     await repo.ensureReview({ id: 'st-sample-review-globex', issueKey: 'DEAL-1', customer: 'Globex', createdAt: '2026-12-01T10:00:00.000Z' });
     expect(await call('getSetup')).toMatchObject({ sampleLoaded: true });

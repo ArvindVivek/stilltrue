@@ -99,5 +99,7 @@ export const PROVISIONAL_DAILY_TOKENS = 1_300_000;
 export const KVS_KEY = {
   setup: 'st:setup',
   sweepLast: 'st:sweep:last',
+  /** Sample projects the seeder created, key to project id; Remove sample data deletes only these. */
+  sampleProjects: 'st:sample:projects',
   judgeCount: (changeEventId: string) => `st:judge:${changeEventId}`,
 } as const;

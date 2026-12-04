@@ -6,6 +6,7 @@ import { splitSections } from '../index/split';
 import { kit, type JobStep } from '../kitAdapter';
 import { platform } from '../platform';
 import * as repo from '../db/repo';
+import { KVS_KEY } from '../config';
 import type { AnswerStatus, CitationKind } from '../contracts';
 import pagesJson from '../../seed/pages.json';
 import ticketsJson from '../../seed/tickets.json';
@@ -104,19 +105,104 @@ function validZone(zone: unknown): string {
   }
 }
 
-/** The person who clicked Load sample data: the deal owner and the site time zone. Both fall back quietly. */
-async function currentUser(): Promise<{ accountId: string | null; timeZone: string }> {
+/**
+ * The person who clicked Load sample data: the deal owner, the project lead and the time zone for send dates.
+ * Read by the resolver, which runs as that person, and passed in the job payload: a queue consumer has no
+ * user, and every asUser call there failed on cg26-build with "401 - AUTH_TYPE_UNAVAILABLE".
+ */
+export interface SeedPayload { accountId?: string | null; timeZone?: string }
+
+/** The clicker's account id and time zone, read as the user. Both fall back quietly. */
+export async function readClicker(fallbackAccountId: string | null): Promise<{ accountId: string | null; timeZone: string }> {
   try {
     const r = await platform().jira('/rest/api/3/myself', { asUser: true });
     if (r.ok) {
       const b = (await r.json()) as { accountId?: string; timeZone?: string };
-      return { accountId: b.accountId ?? null, timeZone: validZone(b.timeZone) };
+      return { accountId: b.accountId ?? fallbackAccountId, timeZone: validZone(b.timeZone) };
     }
     console.warn(`seed: could not read the current user (status ${r.status})`);
   } catch (e) {
     console.warn('seed: could not read the current user', e instanceof Error ? e.message : e);
   }
-  return { accountId: null, timeZone: 'UTC' };
+  return { accountId: fallbackAccountId, timeZone: 'UTC' };
+}
+
+/**
+ * Creates the sample project as the app, led by the clicker, and records its id in KVS for removal. A recorded
+ * project that still exists is reused; a key taken by a project we did not create fails the create, as in the kit.
+ * Kit v0.1.2 `ensureProject` reads the lead with asUser, which a queue consumer cannot do (see SeedPayload).
+ */
+async function ensureSampleProject(key: string, name: string, lead: string | null | undefined): Promise<string> {
+  const recorded = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};
+  const known = recorded[key];
+  if (known) {
+    const r = await platform().jira(`/rest/api/3/project/${known}`);
+    if (r.ok) return known;
+    if (r.status !== 404) throw new Error(`seed: check project ${key} failed (status ${r.status})`);
+  }
+  if (!lead) throw kit().userError('Sample data needs to know who you are. Reload the page and try again.');
+  const created = await platform().jira('/rest/api/3/project', {
+    method: 'POST',
+    body: {
+      key, name, projectTypeKey: 'software', leadAccountId: lead, assigneeType: 'PROJECT_LEAD',
+      projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-agility-kanban',
+    },
+  });
+  if (!created.ok) throw new Error(`seed: create project ${key} failed (status ${created.status})`);
+  const { id } = (await created.json()) as { id: number | string };
+  const latest = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};
+  await platform().kvs.set(KVS_KEY.sampleProjects, { ...latest, [key]: String(id) });
+  return String(id);
+}
+
+/** Deletes the recorded sample projects (and their issues). A key leaves the record only once its project is gone. */
+async function removeSampleProjects(): Promise<number> {
+  const recorded = (await platform().kvs.get<Record<string, string>>(KVS_KEY.sampleProjects)) ?? {};
+  const left = { ...recorded };
+  let removed = 0;
+  for (const [key, id] of Object.entries(recorded)) {
+    // enableUndo=false skips the Jira trash, so the key is free for the next Load sample data.
+    const r = await platform().jira(`/rest/api/3/project/${id}?enableUndo=false`, { method: 'DELETE' });
+    if (!r.ok && r.status !== 404) throw new Error(`seed: delete project ${key} failed (status ${r.status})`);
+    delete left[key];
+    if (r.ok) removed++;
+  }
+  if (Object.keys(left).length === 0) await platform().kvs.delete(KVS_KEY.sampleProjects);
+  else await platform().kvs.set(KVS_KEY.sampleProjects, left);
+  return removed;
+}
+
+/** The sample space when it is on the site, through the v2 API (the v1 space GET is gone for apps). */
+async function findSampleSpace(): Promise<{ homepageId?: string } | null> {
+  const r = await platform().confluence(`/wiki/api/v2/spaces?keys=${SPACE_KEY}`);
+  if (!r.ok) throw new Error(`seed: look up space failed (status ${r.status})`);
+  const body = (await r.json()) as { results?: { homepageId?: string }[] };
+  return body.results?.[0] ?? null;
+}
+
+/** The sample space's home page: one paragraph, no headings, so the index reads it as one short section. */
+export const HOMEPAGE_BODY =
+  '<p>Sample data. Northwind is a made-up company, and the pages in this space are its made-up security policies. ' +
+  'StillTrue created this space, and Remove sample data deletes it.</p>';
+
+/**
+ * Confluence gives a new space a home page full of template text ("Need some inspiration?") with 27 headings.
+ * The index reads every page in the space, so on cg26-build that filler became 27 policy sections drafts could
+ * cite. The seeder replaces it once; a home page that already has our text is left alone.
+ */
+async function settleHomepage(homepageId: string): Promise<void> {
+  const read = await platform().confluence(`/wiki/api/v2/pages/${homepageId}?body-format=storage`);
+  if (!read.ok) throw new Error(`seed: read the space home page failed (status ${read.status})`);
+  const page = (await read.json()) as { title: string; version: { number: number }; body?: { storage?: { value?: string } } };
+  if (page.body?.storage?.value === HOMEPAGE_BODY) return;
+  const put = await platform().confluence(`/wiki/api/v2/pages/${homepageId}`, {
+    method: 'PUT',
+    body: {
+      id: homepageId, status: 'current', title: page.title,
+      body: { representation: 'storage', value: HOMEPAGE_BODY }, version: { number: page.version.number + 1 },
+    },
+  });
+  if (!put.ok) throw new Error(`seed: update the space home page failed (status ${put.status})`);
 }
 
 function adf(text: string): Record<string, unknown> {
@@ -151,14 +237,20 @@ async function ensureLastComment(issueId: string, text: string): Promise<void> {
 
 // ---- seed steps ----
 
-type SeedStep = JobStep<Record<string, never>, SeedState>;
+type SeedStep = JobStep<SeedPayload, SeedState>;
 
 const spaceStep: SeedStep = {
   name: 'space',
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the policy space');
-    const id = await tagged(() => kit().ensureSpace(SPACE_KEY, SPACE_NAME));
+    // Kit v0.1.1 checks a recorded space with the v1 GET /wiki/rest/api/space/{key}, which answers
+    // 410 Gone to apps on Confluence Cloud, so a second Load sample data failed at this step. The v2
+    // lookup answers first; the kit creates the space (v1 create still works) and records it for removal.
+    const found = await findSampleSpace();
+    const id = found ? SPACE_KEY : await tagged(() => kit().ensureSpace(SPACE_KEY, SPACE_NAME));
+    const homepageId = (found ?? (await findSampleSpace()))?.homepageId;
+    if (homepageId) await settleHomepage(homepageId);
     return finish(s, 'space', { [`space:${SPACE_KEY}`]: id });
   },
 };
@@ -182,7 +274,7 @@ const secProjectStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the security project');
-    const { id } = await tagged(() => kit().ensureProject(SEC_PROJECT_KEY, 'Northwind Security', 'software'));
+    const id = await ensureSampleProject(SEC_PROJECT_KEY, 'Northwind Security', ctx.payload?.accountId);
     return finish(s, 'sec-project', { [`project:${SEC_PROJECT_KEY}`]: id });
   },
 };
@@ -222,7 +314,7 @@ const dealProjectStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     await ctx.progress('Creating the deals project');
-    const { id } = await tagged(() => kit().ensureProject(DEAL_PROJECT_KEY, 'Northwind Deals', 'software'));
+    const id = await ensureSampleProject(DEAL_PROJECT_KEY, 'Northwind Deals', ctx.payload?.accountId);
     return finish(s, 'deal-project', { [`project:${DEAL_PROJECT_KEY}`]: id });
   },
 };
@@ -231,7 +323,7 @@ const reviewIssuesStep: SeedStep = {
   name: 'review-issues',
   async run(ctx) {
     const s = startState(ctx.state);
-    const { accountId } = await currentUser();
+    const accountId = ctx.payload?.accountId ?? null;
     const ids: Record<string, string> = {};
     for (const review of loadSeedContent().reviews) {
       await ctx.progress(`Creating the ${review.customer} review`);
@@ -256,7 +348,7 @@ const recordsStep: SeedStep = {
   async run(ctx) {
     const s = startState(ctx.state);
     const content = loadSeedContent();
-    const { timeZone } = await currentUser();
+    const timeZone = validZone(ctx.payload?.timeZone);
     const today = platform().now();
 
     const sectionsByPage = new Map<string, Map<string, { id: string; text: string; hash: string }>>();
@@ -319,7 +411,7 @@ const recordsStep: SeedStep = {
 };
 
 /** The fixed step list of the seed job. Every step can run twice: ensure* calls are keyed, st_* rows have fixed ids. */
-export const seedSteps: JobStep<Record<string, never>, SeedState>[] = [
+export const seedSteps: JobStep<SeedPayload, SeedState>[] = [
   spaceStep, pagesStep, secProjectStep, ...ticketSteps, dealProjectStep, reviewIssuesStep, recordsStep,
 ];
 
@@ -330,7 +422,10 @@ export const unseedSteps: JobStep<Record<string, never>, { removed: number }>[] 
       await ctx.progress('Removing sample answers');
       const ids = (await repo.listReviews()).filter((r) => r.id.startsWith(SAMPLE_REVIEW_PREFIX)).map((r) => r.id);
       const rows = ids.length ? await repo.deleteReviewData(ids) : 0;
-      return { removed: (ctx.state?.removed ?? 0) + rows };
+      // The index rows of the sample space and project go too, or Setup keeps counting deleted pages and drafts
+      // could cite them until the next Re-index.
+      const index = await repo.deleteSampleIndex(SPACE_KEY, SEC_PROJECT_KEY);
+      return { removed: (ctx.state?.removed ?? 0) + rows + index };
     },
   },
   {
@@ -338,12 +433,27 @@ export const unseedSteps: JobStep<Record<string, never>, { removed: number }>[] 
     async run(ctx) {
       await ctx.progress('Removing sample pages, tickets and projects');
       const { removed } = await kit().removeAll(BRAND.seedTag);
-      return { removed: (ctx.state?.removed ?? 0) + removed };
+      // Projects last: the kit deletes the recorded issues first, then the projects go with anything left.
+      const projects = await removeSampleProjects();
+      return { removed: (ctx.state?.removed ?? 0) + removed + projects };
     },
   },
 ];
 
+// The kit's job log names only the error class ("error=Error"), so each step logs its own message;
+// without it a failed step on a site cannot be diagnosed.
+function logged<P, S>(steps: JobStep<P, S>[]): JobStep<P, S>[] {
+  return steps.map((s) => ({
+    ...s,
+    run: (ctx) =>
+      s.run(ctx).catch((e: unknown) => {
+        console.error(`seed: step ${s.name} failed:`, e instanceof Error ? e.message : String(e));
+        throw e;
+      }),
+  }));
+}
+
 export function registerSeedJobs(): void {
-  kit().defineJob(SEED_JOB, seedSteps);
-  kit().defineJob(UNSEED_JOB, unseedSteps);
+  kit().defineJob(SEED_JOB, logged(seedSteps));
+  kit().defineJob(UNSEED_JOB, logged(unseedSteps));
 }

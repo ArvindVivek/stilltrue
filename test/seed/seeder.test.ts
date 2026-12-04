@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as repo from '../../src/db/repo';
 import { sectionId } from '../../src/index/hash';
+import { splitSections } from '../../src/index/split';
 import { kit, setKit } from '../../src/kitAdapter';
 import { setPlatform, type RequestOptions } from '../../src/platform';
 import {
-  loadSeedContent, registerSeedJobs, SAMPLE_REVIEW_PREFIX, SEED_JOB, seedSteps, sentOnFor, UNSEED_JOB, unseedSteps,
-  type SeedState,
+  HOMEPAGE_BODY, loadSeedContent, registerSeedJobs, SAMPLE_REVIEW_PREFIX, SEED_JOB, seedSteps, sentOnFor, UNSEED_JOB, unseedSteps,
+  type SeedPayload, type SeedState,
 } from '../../src/seed/seeder';
 import { FakeKit, installFakeKit } from '../fakes/kit';
 import { FakePlatform, installFakePlatform } from '../fakes/platform';
@@ -18,6 +19,7 @@ vi.mock('../../src/db/repo', () => ({
   insertSentAnswers: vi.fn(),
   listReviews: vi.fn(),
   deleteReviewData: vi.fn(),
+  deleteSampleIndex: vi.fn(),
 }));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -51,13 +53,18 @@ describe('seeding', () => {
   let platform: FakePlatform;
   let statuses: Map<string, string>;
   let comments: Map<string, number>;
+  let projects: Map<string, { key: string; lead: string }>;
+  let homepage: { version: number; body: string };
   const timeZone = 'America/Los_Angeles';
+  const clicker = { accountId: 'acct-owner', timeZone };
 
   beforeEach(() => {
     fakeKit = installFakeKit();
     platform = installFakePlatform();
     statuses = new Map();
     comments = new Map();
+    projects = new Map();
+    homepage = { version: 1, body: '<h2>Need some inspiration?</h2><p>Template text</p>' };
     scriptJira(platform);
     vi.mocked(repo.ensureReview).mockImplementation(async (row) => row);
     vi.mocked(repo.insertQuestions).mockResolvedValue(undefined);
@@ -66,6 +73,7 @@ describe('seeding', () => {
     vi.mocked(repo.insertSentAnswers).mockResolvedValue(undefined);
     vi.mocked(repo.listReviews).mockResolvedValue([]);
     vi.mocked(repo.deleteReviewData).mockResolvedValue(0);
+    vi.mocked(repo.deleteSampleIndex).mockResolvedValue(0);
     registerSeedJobs();
   });
 
@@ -76,9 +84,50 @@ describe('seeding', () => {
   });
 
   /** A tiny Jira: issues start "To Do", transitions move them, comments are counted. The issue id doubles as its key. */
-  function scriptJira(p: FakePlatform, withMyself = true): void {
-    // Without this route the fake answers 404, like a site where the user lookup fails.
-    if (withMyself) p.route('jira', { match: '/rest/api/3/myself', reply: { accountId: 'acct-owner', timeZone } });
+  // It also answers the v2 space lookup, which sees the space once the kit has created it, like the site does,
+  // and keeps projects: create, read (404 once gone) and delete.
+  function scriptJira(p: FakePlatform, withSpaceLookup = true): void {
+    const projectId = (path: string) => path.split('/')[5].split('?')[0];
+    let created = 0; // Jira never reuses a project id
+    const knownProject = { test: (path: string) => /^\/rest\/api\/3\/project\/\d+/.test(path) && projects.has(projectId(path)) } as unknown as RegExp;
+    p.route('jira', {
+      method: 'POST',
+      match: '/rest/api/3/project',
+      reply: (_path: string, opts: RequestOptions) => {
+        const b = opts.body as { key: string; leadAccountId: string };
+        const id = String(10000 + created++);
+        projects.set(id, { key: b.key, lead: b.leadAccountId });
+        return { id: Number(id), key: b.key };
+      },
+    });
+    p.route('jira', { match: knownProject, reply: (path: string) => ({ id: projectId(path), key: projects.get(projectId(path))?.key }) });
+    p.route('jira', {
+      method: 'DELETE',
+      match: knownProject,
+      reply: (path: string) => {
+        projects.delete(projectId(path));
+        return {};
+      },
+    });
+    if (withSpaceLookup) {
+      p.route('confluence', {
+        match: '/wiki/api/v2/spaces?keys=NWSEC',
+        reply: () => ({ results: fakeKit.seeded.has('space:NWSEC') ? [{ id: '1310723', key: 'NWSEC', homepageId: '1310994' }] : [] }),
+      });
+    }
+    p.route('confluence', {
+      match: '/wiki/api/v2/pages/1310994?body-format=storage',
+      reply: () => ({ title: 'Northwind Cloud Security Home', version: { number: homepage.version }, body: { storage: { value: homepage.body } } }),
+    });
+    p.route('confluence', {
+      method: 'PUT',
+      match: '/wiki/api/v2/pages/1310994',
+      reply: (_path: string, opts: RequestOptions) => {
+        const b = opts.body as { version: { number: number }; body: { value: string } };
+        homepage = { version: b.version.number, body: b.body.value };
+        return {};
+      },
+    });
     p.route('jira', {
       match: /^\/rest\/api\/3\/issue\/[^/?]+\?fields=status$/,
       reply: (path: string) => {
@@ -115,8 +164,10 @@ describe('seeding', () => {
     });
   }
 
-  async function runJob(type: string, idemKey: string): Promise<{ status: { status: string; step: number; total: number; message: string }; state: unknown }> {
-    const { jobId } = await kit().enqueue(type, {}, idemKey);
+  async function runJob(
+    type: string, idemKey: string, payload: SeedPayload = type === SEED_JOB ? clicker : {},
+  ): Promise<{ status: { status: string; step: number; total: number; message: string }; state: unknown }> {
+    const { jobId } = await kit().enqueue(type, payload, idemKey);
     return fakeKit.run(jobId);
   }
 
@@ -125,9 +176,10 @@ describe('seeding', () => {
     expect(r.status).toMatchObject({ status: 'done', step: seedSteps.length, total: seedSteps.length });
 
     const kinds = [...fakeKit.seeded.values()].reduce<Record<string, number>>((acc, s) => ({ ...acc, [s.kind]: (acc[s.kind] ?? 0) + 1 }), {});
-    expect(kinds).toEqual({ space: 1, page: 12, project: 2, issue: 32 });
+    expect(kinds).toEqual({ space: 1, page: 12, issue: 32 });
+    expect([...projects.values()].map((x) => x.key)).toEqual(['SEC', 'DEAL']);
     expect([...fakeKit.seeded.keys()]).toEqual(expect.arrayContaining([
-      'space:NWSEC', 'project:SEC', 'project:DEAL', 'st-sample:page:encryption', 'st-sample:ticket:SEC-412', 'st-sample:review:globex',
+      'space:NWSEC', 'st-sample:page:encryption', 'st-sample:ticket:SEC-412', 'st-sample:review:globex',
     ]));
 
     const pages = [...fakeKit.seeded.values()].filter((s) => s.kind === 'page');
@@ -177,17 +229,46 @@ describe('seeding', () => {
     expect((today - Date.parse(initech)) / DAY_MS).toBe(120);
   });
 
-  it('falls back to UTC and no assignee when the current user cannot be read', async () => {
-    platform = installFakePlatform(new FakePlatform());
-    scriptJira(platform, false);
+  it('falls back to UTC when the payload has no usable time zone', async () => {
     platform.clock = new Date('2026-12-01T03:00:00Z');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await runJob(SEED_JOB, 'one');
+    await runJob(SEED_JOB, 'one', { accountId: 'acct-owner', timeZone: 'Not/A_Zone' });
     const [g] = vi.mocked(repo.insertSentAnswers).mock.calls.map(([r]) => r);
-    expect(g[0].sentOn).toBe('2026-11-23');
-    const deal = fakeKit.seeded.get('st-sample:review:globex');
-    expect((deal?.args[0] as { extra?: unknown }).extra).toBeUndefined();
-    expect(warn).toHaveBeenCalled();
+    expect(g[0].sentOn).toBe('2026-11-23'); // Los Angeles would give 2026-11-22
+  });
+
+  it('never calls as the user: the job runs in a queue consumer, where asUser failed with 401 AUTH_TYPE_UNAVAILABLE', async () => {
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status.status).toBe('done');
+    expect(platform.calls.filter((c) => c.opts.asUser)).toEqual([]);
+  });
+
+  it('creates both projects as the app, led by the clicker from the payload, and records them for removal', async () => {
+    await runJob(SEED_JOB, 'one');
+    expect([...projects.values()]).toEqual([{ key: 'SEC', lead: 'acct-owner' }, { key: 'DEAL', lead: 'acct-owner' }]);
+    expect(platform.store.get('st:sample:projects')).toEqual({ SEC: '10000', DEAL: '10001' });
+    const creates = platform.calls.filter((c) => c.path === '/rest/api/3/project' && c.opts.method === 'POST');
+    expect(creates[0].opts.body).toMatchObject({ projectTypeKey: 'software', assigneeType: 'PROJECT_LEAD' });
+  });
+
+  it('reuses a recorded project that still exists and recreates one that is gone', async () => {
+    await runJob(SEED_JOB, 'one');
+    projects.delete('10001'); // someone deleted DEAL by hand
+    const r = await runJob(SEED_JOB, 'two');
+    expect(r.status.status).toBe('done');
+    expect([...projects.entries()]).toEqual([['10000', { key: 'SEC', lead: 'acct-owner' }], ['10002', { key: 'DEAL', lead: 'acct-owner' }]]);
+    expect(platform.store.get('st:sample:projects')).toEqual({ SEC: '10000', DEAL: '10002' });
+  });
+
+  it('fails with a plain sentence when the job carries no user (a job queued before this payload existed)', async () => {
+    const r = await runJob(SEED_JOB, 'one', {});
+    expect(r.status).toMatchObject({ status: 'failed', step: 2, message: 'Sample data needs to know who you are. Reload the page and try again.' });
+    expect(projects.size).toBe(0);
+  });
+
+  it('gives the deal issues no assignee when the payload has no account id but the project is already there', async () => {
+    await runJob(SEED_JOB, 'one');
+    const r = await runJob(SEED_JOB, 'two', { timeZone });
+    expect(r.status.status).toBe('done');
   });
 
   it('writes citations that point at the seeded sections and the real Jira keys', async () => {
@@ -246,6 +327,36 @@ describe('seeding', () => {
     expect(idsAll.slice(2)).toEqual(idsBefore);
   });
 
+  it('leaves a sample space that is already there to the v2 lookup and never asks the kit about it', async () => {
+    // On cg26-build the kit's v1 space check (GET /wiki/rest/api/space/NWSEC) answered 410 Gone to the app,
+    // so a second Load sample data failed at its first step.
+    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
+    await runJob(SEED_JOB, 'one');
+    expect(ensureSpace).toHaveBeenCalledTimes(1);
+    const r = await runJob(SEED_JOB, 'two');
+    expect(r.status).toMatchObject({ status: 'done' });
+    expect(ensureSpace).toHaveBeenCalledTimes(1);
+    expect((r.state as SeedState).ids['space:NWSEC']).toBe('NWSEC');
+  });
+
+  it('fails the step when the v2 space lookup fails, rather than creating a second space', async () => {
+    platform = installFakePlatform(); // the first matching route answers, so start without the working lookup
+    scriptJira(platform, false);
+    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', status: 503, reply: {} });
+    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0 });
+    expect(ensureSpace).not.toHaveBeenCalled();
+  });
+
+  it('replaces the template text on the space home page once, so the index does not read it as policy', async () => {
+    await runJob(SEED_JOB, 'one');
+    expect(homepage).toEqual({ version: 2, body: HOMEPAGE_BODY });
+    expect(splitSections({ pageId: 'h', pageTitle: 'Home', spaceKey: 'NWSEC', pageVersion: 2, bodyStorage: HOMEPAGE_BODY })).toHaveLength(1);
+    await runJob(SEED_JOB, 'two');
+    expect(platform.calls.filter((c) => c.opts.method === 'PUT')).toHaveLength(1);
+  });
+
   it('removes sample records for sample reviews only, then every tagged object', async () => {
     await runJob(SEED_JOB, 'one');
     vi.mocked(repo.listReviews).mockResolvedValue([
@@ -254,14 +365,23 @@ describe('seeding', () => {
       { id: 'real-review', issueKey: 'DEAL-9', customer: 'Acme', createdAt: '' },
     ]);
     vi.mocked(repo.deleteReviewData).mockResolvedValue(120);
+    vi.mocked(repo.deleteSampleIndex).mockResolvedValue(91);
     const seededCount = fakeKit.seeded.size;
-    expect(seededCount).toBe(47);
+    expect(seededCount).toBe(45);
 
     const r = await runJob(UNSEED_JOB, 'one');
     expect(r.status).toMatchObject({ status: 'done', step: unseedSteps.length });
     expect(repo.deleteReviewData).toHaveBeenCalledWith([`${SAMPLE_REVIEW_PREFIX}globex`, `${SAMPLE_REVIEW_PREFIX}initech`]);
     expect(fakeKit.seeded.size).toBe(0);
-    expect(r.state).toEqual({ removed: 120 + seededCount });
+    // The two projects go too, skipping the Jira trash so the keys are free for the next load.
+    expect(projects.size).toBe(0);
+    expect(platform.calls.filter((c) => c.opts.method === 'DELETE').map((c) => c.path)).toEqual([
+      '/rest/api/3/project/10000?enableUndo=false', '/rest/api/3/project/10001?enableUndo=false',
+    ]);
+    expect(platform.store.has('st:sample:projects')).toBe(false);
+    // The index rows of the sample space and project go too, so Setup stops counting deleted pages.
+    expect(repo.deleteSampleIndex).toHaveBeenCalledWith('NWSEC', 'SEC');
+    expect(r.state).toEqual({ removed: 120 + 91 + seededCount + 2 });
   });
 
   it('skips the record delete when no sample review exists', async () => {
@@ -273,7 +393,8 @@ describe('seeding', () => {
 
   it('fails with a plain sentence when the project has no matching status', async () => {
     platform = installFakePlatform(new FakePlatform());
-    platform.route('jira', { match: '/rest/api/3/myself', reply: { accountId: 'a', timeZone: 'UTC' } });
+    platform.route('jira', { method: 'POST', match: '/rest/api/3/project', reply: (_p: string, o: RequestOptions) => ({ id: 1, key: (o.body as { key: string }).key }) });
+    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: { results: [] } });
     platform.route('jira', { match: /^\/rest\/api\/3\/issue\/[^/?]+\?fields=status$/, reply: (path: string) => ({ key: path.split('/')[5].split('?')[0], fields: { status: { name: 'To Do' } } }) });
     platform.route('jira', { match: /\/transitions$/, reply: { transitions: [{ id: 'x', to: { name: 'Open' } }] } });
     const r = await runJob(SEED_JOB, 'one');

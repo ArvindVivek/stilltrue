@@ -6,7 +6,9 @@ import * as repo from '../db/repo';
 import { INDEX_JOB, type IndexPayload } from '../index/indexJob';
 import { kit, ownedBy, type KitResolverOptions, type LimitsInfo } from '../kitAdapter';
 import { platform } from '../platform';
-import { DEAL_PROJECT_KEY, SAMPLE_REVIEW_PREFIX, SEC_PROJECT_KEY, SEED_JOB, SPACE_KEY, UNSEED_JOB } from '../seed/seeder';
+import {
+  DEAL_PROJECT_KEY, readClicker, SAMPLE_REVIEW_PREFIX, SEC_PROJECT_KEY, SEED_JOB, SPACE_KEY, UNSEED_JOB, type SeedPayload,
+} from '../seed/seeder';
 import { isJiraAdmin, RefusedError, requireJiraAdmin } from './access';
 import { emptySetup, loadSetup, minuteStamp, type StoredSetup } from './view';
 
@@ -163,7 +165,9 @@ export async function loadSample(_payload?: unknown, accountId: string | null = 
   if (setup.spaces.length === 0 && setup.projectKey === null) {
     await platform().kvs.set(KVS_KEY.setup, { ...emptySetup(), spaces: [SPACE_KEY], projectKey: SEC_PROJECT_KEY, dealProjectKey: DEAL_PROJECT_KEY });
   }
-  return kit().enqueue(SEED_JOB, {}, `seed:${minuteStamp()}`, ownedBy(accountId));
+  // Read here, as the user: the seed job runs in a queue consumer, where asUser calls fail (SeedPayload).
+  const payload: SeedPayload = await readClicker(accountId);
+  return kit().enqueue(SEED_JOB, payload, `seed:${minuteStamp()}`, ownedBy(accountId));
 }
 
 /** The jobs Setup starts. Any Jira admin runs them, so any Jira admin may watch them. */
