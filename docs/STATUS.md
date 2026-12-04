@@ -12,6 +12,10 @@ with personal data Yes, and no installs; its link is in the private planning rep
 14 px like the row text, `rgb(80, 82, 88)` on white, 7.81:1 (measured with the `contrast` step in `scripts/live/drive.mjs`). Dark mode
 was not measured live: the site follows the account's theme, not the browser's color scheme. The production AI path is not proven on a site (no production install).
 
+Not yet deployed (ships with the next deploy, on purpose): the global page's tagline now sits left under the tabs, and the
+empty header row is gone (`AppRoot.tsx`, `Tagline` in `shared/kitUi.tsx`). The mock captures in `docs/screens` show it;
+the live site still shows the tagline alone on the right until that deploy.
+
 4.0.0 / prod 2.0.0 (kit v0.3.1, Dec 4):
 - Weekly personal data report (kit C20): trigger `privacy-report`, function `privacy-report-fn`, handler `index.personalData`,
   scope `report:personal-data` (the major version). `src/privacy/adapter.ts` reports `approved_by`, `reopened_by` and Setup's
