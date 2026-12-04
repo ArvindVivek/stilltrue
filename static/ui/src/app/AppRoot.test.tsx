@@ -37,8 +37,10 @@ describe('AppRoot tabs', () => {
     // Jira's page header already reads "StillTrue" above the app (live on cg26-build); a second visible title doubled it.
     expect(screen.queryByRole('heading', { name: 'StillTrue' })).toBeNull();
     expect(screen.queryByText('StillTrue', { exact: true })).toBeNull();
-    expect(screen.getByText(TAGLINE)).toBeInTheDocument();
     expect(screen.getByRole('main', { name: 'StillTrue' })).toBeInTheDocument();
+    // The tagline sits left under the tabs; the kit's header row would leave it alone on the right over a gap.
+    expect(screen.getByRole('tablist').nextElementSibling).toBe(screen.getByText(TAGLINE));
+    expect(document.querySelector('header')).toBeNull();
   });
 
   it('shows the four tabs with Reviews selected, and switches to Changes, Proof run and Setup', async () => {

@@ -2,7 +2,7 @@
 // only place the accent shows besides the primary button and links.
 import { useState, type JSX } from 'react';
 import { token } from '@atlaskit/tokens';
-import { AppShell } from '../shared/kitUi';
+import { AppShell, Tagline } from '../shared/kitUi';
 import type { AppRoute } from '../shared/nav';
 import { accent } from '../shared/theme';
 import { ChangesTab } from '../hero/ChangesTab';
@@ -22,7 +22,7 @@ export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element
   const [tab, setTab] = useState<TabId>(props.initialRoute?.tab ?? 'reviews');
   return (
     <AppShell title="StillTrue" hideTitle>
-      <div role="tablist" aria-label="StillTrue" style={{ display: 'flex', gap: token('space.300'), borderBottom: `1px solid ${token('color.border')}`, marginBottom: token('space.250'), overflowX: 'auto' }}>
+      <div role="tablist" aria-label="StillTrue" style={{ display: 'flex', gap: token('space.300'), borderBottom: `1px solid ${token('color.border')}`, marginBottom: token('space.150'), overflowX: 'auto' }}>
         {TABS.map((t) => {
           const selected = t.id === tab;
           return (
@@ -46,6 +46,8 @@ export default function AppRoot(props: { initialRoute?: AppRoute }): JSX.Element
           );
         })}
       </div>
+      {/* Jira's page header holds the title, so the tagline sits left under the tabs, not alone on the right. */}
+      <Tagline style={{ marginBottom: token('space.250') }} />
       <div role="tabpanel" id={`st-panel-${tab}`} aria-labelledby={`st-tab-${tab}`}>
         {tab === 'reviews' ? <ReviewsTab initialReviewId={props.initialRoute?.reviewId ?? null} onOpenTab={setTab} /> : null}
         {tab === 'changes' ? <ChangesTab /> : null}
