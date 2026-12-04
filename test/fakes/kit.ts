@@ -177,10 +177,6 @@ export class FakeKit implements KitRuntime {
     return this.seed('page', externalKey, [spaceKey, title, bodyStorage], `page-${externalKey}`);
   }
 
-  async ensureSpace(key: string, name: string): Promise<string> {
-    return this.seed('space', `space:${key}`, [name], `space-${key}`);
-  }
-
   async removeAll(): Promise<{ removed: number }> {
     const removed = this.seeded.size;
     this.seeded.clear();

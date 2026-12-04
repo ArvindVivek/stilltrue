@@ -55,6 +55,7 @@ describe('seeding', () => {
   let comments: Map<string, number>;
   let projects: Map<string, { key: string; lead: string }>;
   let homepage: { version: number; body: string };
+  let spaceOnSite: boolean;
   const timeZone = 'America/Los_Angeles';
   const clicker = { accountId: 'acct-owner', timeZone };
 
@@ -65,6 +66,7 @@ describe('seeding', () => {
     comments = new Map();
     projects = new Map();
     homepage = { version: 1, body: '<h2>Need some inspiration?</h2><p>Template text</p>' };
+    spaceOnSite = false;
     scriptJira(platform);
     vi.mocked(repo.ensureReview).mockImplementation(async (row) => row);
     vi.mocked(repo.insertQuestions).mockResolvedValue(undefined);
@@ -84,7 +86,7 @@ describe('seeding', () => {
   });
 
   /** A tiny Jira: issues start "To Do", transitions move them, comments are counted. The issue id doubles as its key. */
-  // It also answers the v2 space lookup, which sees the space once the kit has created it, like the site does,
+  // It also keeps the sample space: the v1 create, the v2 lookup that sees it once created, and the delete,
   // and keeps projects: create, read (404 once gone) and delete.
   function scriptJira(p: FakePlatform, withSpaceLookup = true): void {
     const projectId = (path: string) => path.split('/')[5].split('?')[0];
@@ -112,9 +114,26 @@ describe('seeding', () => {
     if (withSpaceLookup) {
       p.route('confluence', {
         match: '/wiki/api/v2/spaces?keys=NWSEC',
-        reply: () => ({ results: fakeKit.seeded.has('space:NWSEC') ? [{ id: '1310723', key: 'NWSEC', homepageId: '1310994' }] : [] }),
+        reply: () => ({ results: spaceOnSite ? [{ id: '1310723', key: 'NWSEC', homepageId: '1310994' }] : [] }),
       });
     }
+    // The v1 create answers with the new space's id and home page, like the site does.
+    p.route('confluence', {
+      method: 'POST',
+      match: '/wiki/rest/api/space',
+      reply: () => {
+        spaceOnSite = true;
+        return { id: 1310723, key: 'NWSEC', homepage: { id: '1310994' } };
+      },
+    });
+    p.route('confluence', {
+      method: 'DELETE',
+      match: '/wiki/rest/api/space/NWSEC',
+      reply: () => {
+        spaceOnSite = false;
+        return {};
+      },
+    });
     p.route('confluence', {
       match: '/wiki/api/v2/pages/1310994?body-format=storage',
       reply: () => ({ title: 'Northwind Cloud Security Home', version: { number: homepage.version }, body: { storage: { value: homepage.body } } }),
@@ -176,10 +195,11 @@ describe('seeding', () => {
     expect(r.status).toMatchObject({ status: 'done', step: seedSteps.length, total: seedSteps.length });
 
     const kinds = [...fakeKit.seeded.values()].reduce<Record<string, number>>((acc, s) => ({ ...acc, [s.kind]: (acc[s.kind] ?? 0) + 1 }), {});
-    expect(kinds).toEqual({ space: 1, page: 12, issue: 32 });
+    expect(kinds).toEqual({ page: 12, issue: 32 });
+    expect(spaceOnSite).toBe(true);
     expect([...projects.values()].map((x) => x.key)).toEqual(['SEC', 'DEAL']);
     expect([...fakeKit.seeded.keys()]).toEqual(expect.arrayContaining([
-      'space:NWSEC', 'st-sample:page:encryption', 'st-sample:ticket:SEC-412', 'st-sample:review:globex',
+      'st-sample:page:encryption', 'st-sample:ticket:SEC-412', 'st-sample:review:globex',
     ]));
 
     const pages = [...fakeKit.seeded.values()].filter((s) => s.kind === 'page');
@@ -327,15 +347,18 @@ describe('seeding', () => {
     expect(idsAll.slice(2)).toEqual(idsBefore);
   });
 
-  it('leaves a sample space that is already there to the v2 lookup and never asks the kit about it', async () => {
-    // On cg26-build the kit's v1 space check (GET /wiki/rest/api/space/NWSEC) answered 410 Gone to the app,
-    // so a second Load sample data failed at its first step.
-    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
+  const spaceCreates = () => platform.calls.filter((c) => c.opts.method === 'POST' && c.path === '/wiki/rest/api/space');
+
+  it('creates the sample space once and finds it with the v2 lookup on the next load', async () => {
+    // On cg26-build the v1 space GET (/wiki/rest/api/space/NWSEC) answered 410 Gone to the app,
+    // so a second Load sample data failed at its first step. Only the v2 lookup reads spaces.
     await runJob(SEED_JOB, 'one');
-    expect(ensureSpace).toHaveBeenCalledTimes(1);
+    expect(spaceCreates()).toHaveLength(1);
+    expect(spaceCreates()[0].opts.body).toEqual({ key: 'NWSEC', name: 'Northwind Cloud Security' });
     const r = await runJob(SEED_JOB, 'two');
     expect(r.status).toMatchObject({ status: 'done' });
-    expect(ensureSpace).toHaveBeenCalledTimes(1);
+    expect(spaceCreates()).toHaveLength(1);
+    expect(platform.calls.some((c) => !c.opts.method && c.path.startsWith('/wiki/rest/api/space'))).toBe(false);
     expect((r.state as SeedState).ids['space:NWSEC']).toBe('NWSEC');
   });
 
@@ -343,10 +366,9 @@ describe('seeding', () => {
     platform = installFakePlatform(); // the first matching route answers, so start without the working lookup
     scriptJira(platform, false);
     platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', status: 503, reply: {} });
-    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
     const r = await runJob(SEED_JOB, 'one');
     expect(r.status).toMatchObject({ status: 'failed', step: 0 });
-    expect(ensureSpace).not.toHaveBeenCalled();
+    expect(spaceCreates()).toHaveLength(0);
   });
 
   it('records the space it creates, and reuses it on the next load', async () => {
@@ -362,28 +384,61 @@ describe('seeding', () => {
     platform = installFakePlatform();
     scriptJira(platform, false);
     platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: { results: [{ id: '777', key: 'NWSEC', homepageId: '1310994' }] } });
-    const ensureSpace = vi.spyOn(fakeKit, 'ensureSpace');
     const r = await runJob(SEED_JOB, 'one');
     expect(r.status).toMatchObject({ status: 'failed', step: 0, message: "A space with key NWSEC already exists. StillTrue won't change it." });
     expect(platform.calls.filter((c) => c.opts.method === 'PUT')).toHaveLength(0);
     expect(platform.calls.some((c) => c.path.includes('/pages/1310994'))).toBe(false);
-    expect(ensureSpace).not.toHaveBeenCalled();
+    expect(spaceCreates()).toHaveLength(0);
     expect([...fakeKit.seeded.values()].filter((s) => s.kind === 'page')).toHaveLength(0);
     expect(platform.store.has('st:sample:space')).toBe(false);
   });
 
-  it('adopts its own space on a retry when the lookup did not show it right after the create', async () => {
+  it('records the id from its own create, even when the lookup does not show the new space yet', async () => {
     platform = installFakePlatform();
     scriptJira(platform, false);
-    let visible = false;
-    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: () => ({ results: visible ? [{ id: '1310723', key: 'NWSEC', homepageId: '1310994' }] : [] }) });
-    await runJob(SEED_JOB, 'one');
-    expect(platform.store.get('st:sample:space')).toBe('creating');
-    visible = true;
-    const r = await runJob(SEED_JOB, 'two');
+    platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: { results: [] } });
+    const r = await runJob(SEED_JOB, 'one');
     expect(r.status.status).toBe('done');
     expect(platform.store.get('st:sample:space')).toBe('1310723');
-    expect(homepage.body).toBe(HOMEPAGE_BODY);
+    expect(homepage.body).toBe(HOMEPAGE_BODY); // the home page id came from the create response
+  });
+
+  it('refuses a space a customer makes between the lookup and the create, and records nothing', async () => {
+    // The lookup shows no space; by the time we create, the key is taken, so the v1 create answers 400.
+    platform = installFakePlatform();
+    platform.route('confluence', { method: 'POST', match: '/wiki/rest/api/space', status: 400, reply: { message: 'A space with key NWSEC already exists' } });
+    scriptJira(platform, false);
+    let lookups = 0;
+    platform.route('confluence', {
+      match: '/wiki/api/v2/spaces?keys=NWSEC',
+      reply: () => ({ results: lookups++ === 0 ? [] : [{ id: '888', key: 'NWSEC', homepageId: '1310994' }] }),
+    });
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0, message: "A space with key NWSEC already exists. StillTrue won't change it." });
+    expect(spaceCreates()).toHaveLength(1);
+    expect(platform.store.has('st:sample:space')).toBe(false);
+    expect(platform.calls.some((c) => c.path.includes('/pages/1310994'))).toBe(false);
+    expect([...fakeKit.seeded.values()].filter((s) => s.kind === 'page')).toHaveLength(0);
+  });
+
+  it('clears a stale "creating" record instead of adopting the space the lookup finds', async () => {
+    // Earlier builds wrote "creating" just before the create and adopted whatever space the lookup found next.
+    platform.store.set('st:sample:space', 'creating');
+    spaceOnSite = true; // a space with the sample key, with an id we never got from a create
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0, message: "A space with key NWSEC already exists. StillTrue won't change it." });
+    expect(platform.store.has('st:sample:space')).toBe(false);
+    expect(spaceCreates()).toHaveLength(0);
+    expect(platform.calls.filter((c) => c.opts.method === 'PUT')).toHaveLength(0);
+  });
+
+  it('says plainly when the space create fails for another reason, and records nothing', async () => {
+    platform = installFakePlatform();
+    platform.route('confluence', { method: 'POST', match: '/wiki/rest/api/space', status: 500, reply: {} });
+    scriptJira(platform);
+    const r = await runJob(SEED_JOB, 'one');
+    expect(r.status).toMatchObject({ status: 'failed', step: 0 });
+    expect(platform.store.has('st:sample:space')).toBe(false);
   });
 
   it('refuses a recorded space id that no longer matches the space with the sample key', async () => {
@@ -424,21 +479,33 @@ describe('seeding', () => {
     vi.mocked(repo.deleteReviewData).mockResolvedValue(120);
     vi.mocked(repo.deleteSampleIndex).mockResolvedValue(91);
     const seededCount = fakeKit.seeded.size;
-    expect(seededCount).toBe(45);
+    expect(seededCount).toBe(44);
 
     const r = await runJob(UNSEED_JOB, 'one');
     expect(r.status).toMatchObject({ status: 'done', step: unseedSteps.length });
     expect(repo.deleteReviewData).toHaveBeenCalledWith([`${SAMPLE_REVIEW_PREFIX}globex`, `${SAMPLE_REVIEW_PREFIX}initech`]);
     expect(fakeKit.seeded.size).toBe(0);
-    // The two projects go too, skipping the Jira trash so the keys are free for the next load.
+    // The space and the two projects go too, the projects skipping the Jira trash so the keys are free for the next load.
+    expect(spaceOnSite).toBe(false);
     expect(projects.size).toBe(0);
     expect(platform.calls.filter((c) => c.opts.method === 'DELETE').map((c) => c.path)).toEqual([
-      '/rest/api/3/project/10000?enableUndo=false', '/rest/api/3/project/10001?enableUndo=false',
+      '/wiki/rest/api/space/NWSEC', '/rest/api/3/project/10000?enableUndo=false', '/rest/api/3/project/10001?enableUndo=false',
     ]);
     expect(platform.store.has('st:sample:projects')).toBe(false);
+    expect(platform.store.has('st:sample:space')).toBe(false);
     // The index rows of the sample space and project go too, so Setup stops counting deleted pages.
     expect(repo.deleteSampleIndex).toHaveBeenCalledWith('NWSEC', 'SEC');
-    expect(r.state).toEqual({ removed: 120 + 91 + seededCount + 2 });
+    expect(r.state).toEqual({ removed: 120 + 91 + seededCount + 1 + 2 });
+  });
+
+  it('never deletes a space with the sample key that is not the one it recorded', async () => {
+    await runJob(SEED_JOB, 'one');
+    platform.store.set('st:sample:space', '999'); // ours is gone; the NWSEC space on the site is someone else's
+    const r = await runJob(UNSEED_JOB, 'one');
+    expect(r.status.status).toBe('done');
+    expect(spaceOnSite).toBe(true);
+    expect(platform.calls.some((c) => c.opts.method === 'DELETE' && c.path.startsWith('/wiki/'))).toBe(false);
+    expect(platform.store.has('st:sample:space')).toBe(false);
   });
 
   it('skips the record delete when no sample review exists', async () => {
@@ -452,6 +519,7 @@ describe('seeding', () => {
     platform = installFakePlatform(new FakePlatform());
     platform.route('jira', { method: 'POST', match: '/rest/api/3/project', reply: (_p: string, o: RequestOptions) => ({ id: 1, key: (o.body as { key: string }).key }) });
     platform.route('confluence', { match: '/wiki/api/v2/spaces?keys=NWSEC', reply: { results: [] } });
+    platform.route('confluence', { method: 'POST', match: '/wiki/rest/api/space', reply: { id: 1, key: 'NWSEC' } });
     platform.route('jira', { match: /^\/rest\/api\/3\/issue\/[^/?]+\?fields=status$/, reply: (path: string) => ({ key: path.split('/')[5].split('?')[0], fields: { status: { name: 'To Do' } } }) });
     platform.route('jira', { match: /\/transitions$/, reply: { transitions: [{ id: 'x', to: { name: 'Open' } }] } });
     const r = await runJob(SEED_JOB, 'one');

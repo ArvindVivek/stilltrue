@@ -39,7 +39,6 @@ export interface KitRuntime {
   ensureProject(key: string, name: string, type: 'software' | 'service_desk', leadAccountId: string): Promise<{ id: string; key: string }>;
   ensureIssue(externalKey: string, fields: IssueFields): Promise<{ id: string; key: string }>;
   ensurePage(externalKey: string, spaceKey: string, title: string, bodyStorage: string): Promise<string>;
-  ensureSpace(key: string, name: string): Promise<string>;
   removeAll(seedTag: string): Promise<{ removed: number }>;
   withSeedTag<T>(tag: string, fn: () => Promise<T>): Promise<T>;
   runInRovoAction<T>(fn: () => Promise<T>): Promise<T>;
@@ -66,7 +65,6 @@ const vendored: KitRuntime = {
   ensureProject: realKit.ensureProject,
   ensureIssue: realKit.ensureIssue,
   ensurePage: realKit.ensurePage,
-  ensureSpace: realKit.ensureSpace,
   removeAll: realKit.removeAll,
   withSeedTag: realKit.withSeedTag,
   runInRovoAction: realKit.runInRovoAction,

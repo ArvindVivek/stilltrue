@@ -189,34 +189,59 @@ async function findSampleSpace(): Promise<{ id: string; homepageId?: string } | 
   return hit ? { id: String(hit.id), homepageId: hit.homepageId } : null;
 }
 
-const SPACE_CREATING = 'creating';
+const spaceTaken = () => kit().userError(`A space with key ${SPACE_KEY} already exists. StillTrue won't change it.`);
 
 /**
  * The sample space, created by us or recorded as ours. A space with the sample key that we did not create is a
  * customer's: the seed stops before it writes anything, so its home page and pages are never touched.
- * The record says CREATING from just before our create until the new space shows in the lookup, so a step retried
- * after the create (or a create the lookup does not show yet) still finds the space ours.
+ * Ours means one thing: its id came back from our own create. The create fails when the key is taken, so a space a
+ * customer makes between the lookup and the create is refused, never adopted. Nothing is recorded from a lookup, and
+ * a record that does not match the space on the site (an old id, or the "creating" marker earlier builds wrote)
+ * is cleared and the space refused. A create that succeeded but died before the record leaves a space we refuse
+ * too: an orphan is the safe side of the trade, since adopting by key could mean writing into a customer's space.
+ * Not kit ensureSpace: it adopts any space it finds by key (kit/seed/index.ts ensure, then exists, then create).
  */
-async function ensureSampleSpace(): Promise<{ id: string; homepageId?: string } | null> {
+async function ensureSampleSpace(): Promise<{ id: string; homepageId?: string }> {
   const recorded = await platform().kvs.get<string>(KVS_KEY.sampleSpace);
   const found = await findSampleSpace();
   if (found) {
-    if (found.id !== recorded && recorded !== SPACE_CREATING) {
-      throw kit().userError(`A space with key ${SPACE_KEY} already exists. StillTrue won't change it.`);
-    }
-    if (recorded === SPACE_CREATING) await platform().kvs.set(KVS_KEY.sampleSpace, found.id);
-    return found;
+    if (recorded && found.id === recorded) return found;
+    if (recorded) await platform().kvs.delete(KVS_KEY.sampleSpace);
+    throw spaceTaken();
   }
-  await platform().kvs.set(KVS_KEY.sampleSpace, SPACE_CREATING);
-  try {
-    await tagged(() => kit().ensureSpace(SPACE_KEY, SPACE_NAME));
-  } catch (e) {
-    await platform().kvs.delete(KVS_KEY.sampleSpace); // nothing was created, so nothing is ours
-    throw e;
+  // The v1 create answers 400 when the key is taken; the v2 API has no space create for apps.
+  const created = await platform().confluence('/wiki/rest/api/space', {
+    method: 'POST',
+    body: { key: SPACE_KEY, name: SPACE_NAME },
+  });
+  if (!created.ok) {
+    await platform().kvs.delete(KVS_KEY.sampleSpace);
+    if (await findSampleSpace()) throw spaceTaken();
+    throw new Error(`seed: create space failed (status ${created.status})`);
   }
-  const created = await findSampleSpace();
-  if (created) await platform().kvs.set(KVS_KEY.sampleSpace, created.id);
-  return created;
+  const body = (await created.json()) as { id: number | string; homepage?: { id?: number | string } };
+  const id = String(body.id);
+  await platform().kvs.set(KVS_KEY.sampleSpace, id);
+  if (body.homepage?.id !== undefined) return { id, homepageId: String(body.homepage.id) };
+  // The home page id only: the lookup never decides what is ours.
+  const after = await findSampleSpace();
+  return { id, homepageId: after?.id === id ? after.homepageId : undefined };
+}
+
+/** Deletes the sample space only when the space on the site is the one our create recorded, then clears the record. */
+async function removeSampleSpace(): Promise<number> {
+  const recorded = await platform().kvs.get<string>(KVS_KEY.sampleSpace);
+  if (!recorded) return 0;
+  const found = await findSampleSpace();
+  let removed = 0;
+  if (found && found.id === recorded) {
+    // 202: Confluence deletes the space in the background.
+    const r = await platform().confluence(`/wiki/rest/api/space/${SPACE_KEY}`, { method: 'DELETE' });
+    if (!r.ok && r.status !== 404) throw new Error(`seed: delete space failed (status ${r.status})`);
+    if (r.ok) removed = 1;
+  }
+  await platform().kvs.delete(KVS_KEY.sampleSpace);
+  return removed;
 }
 
 /** The sample space's home page: one paragraph, no headings, so the index reads it as one short section. */
@@ -468,9 +493,10 @@ export const unseedSteps: JobStep<Record<string, never>, { removed: number }>[] 
     async run(ctx) {
       await ctx.progress('Removing sample pages, tickets and projects');
       const { removed } = await kit().removeAll(BRAND.seedTag);
-      // Projects last: the kit deletes the recorded issues first, then the projects go with anything left.
+      // Space and projects last: the kit deletes the recorded pages and issues first, then the containers go.
+      const space = await removeSampleSpace();
       const projects = await removeSampleProjects();
-      return { removed: (ctx.state?.removed ?? 0) + removed + projects };
+      return { removed: (ctx.state?.removed ?? 0) + removed + space + projects };
     },
   },
 ];
