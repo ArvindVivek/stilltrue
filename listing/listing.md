@@ -6,7 +6,9 @@ Every field of the Atlassian Marketplace listing, ready to paste. Two versions o
 
 - **App name (registered):** StillTrue
 - **Listing title:** StillTrue: Security Questionnaire Answers for Jira & Confluence
-- **Tagline (80 characters or fewer):** Know when answers you already sent to customers go stale.  (57 characters)
+- **Tagline (130 characters or fewer):** Know when answers you already sent to customers go stale.  (57 characters)
+
+The paste-ready version of every field, checked against the shots and the current manifest's 16 scopes, is `paste.md`.
 - **Pricing:** Free
 - **Works with:** Jira and Confluence (Cloud)
 - **Categories:** Security and compliance, Project management (pick the closest two offered)
@@ -99,6 +101,8 @@ A "Load sample data" button creates a sample Confluence space and Jira projects,
 ## Privacy & Security tab
 
 ### Permissions (scopes) and why each is needed
+
+This table predates three scopes (`read:space:confluence`, `write:page:confluence`, `report:personal-data`). Paste from the full 16-scope table in `paste.md`.
 
 | Scope | Reason |
 | --- | --- |
