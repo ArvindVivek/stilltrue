@@ -4,7 +4,7 @@ Answers for the Forge developer console, **Distribution** page, field by field. 
 
 ## Which app, and which choice
 
-- **App:** the judge copy, app id `09773ccf-3457-40e0-9e3e-f666e2c939b7` (`app-ids.json`). A listed Marketplace app cannot be shared by install link, so the listed app (`6de59dff-17db-46b0-be43-3362d54de74e`) goes through the Marketplace listing instead (`listing/listing.md`), with the same privacy, terms and support URLs.
+- **App:** the judge copy, app id `09773ccf-3457-40e0-9e3e-f666e2c939b7` (`app-ids.json`). An app submitted for a Marketplace listing "can't be shared via installation link" ([Forge: distribute your apps](https://developer.atlassian.com/platform/forge/distribute-your-apps/); also "Once you've listed an app on the Marketplace, you won't be able to distribute the app via the developer console", [Listing Forge apps](https://developer.atlassian.com/platform/marketplace/listing-forge-apps/)). The cut-off is submission, not approval, so a share link for the listed app stops at submission, and the listed app (`6de59dff-17db-46b0-be43-3362d54de74e`) goes through the Marketplace listing instead (`listing/listing.md`), with the same privacy, terms and support URLs.
 - **Distribution controls:** choose **Sharing** (recommended). It makes an install link that any site admin can use, which is what judges need. The other choice, Not sharing, keeps the app on our own sites.
 - **Before saving:**
   1. The app must be deployed to production (`forge.sh <repo> deploy --environment production`, after `node scripts/set-app-id.mjs judge`).
