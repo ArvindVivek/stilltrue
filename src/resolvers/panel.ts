@@ -6,6 +6,7 @@ import * as repo from '../db/repo';
 import type { ImpactRecord, SentAnswerRow } from '../db/repo';
 import { DRAFT_JOB, type DraftPayload } from '../draft/pipeline';
 import { parseQuestions } from '../import/csv';
+import { JOB_NOT_FOUND_MESSAGE } from '../kit/config';
 import { kit, ownedBy } from '../kitAdapter';
 import { platform } from '../platform';
 import { SAMPLE_REVIEW_PREFIX } from '../seed/seeder';
@@ -32,7 +33,11 @@ function worstImpact(list: ImpactRecord[]): ImpactRecord | null {
 async function jobStatus(jobId: string | null): Promise<'queued' | 'running' | 'done' | 'failed' | null> {
   if (!jobId) return null;
   try {
-    return (await kit().getJob(jobId)).status;
+    const job = await kit().getJob(jobId);
+    // A deleted job (kit v0.3.2 erases a closed account's finished jobs) reads as failed with this message.
+    // It is gone, not stopped: treat it as no job, so the panel shows the drafted counts, not a retry.
+    if (job.status === 'failed' && job.message === JOB_NOT_FOUND_MESSAGE) return null;
+    return job.status;
   } catch (e) {
     console.error('StillTrue: job lookup failed', e);
     return null;

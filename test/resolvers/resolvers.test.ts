@@ -1,6 +1,7 @@
 // WP-09: every resolver key is registered, permission checks hold, and the screens' data builds from repo rows.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PanelData, ResolverKey as ContractKey } from '../../src/contracts';
+import { JOB_NOT_FOUND_MESSAGE } from '../../src/kit/config';
 import { unwrapResult } from '../../src/kit/envelope';
 import * as repo from '../../src/db/repo';
 import { DRAFT_JOB, registerDraftJob } from '../../src/draft/pipeline';
@@ -379,6 +380,24 @@ describe('getPanel states', () => {
     p.store.set('st:draft:r1', { importId: 'i', attempt: 0, jobId: 'job-9' });
     kitFake.jobs.set('job-9', { id: 'job-9', type: DRAFT_JOB, payload: {}, state: undefined, status: { status: 'running', step: 1, total: 60, message: '' } });
     expect(await panel()).toMatchObject({ review: { id: 'r1', customer: 'Globex', issueKey: 'DEAL-1' }, counts: null, jobId: 'job-9' });
+  });
+
+  it('a deleted draft job (kit "not found") reads as no job: counts, no retry', async () => {
+    await call('saveSetup', SETUP);
+    await seedReview();
+    p.store.set('st:draft:r1', { importId: 'i', attempt: 0, jobId: 'job-gone' });
+    kitFake.jobs.set('job-gone', { id: 'job-gone', type: DRAFT_JOB, payload: {}, state: undefined, status: { status: 'failed', step: 0, total: 0, message: JOB_NOT_FOUND_MESSAGE } });
+    const d = await panel();
+    expect(d.jobId).toBeNull();
+    expect(d.counts).toEqual({ supported: 1, policy_only: 0, no_evidence: 2 });
+  });
+
+  it('a draft job that really failed keeps its id for the retry', async () => {
+    await call('saveSetup', SETUP);
+    await seedReview();
+    p.store.set('st:draft:r1', { importId: 'i', attempt: 0, jobId: 'job-bad' });
+    kitFake.jobs.set('job-bad', { id: 'job-bad', type: DRAFT_JOB, payload: {}, state: undefined, status: { status: 'failed', step: 2, total: 60, message: 'Something went wrong.' } });
+    expect(await panel()).toMatchObject({ counts: null, jobId: 'job-bad' });
   });
 
   it('drafted: counts and who to ask', async () => {
