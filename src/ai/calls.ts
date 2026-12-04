@@ -74,9 +74,18 @@ function mapIds(ids: string[], known: Map<string, string>): string[] {
   return out;
 }
 
-function clip(text: string, max: number): string {
+/**
+ * Fits `text` in `max` characters, "…" included. Users read these reasons, so the cut falls at the last space
+ * (a reason cut at 200 used to end "the claim is su", live 2026-12-04); a first word longer than half of `max`
+ * is cut hard instead, so a run-on token cannot shrink the text to nothing.
+ */
+export function clipAtWord(text: string, max: number): string {
   const t = text.trim();
-  return t.length > max ? t.slice(0, max).trimEnd() : t;
+  if (t.length <= max) return t;
+  const room = t.slice(0, max - 1);
+  const space = room.lastIndexOf(' ');
+  const head = space > max / 2 ? room.slice(0, space) : room;
+  return `${head.replace(/[\s,;:.]+$/, '')}…`;
 }
 
 export async function pickSources(question: string, candidates: Candidate[]): Promise<LlmResult<PickOut>> {
@@ -132,7 +141,7 @@ export async function checkClaims(claims: { id: string; text: string; citeIds: s
       const claimId = known.get(r.claimId.trim());
       if (claimId === undefined || seen.has(claimId)) continue;
       seen.add(claimId);
-      results.push({ claimId, kept: r.kept, reason: clip(r.reason, CHECK_REASON_MAX_CHARS) });
+      results.push({ claimId, kept: r.kept, reason: clipAtWord(r.reason, CHECK_REASON_MAX_CHARS) });
     }
     const out: CheckOut = { results };
     return isCheckOut(out) ? out : null;
@@ -145,7 +154,7 @@ export async function judgeChange(input: JudgeInput): Promise<LlmResult<JudgeOut
   return run(req, (raw) => {
     if (!conforms(JUDGE_SCHEMA, raw, { lengths: false })) return null;
     const d = raw as JudgeOut;
-    const out: JudgeOut = { verdict: d.verdict, reason: clip(d.reason, JUDGE_REASON_MAX_CHARS) };
+    const out: JudgeOut = { verdict: d.verdict, reason: clipAtWord(d.reason, JUDGE_REASON_MAX_CHARS) };
     return isJudgeOut(out) ? out : null;
   });
 }

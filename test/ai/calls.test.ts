@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { setKit, type LlmResult } from '../../src/kitAdapter';
 import { AI_JOB, MAX_OUTPUT_TOKENS, SOURCES_PER_QUESTION } from '../../src/config';
-import { checkClaims, draftAnswer, judgeChange, pickSources, suggestFix } from '../../src/ai/calls';
+import { checkClaims, clipAtWord, draftAnswer, judgeChange, pickSources, suggestFix } from '../../src/ai/calls';
 import { ANSWER_MAX_CHARS, CHECK_REASON_MAX_CHARS, CHECK_SCHEMA, DRAFT_SCHEMA, FIX_SCHEMA, JUDGE_REASON_MAX_CHARS, JUDGE_SCHEMA, PICK_SCHEMA } from '../../src/ai/schemas';
 import { FakeKit, installFakeKit, type LlmReply } from '../fakes/kit';
 import { draftSources, inputs, recorded } from './fixtures';
@@ -151,6 +151,28 @@ describe('cleanup in code', () => {
     expect(ok(await checkClaims(i.claims, draftSources(i))).results[0].reason).toHaveLength(CHECK_REASON_MAX_CHARS);
     kit.reply(AI_JOB.judgeChange, { data: { verdict: 'needs_review', reason: 'r'.repeat(JUDGE_REASON_MAX_CHARS + 50) } });
     expect(ok(await judgeChange(i.judge)).reason).toHaveLength(JUDGE_REASON_MAX_CHARS);
+  });
+
+  it('a clipped reason ends at a whole word with "…", never mid-word', async () => {
+    // The live reason that showed "the claim is su" in the grid, extended past the cap.
+    const live = "Backup and Recovery Policy says backups live in a separate cloud account with restricted access and deletion protection, which supports the claim, but it cites only that policy's text; the claim is supported by policy alone.";
+    expect(live.length).toBeGreaterThan(CHECK_REASON_MAX_CHARS);
+    kit.reply(AI_JOB.check, { data: { results: [{ claimId: 'c1', kept: false, reason: live }] } });
+    const reason = ok(await checkClaims(i.claims, draftSources(i))).results[0].reason;
+    expect(reason.length).toBeLessThanOrEqual(CHECK_REASON_MAX_CHARS);
+    expect(reason).toBe("Backup and Recovery Policy says backups live in a separate cloud account with restricted access and deletion protection, which supports the claim, but it cites only that policy's text; the claim is…");
+  });
+});
+
+describe('clipAtWord', () => {
+  it('leaves text that fits alone, trimmed', () => {
+    expect(clipAtWord('  Short reason.  ', 20)).toBe('Short reason.');
+  });
+  it('drops trailing punctuation before the ellipsis', () => {
+    expect(clipAtWord('one two, three four', 10)).toBe('one two…');
+  });
+  it('cuts hard when the only space is too early to use', () => {
+    expect(clipAtWord('a bcdefghijklmnop', 8)).toBe('a bcdef…');
   });
 });
 

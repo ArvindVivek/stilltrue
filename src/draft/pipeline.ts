@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import type { AnswerStatus, CitationKind, DraftClaim, Section, SourceRef, Ticket } from '../contracts';
 import { kit, type JobStep, type JobStepContext, type LlmFailReason } from '../kitAdapter';
 import { DRAFT_BATCH, MAX_QUESTIONS, SECTION_TEXT_CAP, SOURCES_PER_QUESTION } from '../config';
-import { checkClaims, draftAnswer, pickSources } from '../ai/calls';
+import { checkClaims, clipAtWord, draftAnswer, pickSources } from '../ai/calls';
 import * as repo from '../db/repo';
 import { buildLexicalIndex, searchLexical, toSourceRef, type LexicalIndex } from './lexical';
 import { computeStatus, rebuildAnswer } from './status';
@@ -197,7 +197,7 @@ async function saveDrafted(d: DraftedQuestion, answerId: string, src: IndexedSou
   // Dropped claims are kept for the grid ("Removed: ...") but carry no citations, so the change watch
   // never treats them as something that was sent.
   d.dropped.forEach((c, n) => {
-    claims.push({ id: stableId('c-', d.questionId, 'dropped', n), answerId, text: c.text, kept: false, dropReason: c.reason.slice(0, DROP_REASON_MAX) });
+    claims.push({ id: stableId('c-', d.questionId, 'dropped', n), answerId, text: c.text, kept: false, dropReason: clipAtWord(c.reason, DROP_REASON_MAX) });
   });
   await repo.replaceClaims(answerId, claims, citations);
   await repo.upsertAnswer({
