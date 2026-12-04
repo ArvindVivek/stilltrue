@@ -79,6 +79,28 @@ try {
       console.log('saved', s.shot);
     } else if (s.dump) {
       await dump(await appFrame());
+    } else if (s.contrast) {
+      // Measures each match's computed text color against the first opaque background up its ancestors
+      // (WCAG relative luminance), plus its font size, so readability is checked on the real page.
+      const f = await appFrame();
+      const rows = await f.locator(s.contrast).evaluateAll((els) => {
+        const rgb = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
+        const lum = ([r, g, b]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        // Runs in the app frame, so the page's own window gives the computed styles.
+        const view = els[0]?.ownerDocument.defaultView;
+        return els.map((el) => {
+          const cs = view.getComputedStyle(el);
+          let bg = null;
+          for (let n = el; n && !bg; n = n.parentElement) {
+            const c = rgb(view.getComputedStyle(n).backgroundColor);
+            if (c.length >= 3 && (c[3] ?? 1) === 1) bg = c;
+          }
+          bg ??= [255, 255, 255];
+          const [a, b] = [lum(rgb(cs.color)), lum(bg)].sort((x, y) => y - x);
+          return { text: el.textContent.trim().slice(0, 30), color: cs.color, bg: `rgb(${bg.slice(0, 3).join(', ')})`, size: cs.fontSize, ratio: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100 };
+        });
+      });
+      console.log('contrast:', JSON.stringify(rows));
     }
   }
 } catch (e) {
