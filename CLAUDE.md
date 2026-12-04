@@ -194,6 +194,6 @@ Environment variables:
 2. The site acceptance list passes (build-plan 6.3).
 3. Light and dark screenshots are judged honestly, including what still looks bad.
 4. A fresh-site install works from the judge guide.
-5. For the final milestone: a video under 4:30.
+5. For the final milestone: a video of 3:00 or less (the read-aloud script is `docs/video-script.md`).
 
 Say what you verified and what you inferred.

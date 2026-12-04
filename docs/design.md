@@ -32,7 +32,7 @@ Plus two Rovo surfaces with no UI of our own: the "Can we say…?" agent and the
 - **Type:** Atlaskit defaults. No custom fonts.
 - All colors are design tokens (`@atlaskit/tokens`) so light and dark both work. Screenshots are taken in both.
 
-### The hero moment (opens the video, lands by 0:40)
+### The hero moment (opens the video, lands by 0:30)
 On the Globex review issue, the panel shows "Sent to Globex on {date}: 38 answers." (the seeder sets that date to 8 days before the day it runs, so it never looks stale on a judge's site). A security lead edits the Encryption Policy page in Confluence: "All backups are encrypted with AES-256" becomes "Backups are encrypted, except legacy archives created before 2024." Within a few minutes (or at once with Check now) the panel turns amber:
 
 > **Encryption Policy changed. 2 sent answers may no longer be true.**

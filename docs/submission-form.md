@@ -125,7 +125,7 @@ forge, forge-sql, forge-custom-ui, react, atlaskit, typescript, rovo, rovo-mcp, 
 Arvind Vivekanandan
 
 ## Submission checklist (Dec 20 to 21)
-- [ ] Video under 5:00 (target 4:15), public or unlisted, link works while logged out
+- [ ] Video 3:00 or less (about 2:35 planned), public or unlisted, link works while logged out
 - [ ] Judge install link tested from a logged-out browser on a fresh site
 - [ ] Judge guide link works and the repo is public
 - [ ] Every `[RESULT]` replaced with the latest proof run on the judge site, with the date noted

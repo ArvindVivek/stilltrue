@@ -259,7 +259,7 @@ Model tiers: **fable** only for showpiece taste work. **opus** (high effort) for
 | WP-20 | Screenshot capture, light and dark, for the listing and Devpost | `listing/shots/**` | List of 8 screens: panel sent, panel at risk, task, Changes, wording only, diff, grid, proof run | haiku | 16 PNGs at devicePixelRatio 2, named `NN-screen-theme.png` | WP-16 | Dec 4 (M1 set), Dec 13 (M2 set) |
 | WP-21 | Final polish pass on every screen and every piece of copy | any UI file, by Main's handoff list only (Main assigns each file) | Design copy rules, the product quality bar in `CLAUDE.md` | **fable** | Main's screenshot review: no stale-then-swap, no unreadable text, no jargon, every number is a sentence | WP-16, fresh-site 1 | Dec 13 |
 | WP-23 | Record answers you already sent (design screen G): parse pasted or uploaded question and answer pairs with customer and date, propose sources (lexical, then `pickSources`), a person confirms, write the record | `src/import/sent.ts`, `src/resolvers/record.ts`, `static/ui/src/record/RecordSent.tsx`, `static/ui/src/record/ProposalRow.tsx`, `test/import/sent.test.ts`, `test/resolvers/record.test.ts`, `test/ui/record/**`, `test/fixtures/wp23/**` | Design 1 screen G, design 2.4 "Record answers you already sent" (paste). Contracts `RecordRowInput`, `RecordProposal`, `SentRow`; resolvers `parseRecorded`, `startRecord`, `getRecordProposals`, `saveRecorded`; job `st.record`. Reuses WP-03 parser, WP-05 `lexical`, WP-06 `pickSources`, WP-07 `statusFromSourceKinds`, WP-08 sent-record writer | sonnet (medium) | `npx vitest run test/import/sent test/resolvers/record test/ui/record`. Pass bar: a 40-row pasted Sheets block with customer and date gives 40 proposals; a row with no answer gives "Row N has no answer"; at `cap_reached` the proposals are text-match only and say so; saving 38 confirmed and 2 "do not watch" rows gives 38 watched `st_sent_answer` rows with `origin = 'recorded'` and the user's `sent_on`; the model never confirms a source (no save without a person's click). On site: a recorded answer citing the Encryption Policy is flagged by the hero edit like an exported one | WP-03, WP-05, WP-06, WP-07, WP-08 | Dec 3 to 4 |
-| WP-22 | Video assembly: captions, voice, cuts to `docs/video-script.md` | `video/**` | `docs/video-script.md` | sonnet (edit) and Main (direction) | Runtime under 4:30. The hero lands by 0:40. Every caption is readable | M2 | Dec 15 to 19 |
+| WP-22 | Video assembly: captions, voice, cuts to `docs/video-script.md` | `video/**` | `docs/video-script.md` | sonnet (edit) and Main (direction) | Runtime 3:00 or less (about 2:35 planned). The hero lands by 0:30. What the film leaves out is in the judge guide. Every caption is readable | M2 | Dec 15 to 19 |
 
 **Integration seams owned by Main (never delegated):** `src/index.ts` wiring, `manifest.yml`, `src/config.ts`, the panel's import of `AtRiskAlert`, the job registry, and the M2 flag flip.
 
@@ -390,7 +390,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 | U13 | Name veto: keep StillTrue or use Aftersend | Owner message | Dec 2 |
 | U14 | GitHub Pages for `docs/site` (privacy and support), repo private until submission | Repo settings → Pages | Dec 3 |
 | U15 | Join Devpost and the hackathon | Devpost | Dec 15 |
-| U16 | Video voice: the owner records one voice file of the 16 paragraphs in `docs/video-script.md` (about 2 s of silence between paragraphs, file left in Downloads); Claude splits, aligns, captions and renders. The macOS voice is a build placeholder, never the final film | Voice file in Downloads | Dec 15 |
+| U16 | Video voice: the owner records one voice file of the 9 paragraphs in `docs/video-script.md` (about 2 s of silence between paragraphs, file left in Downloads); Claude splits, aligns, captions and renders. The macOS voice is a build placeholder, never the final film | Voice file in Downloads | Dec 15 |
 | U17 | Make the repo public at submission | Repo settings | Dec 20 |
 
 ---
@@ -408,7 +408,7 @@ Process: `npm run eval` locally after each prompt change (owner unlock: the key)
 7. The forge-llm switch UI on Setup (keep the env var).
 8. CSV upload (keep paste).
 
-**Never cut:** the seeder, the hero (edit, then the customers told, then one task each), Record answers you already sent (paste), the wording-only list with Reopen, Policy only, the proof run, the judge guide, the video, the two-ID Marketplace evidence.
+**Never cut:** the seeder, the hero (edit, then the customers told, then one task each), Record answers you already sent (paste), the wording-only list with Reopen (in the app and the judge guide; the 3:00 film leaves it out), Policy only, the proof run, the judge guide, the video, the two-ID Marketplace evidence.
 
 **Already out of scope:** XLSX, trust center, cross-policy contradictions, control tagging, confidence scores, the Confluence banner, general Q&A, CAIQ, dollar values, "seconds" claims, a ticket clock.
 

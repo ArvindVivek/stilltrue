@@ -33,6 +33,16 @@ A company answers a customer's security questionnaire, sends the answers, and mo
 
 <hero screenshot> TODO(Main): add the hero screenshot (the amber alert on the Globex issue) once `listing/shots/` exists.
 
+### What the film leaves out
+
+The demo film is under 3 minutes, so it shows the hero, recording answers already sent, drafting, Policy only and the proof run. These parts are only in this guide:
+
+- **The whole page is checked, not just the cited sentence** (section 5): StillTrue compares the whole page before and after an edit, so a change outside the cited sentence still reaches the answers that cite that page.
+- **A harmless edit is never hidden** (section 7): a typo fix is judged "Wording only", stays on the Changes tab with its diff, and anyone can reopen it.
+- **Finished Jira work counts as proof** (section 8): reopening the ticket that proved a fix flags the answer that relied on it.
+- **Every export is a record** (section 9, step 8): exporting a drafted review records what that customer was sent, so the next policy change finds them too.
+- **Other AI agents can ask** (section 11): the Rovo agent and the MCP tool say what is at risk before an agent answers.
+
 ## 2. Install
 
 Time: about 3 minutes.
@@ -161,6 +171,7 @@ Time: about 1 minute of work and about 2 minutes of waiting. This step uses AI.
    - **Policy only**: no finished work found that shows this is in place.
    - **No evidence**: nothing in your policies or tickets answers it. The row names who to ask.
 7. Find the multi-factor authentication question ("Do you require multi-factor authentication on all servers and endpoints...?"). It shows **Policy only**: the policy says MFA is on all servers, but the one finished MFA ticket covers the firewall. Hover the source chips to see this.
+8. Click **Approve all supported**, then **Export CSV**. StillTrue now records what Contoso was sent, so the next change to a cited page flags Contoso too.
 
 TODO(Main): the outline names `seed/questionnaire.tsv`, but the file in the repo is `seed/questions.tsv` (columns: id, question, origin). Confirm that the paste box accepts it with the header row, or ship a one-column file.
 
