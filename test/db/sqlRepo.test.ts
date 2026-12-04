@@ -472,3 +472,33 @@ describe('statement safety', () => {
     expect((await repo.getAnswer('a-1'))!.approvedAt).toBe('2026-12-01T10:00:00.000Z');
   });
 });
+
+describe('personal data (kit C20)', () => {
+  it('listStoredAccounts reads the two account columns, grouped, without the non-account markers', async () => {
+    fp.onSql(/FROM st_answer/, () => [{ account_id: 'acc-1', at: D1 }]);
+    fp.onSql(/FROM st_impact/, () => [{ account_id: 'acc-2', at: null }]);
+    expect(await repo.listStoredAccounts()).toEqual([
+      { accountId: 'acc-1', at: '2026-12-02T11:30:00.000Z' },
+      { accountId: 'acc-2', at: null },
+    ]);
+    expect(calls().map((c) => c.sql)).toEqual([
+      "SELECT approved_by AS account_id, MAX(approved_at) AS at FROM st_answer WHERE approved_by IS NOT NULL AND approved_by <> '' AND approved_by NOT IN (?, ?) GROUP BY approved_by",
+      "SELECT reopened_by AS account_id, MAX(reopened_at) AS at FROM st_impact WHERE reopened_by IS NOT NULL AND reopened_by <> '' AND reopened_by NOT IN (?, ?) GROUP BY reopened_by",
+    ]);
+    expect(calls().map((c) => c.params)).toEqual([['sample-data', 'unknown'], ['sample-data', 'unknown']]);
+    // detected_by is how a change was found, never a person, so st_change_event is not read.
+    expect(calls().some((c) => c.sql.includes('st_change_event'))).toBe(false);
+  });
+
+  it('eraseAccounts blanks both columns with bound ids and sums the rows; no ids, no statement', async () => {
+    fp.onSql(/^UPDATE st_answer/, () => ({ affectedRows: 2 }));
+    fp.onSql(/^UPDATE st_impact/, () => ({ affectedRows: 1 }));
+    expect(await repo.eraseAccounts(['acc-1', 'acc-1', 'acc-3'])).toBe(3);
+    expect(calls().map((c) => [c.sql, c.params])).toEqual([
+      ['UPDATE st_answer SET approved_by = NULL WHERE approved_by IN (?, ?)', ['acc-1', 'acc-3']],
+      ['UPDATE st_impact SET reopened_by = NULL WHERE reopened_by IN (?, ?)', ['acc-1', 'acc-3']],
+    ]);
+    expect(await repo.eraseAccounts([''])).toBe(0);
+    expect(calls()).toHaveLength(2);
+  });
+});

@@ -141,7 +141,10 @@ export async function saveSetup(input: ResolverMap['saveSetup'][0]): Promise<Set
     .map((e) => ({ keyword: e.keyword.trim().slice(0, 60), accountId: e.accountId.trim().slice(0, 128) }))
     .filter((e) => e.keyword && e.accountId)
     .slice(0, MAX_EXPERTS);
-  const setup: StoredSetup = { spaces, projectKey: cleanProject(input.projectKey), dealProjectKey: cleanProject(input.dealProjectKey), expertMap };
+  const setup: StoredSetup = {
+    spaces, projectKey: cleanProject(input.projectKey), dealProjectKey: cleanProject(input.dealProjectKey), expertMap,
+    savedAt: platform().now().toISOString(),
+  };
   await platform().kvs.set(KVS_KEY.setup, setup);
   return getSetup();
 }

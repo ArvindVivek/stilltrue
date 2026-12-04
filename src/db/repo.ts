@@ -10,6 +10,7 @@
 //   "...:SS.000Z". The in-memory twin in test/fakes/memoryRepo.ts does the same.
 // - Every list has a fixed ORDER BY so results do not depend on the database's row order.
 import type { AnswerStatus, CitationKind, DetectedBy, Section, SectionChange, SentState, Ticket, Verdict } from '../contracts';
+import { NOT_ACCOUNT_IDS } from '../config';
 import { DuplicateKeyError, platform } from '../platform';
 
 export interface ReviewRow { id: string; issueKey: string; customer: string; createdAt: string; }
@@ -573,4 +574,38 @@ export async function deleteReviewData(reviewIds: string[]): Promise<number> {
     for (const step of steps) deleted += await executeIn(step, part);
   }
   return deleted;
+}
+
+// ---- Personal data (kit C20) ----
+/** An account id held in a table, with the latest time a row stored it (null when no row has a time). */
+export interface StoredAccount { accountId: string; at: string | null }
+
+/**
+ * Every Atlassian account id the tables hold: who approved or recorded an answer (st_answer.approved_by) and who
+ * reopened a wording-only result (st_impact.reopened_by), each with its latest write time. st_change_event.detected_by
+ * is how a change was found (event, sweep, check_now, proof), not a person, so it is not read.
+ */
+export async function listStoredAccounts(): Promise<StoredAccount[]> {
+  const notIn = NOT_ACCOUNT_IDS.map(() => '?').join(', ');
+  const reads = [
+    `SELECT approved_by AS account_id, MAX(approved_at) AS at FROM st_answer WHERE approved_by IS NOT NULL AND approved_by <> '' AND approved_by NOT IN (${notIn}) GROUP BY approved_by`,
+    `SELECT reopened_by AS account_id, MAX(reopened_at) AS at FROM st_impact WHERE reopened_by IS NOT NULL AND reopened_by <> '' AND reopened_by NOT IN (${notIn}) GROUP BY reopened_by`,
+  ];
+  const out: StoredAccount[] = [];
+  for (const sql of reads) {
+    for (const r of await query(sql, [...NOT_ACCOUNT_IDS])) out.push({ accountId: str(r.account_id), at: fromDbTimeN(r.at) });
+  }
+  return out;
+}
+
+/**
+ * Blanks these accounts wherever a table stores them; the rows stay, since the answers and results are the
+ * customer's records. Nothing reads these two columns for a decision (approved_at and reopened_at stay and are
+ * what the screens and rules use). Idempotent. Returns the rows changed.
+ */
+export async function eraseAccounts(accountIds: string[]): Promise<number> {
+  const ids = accountIds.filter((id) => id !== '');
+  let changed = await executeIn('UPDATE st_answer SET approved_by = NULL WHERE approved_by IN ({IN})', ids);
+  changed += await executeIn('UPDATE st_impact SET reopened_by = NULL WHERE reopened_by IN ({IN})', ids);
+  return changed;
 }

@@ -325,5 +325,34 @@ export function repoContract(name: string, repo: Repo, reset: () => void | Promi
         expect(await repo.deleteReviewData([])).toBe(0);
       });
     });
+
+    describe('personal data', () => {
+      it('lists each stored account with its latest write, skips non-accounts, and erase blanks only those ids', async () => {
+        await repo.upsertAnswer(answer({ id: 'a-1', approvedBy: 'acc-1', approvedAt: T0 }));
+        await repo.upsertAnswer(answer({ id: 'a-2', questionId: 'q-2', approvedBy: 'acc-1', approvedAt: T1 }));
+        await repo.upsertAnswer(answer({ id: 'a-3', questionId: 'q-3', approvedBy: 'sample-data', approvedAt: T1 }));
+        await repo.upsertAnswer(answer({ id: 'a-4', questionId: 'q-4', approvedBy: 'acc-2', approvedAt: T0 }));
+        await repo.insertImpacts([
+          impact({ id: 'im-1', reopenedBy: 'acc-1', reopenedAt: T0 }),
+          impact({ id: 'im-2', sentAnswerId: 's-2', reopenedBy: 'unknown', reopenedAt: T1 }),
+        ]);
+        const byKey = (xs: { accountId: string; at: string | null }[]) => [...xs].sort((a, b) => `${a.accountId}${a.at}`.localeCompare(`${b.accountId}${b.at}`));
+        expect(byKey(await repo.listStoredAccounts())).toEqual([
+          { accountId: 'acc-1', at: T0.replace(/\.\d+Z$/, '.000Z') },
+          { accountId: 'acc-1', at: T1.replace(/\.\d+Z$/, '.000Z') },
+          { accountId: 'acc-2', at: T0.replace(/\.\d+Z$/, '.000Z') },
+        ]);
+
+        expect(await repo.eraseAccounts(['acc-1', ''])).toBe(3);
+        expect((await repo.getAnswer('a-2'))!.approvedBy).toBeNull();
+        expect((await repo.getAnswer('a-2'))!.approvedAt).not.toBeNull(); // still approved
+        expect((await repo.getImpact('im-1'))!.reopenedBy).toBeNull();
+        expect((await repo.getImpact('im-1'))!.reopenedAt).not.toBeNull(); // still reopened
+        expect((await repo.getAnswer('a-4'))!.approvedBy).toBe('acc-2');
+        expect(await repo.listStoredAccounts()).toEqual([{ accountId: 'acc-2', at: T0.replace(/\.\d+Z$/, '.000Z') }]);
+        expect(await repo.eraseAccounts(['acc-1'])).toBe(0);
+        expect(await repo.eraseAccounts([])).toBe(0);
+      });
+    });
   });
 }

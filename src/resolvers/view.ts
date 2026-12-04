@@ -12,6 +12,8 @@ export interface StoredSetup {
   projectKey: string | null;
   dealProjectKey: string | null;
   expertMap: ExpertMapEntry[];
+  /** When Setup was last saved: the write time the personal data report gives the "Who to ask" people. Older values have none. */
+  savedAt?: string;
 }
 
 export const emptySetup = (): StoredSetup => ({ spaces: [], projectKey: null, dealProjectKey: null, expertMap: [] });
@@ -23,6 +25,7 @@ export async function loadSetup(): Promise<StoredSetup> {
     projectKey: v?.projectKey ?? null,
     dealProjectKey: v?.dealProjectKey ?? null,
     expertMap: Array.isArray(v?.expertMap) ? v.expertMap : [],
+    ...(typeof v?.savedAt === 'string' ? { savedAt: v.savedAt } : {}),
   };
 }
 

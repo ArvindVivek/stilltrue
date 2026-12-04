@@ -15,8 +15,9 @@
 import type { DetectedBy, Section, SentState, Ticket } from '../../src/contracts';
 import type * as RealRepo from '../../src/db/repo';
 import type {
-  AnswerRow, ChangeEventRow, CitationRow, ClaimRow, ImpactRecord, ProofRunRow, QuestionRow, ReviewRow, ReviewTaskRow, SentAnswerRow, SentCitation,
+  AnswerRow, ChangeEventRow, CitationRow, ClaimRow, ImpactRecord, ProofRunRow, QuestionRow, ReviewRow, ReviewTaskRow, SentAnswerRow, SentCitation, StoredAccount,
 } from '../../src/db/repo';
+import { NOT_ACCOUNT_IDS } from '../../src/config';
 import { DuplicateKeyError } from '../../src/platform';
 
 type SectionRecord = Section & { indexedAt: string };
@@ -450,6 +451,30 @@ export async function deleteReviewData(reviewIds: string[]): Promise<number> {
   return n;
 }
 
+export async function listStoredAccounts(): Promise<StoredAccount[]> {
+  const latest = (pairs: [string | null, string | null][]): StoredAccount[] => {
+    const by = new Map<string, string | null>();
+    for (const [id, at] of pairs) {
+      if (id === null || id === '' || NOT_ACCOUNT_IDS.includes(id)) continue;
+      const prev = by.get(id) ?? null;
+      by.set(id, prev === null || (at !== null && at > prev) ? at ?? prev : prev);
+    }
+    return [...by].map(([accountId, at]) => ({ accountId, at }));
+  };
+  return [
+    ...latest(t.answers.map((a) => [a.approvedBy, a.approvedAt])),
+    ...latest(t.impacts.map((i) => [i.reopenedBy, i.reopenedAt])),
+  ];
+}
+
+export async function eraseAccounts(accountIds: string[]): Promise<number> {
+  const gone = inSet(accountIds.filter((id) => id !== ''));
+  let n = 0;
+  for (const a of t.answers) if (a.approvedBy !== null && gone.has(a.approvedBy)) { a.approvedBy = null; n++; }
+  for (const i of t.impacts) if (i.reopenedBy !== null && gone.has(i.reopenedBy)) { i.reopenedBy = null; n++; }
+  return n;
+}
+
 // Compile-time guard: typecheck fails when this file is missing a repo function or has a different signature.
 type RepoApi = typeof RealRepo;
 export const memoryRepoShape = {
@@ -459,6 +484,7 @@ export const memoryRepoShape = {
   listSentForReview, getSentAnswers, listSentCitingPage, listSentCitingTicket, setSentState, listSentAtRisk, listAllSent, insertChangeEvent,
   getChangeEvent, listChangeEvents, insertImpacts, listImpacts, listImpactsForSent, getImpact, updateImpact, lockReviewTask,
   setReviewTaskKey, unlockReviewTask, getReviewTask, insertProofRun, finishProofRun, getLastProofRun, listDelays, deleteReviewData,
+  listStoredAccounts, eraseAccounts,
 } satisfies RepoApi;
 
 // Reverse direction: the real repo may not gain a function this twin lacks.

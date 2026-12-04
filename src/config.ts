@@ -97,6 +97,13 @@ export const PROOF_RUNS_PER_DAY = 2;
 export const PROVISIONAL_DAILY_TOKENS = 1_300_000;
 
 // ---- Storage keys ----
+/**
+ * Values the account columns hold that are not Atlassian accounts, so the personal data report leaves them out:
+ * the seeder approves sample answers as 'sample-data' (seeder.ts), and a reopen with no user context is 'unknown'
+ * (changes.ts reopenImpact).
+ */
+export const NOT_ACCOUNT_IDS: readonly string[] = ['sample-data', 'unknown'];
+
 export const KVS_KEY = {
   setup: 'st:setup',
   sweepLast: 'st:sweep:last',
