@@ -39,7 +39,9 @@ describe('PanelRoot', () => {
     mockBridge({ getPanel: () => d.promise });
     render(<PanelRoot issueKey="DEAL-1" />);
     expect(screen.getByRole('status', { name: 'Loading' })).toBeInTheDocument();
-    expect(screen.getByText('StillTrue')).toBeInTheDocument(); // header is already in its final place
+    // Header is already in its final place. Jira titles the panel, so the app's own heading is for screen readers only.
+    const heading = screen.getByRole('heading', { level: 1, name: 'StillTrue' });
+    expect(heading).toHaveStyle({ position: 'absolute', overflow: 'hidden', width: '1px', height: '1px' });
     d.resolve(panelData());
     await screen.findByText('Draft answers');
     expect(screen.queryByRole('status', { name: 'Loading' })).toBeNull();

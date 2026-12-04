@@ -1,6 +1,6 @@
 // The issue panel (design screen A): not set up, paste, drafting, drafted, sent, with the at-risk alert
 // above the ledger. Every state has a skeleton or themed one-liner; errors go to the console only.
-import { useState, type JSX, type ReactNode } from 'react';
+import { useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 import { token } from '@atlaskit/tokens';
 import type { PanelData } from '../../../../src/contracts';
 import { call, isNotAvailable } from '../shared/api';
@@ -25,12 +25,19 @@ export function askExpertsText(experts: NonNullable<PanelData['askExperts']>): s
   return `Ask ${names.slice(0, -1).join(', ')}, or ${names[names.length - 1]}.`;
 }
 
+/** Screen readers still hear the app name; sighted users already see it in Jira's own panel title. */
+export const visuallyHidden: CSSProperties = {
+  position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0,
+};
+
 function Header(props: { customer: string | null; sample: boolean }): JSX.Element {
+  const visible = props.customer !== null || props.sample;
   return (
-    // Jira already titles the panel, so the name is one small line that also says which customer this is.
-    <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100'), marginBottom: token('space.150') }}>
-      <h1 style={{ font: token('font.heading.xsmall'), margin: 0 }}>StillTrue</h1>
-      {props.customer ? <span style={{ color: token('color.text.subtle') }}>{props.customer}</span> : null}
+    // Jira already titles the panel "StillTrue", so a second visible title would repeat it. The heading stays for
+    // screen readers; the visible line only says which customer this is.
+    <header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: token('space.100'), marginBottom: visible ? token('space.150') : 0 }}>
+      <h1 style={visuallyHidden}>StillTrue</h1>
+      {props.customer ? <span style={{ font: token('font.heading.xsmall') }}>{props.customer}</span> : null}
       {props.sample ? <SampleLozenge /> : null}
     </header>
   );
