@@ -1,6 +1,10 @@
 # StillTrue build status
 
 ## Live bring-up on cg26-build (2026-12-04)
+Latest batched deploy (Dec 4, commit 2d8c374, AI reasons clipped at a word boundary): listed development 4.5.0 and
+production 2.6.0, judge production 2.2.0. Gate first: kit check clean, 949 passed and 3 skipped in 61 test files (60 passed,
+1 skipped), typecheck 0, lint 0, build OK. The version numbers below are from before this deploy.
+
 Kit `v0.3.3` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
 `09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.4.0 (kit v0.3.3, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
 `one-atlas-jjei` (Jira and Confluence); production 2.4.0 is deployed with no installs, and its variables are the encrypted
