@@ -5,6 +5,14 @@ Latest batched deploy (Dec 4, commit 2d8c374, AI reasons clipped at a word bound
 production 2.6.0, judge production 2.2.0. Gate first: kit check clean, 949 passed and 3 skipped in 61 test files (60 passed,
 1 skipped), typecheck 0, lint 0, build OK. The version numbers below are from before this deploy.
 
+Fresh install on `cg26-clean` (Dec 4, judge copy, following `docs/judge-guide.md`): install (Confluence failed once,
+worked on the second Install), Load sample data (about 2 min waiting to start), Re-index (about 12 min: 13 pages,
+86 sections, 30 tickets), DEAL-1 panel "Sent to Globex on Nov 26, 2026: 11 answers", the Backups edit, Check now. The
+first Check now found nothing: production had no `M2_ENABLED`. After setting it in both production environments and
+redeploying (listed production 2.7.0, judge production 2.3.0, no code change), Check now found the edit and about
+4 minutes later the alert read "Encryption Policy changed. 5 sent answers may no longer be true." with tasks DEAL-3
+(Globex) and DEAL-4 (Initech). The guide now matches what the clean site showed (`docs/judge-hero-alert.png`).
+
 Kit `v0.3.3` (`kit.config.json` excludes `seed/jira-project` and `seed/jsm`). Listed app id `6de59dff-17db-46b0-be43-3362d54de74e`, judge app id
 `09773ccf-3457-40e0-9e3e-f666e2c939b7`. Development 4.4.0 (kit v0.3.3, `rovo:mcp` removed in 4.1.0) is deployed on `cg26-build` and
 `one-atlas-jjei` (Jira and Confluence); production 2.4.0 is deployed with no installs, and its variables are the encrypted
