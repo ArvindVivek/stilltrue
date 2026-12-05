@@ -196,6 +196,15 @@ describe('parseQuestions', () => {
     ].flatMap((r) => r.warnings).join(' ');
     expect(all).not.toMatch(/\b(secure|private|first|only|never leaves)\b/i);
   });
+
+  it('reads the judge guide file seed/questions.tsv pasted whole: header dropped, 40 questions from the question column', () => {
+    const text = readFileSync(new URL('../../seed/questions.tsv', import.meta.url), 'utf8');
+    const out = parseQuestions(text, 'auto');
+    expect(out.questions).toHaveLength(40);
+    expect(out.questions[0].text).toBe('Is customer data encrypted at rest? If so, with which algorithm?');
+    expect(out.questions.some((q) => q.text === 'question')).toBe(false);
+    expect(out.warnings).toEqual([]);
+  });
 });
 
 describe('formulaSafe', () => {
