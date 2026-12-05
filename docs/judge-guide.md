@@ -4,16 +4,16 @@ You need one Atlassian Cloud site with both Jira and Confluence. A free develope
 
 StillTrue: Know when answers you already sent to customers go stale.
 
-You must be an admin of the site (a Jira site admin) to load the sample data in step 3. Steps 2 to 8 take about 15 minutes. Steps 4b, 9, 10, 11 and 14 are optional or can be done later.
+You must be an admin of the site (a Jira site admin) to load the sample data in step 3. Steps 2 to 8 take about 40 minutes, most of it waiting while step 3 reads the sample pages. Steps 4b, 9, 10, 11 and 14 are optional or can be done later.
 
 | Step | What you do | Time |
 | --- | --- | --- |
 | 2 | Install | 3 min |
-| 3 | Load sample data | 2 min |
+| 3 | Load sample data | 2 min of work, about 15 min of waiting |
 | 4 | See what was sent | 1 min |
 | 4b | Record answers you already sent (optional) | 1 min |
 | 5 | Change a policy | 2 min |
-| 6 | See who was told | 3 min |
+| 6 | See who was told | 2 min of work, about 5 min of waiting |
 | 7 | Try a harmless edit | 2 min |
 | 8 | Reopen finished work | 2 min |
 | 9 | Draft a questionnaire (optional) | 1 min of work, about 2 min of waiting |
@@ -31,7 +31,7 @@ Words used in this guide:
 
 A company answers a customer's security questionnaire, sends the answers, and moves on. Later a policy page changes, and nobody knows which customers were told something that may no longer be true. StillTrue keeps a record of who was sent which answer and which Confluence page or Jira ticket backs it, and when that source changes it shows the deal owner which customers to call. You will edit one policy sentence and watch a warning appear on the customer's Jira issue, with a task for each customer.
 
-<hero screenshot> TODO(Main): add the hero screenshot (the amber alert on the Globex issue) once `listing/shots/` exists.
+![The amber alert on the Globex issue after the Backups edit in step 5, captured on a freshly installed site](judge-hero-alert.png)
 
 ### What the film leaves out
 
@@ -48,21 +48,22 @@ The demo film is under 3 minutes, so it shows the hero, recording answers alread
 Time: about 3 minutes.
 
 1. Open the install link: `<install link>`.
-2. Choose your site from the list, then click the button to continue.
-3. The next screen lists what StillTrue asks to do in Jira and in Confluence. Approve it for both Jira and Confluence. Both are needed.
-4. Wait for "Installed". Then open your Jira site.
-5. In the top bar, click **Apps**. You should see **StillTrue** in the list. If you do not, refresh the page.
+2. Click **Get app**. A box asks which site to install on. Choose your site. Leave both **Jira** and **Confluence** ticked; both are needed.
+3. The box lists what StillTrue asks to do in Jira and in Confluence. Click **Install**.
+4. Wait until both products say they are installed. If one says "Installation failed", click **Install** again; on our clean test site the Confluence install failed once and worked on the second click.
+5. Open your Jira site. In the left sidebar, click **Apps** (not the grid icon at the top left, which switches products). **StillTrue** is listed under "Your apps". If it is not, refresh the page.
 
 You do not add any key or setting. The AI key is already set in the app.
 
 ## 3. Load sample data
 
-Time: about 2 minutes.
+Time: about 2 minutes of work and about 15 minutes of waiting. You can read section 1 while you wait.
 
-1. In Jira, click **Apps**, then **StillTrue**. The StillTrue page opens with four tabs: **Reviews**, **Changes**, **Proof run** and **Setup**.
+1. In Jira, click **Apps** in the left sidebar, then **StillTrue**. The StillTrue page opens with four tabs: **Reviews**, **Changes**, **Proof run** and **Setup**.
 2. Click the **Setup** tab.
-3. Under **Sample data**, click **Load sample data**. A progress bar shows the steps. Wait until it finishes.
-4. Click **Setup** again if the page does not refresh. Under **Index** you should read a line such as "Indexed 13 pages (86 sections) and 30 tickets, 2 min ago." If it says "Nothing is indexed yet.", click **Re-index** and wait for the bar to finish.
+3. Under **Sample data**, click **Load sample data**. The bar may say "Waiting to start…" for up to 2 minutes the first time; then it runs its steps in about a minute. Wait until it finishes.
+4. Under **Index**, click **Re-index**. StillTrue now reads the sample pages and tickets so it can match answers to them. The bar counts its steps ("Step N of M"); on our clean test site it took about 12 minutes. Wait until it finishes.
+5. Under **Index** you should read a line such as "Indexed 13 pages (86 sections) and 30 tickets." If it still says "Nothing is indexed yet.", click **Re-index** again.
 
 What this creates. Everything is marked with a **Sample data** label:
 - A Confluence space "Northwind Cloud Security" (key `NWSEC`) with 12 policy pages, such as "Encryption Policy" and "Access Control Policy".
@@ -77,9 +78,9 @@ You can remove all of it in step 14.
 Time: about 1 minute.
 
 1. In Jira, open the project **Northwind Deals** (key `DEAL`). Open the issue "Globex – Q4 renewal security review". It is most likely `DEAL-1`; Jira picks the number.
-2. On the right, find the **StillTrue** panel. If it is hidden, scroll down or open the issue's panel list.
+2. Under the issue title is a row of small buttons. Click **View app actions** (the last one), then **StillTrue**. A **StillTrue** panel opens in the issue, below **Linked work items**. Jira remembers it, so it stays open on later visits.
 3. The panel shows a heading such as "Sent to Globex on {date}: 11 answers." The date is 8 days before the day you loaded the sample data.
-4. Below it is a list of the answers sent. Each row shows the date, the question, the answer, small source chips and a state label. A chip reads "Policy: Encryption Policy › Backups" (a Confluence page) or "Done work: SEC-118 ..." (a finished Jira ticket). Click a chip to open the source.
+4. Below it is a list of the answers sent. Each row shows the date, the question, the answer, small source chips and a state label. A chip reads "Policy: Encryption Policy › Data at rest" (a Confluence page) or "Done work: SEC-3 ..." (a finished Jira ticket; the number depends on your site). Click a chip to open the source.
 5. Click **Open full grid** to see the same answers on the StillTrue page.
 
 ## 4b. Record answers you already sent (optional)
@@ -111,18 +112,19 @@ Backups are encrypted, except legacy archives created before 2024.
 
 4. Leave the rest of the section as it is. Click **Update** (Confluence may call this button **Publish**).
 
-You have just told StillTrue that backups are no longer all encrypted. Two Globex answers and one Initech answer said they were.
+You have just told StillTrue that backups are no longer all encrypted. Globex and Initech were both told they were.
 
 ## 6. See who was told
 
-Time: about 2 minutes. StillTrue checks the pages your answers cite every hour; **Check now** runs the same check at once.
+Time: about 2 minutes of work and about 5 minutes of waiting. StillTrue checks the pages your answers cite every hour; **Check now** runs the same check at once.
 
 1. Run the check:
    - Click **Apps**, **StillTrue**, then the **Changes** tab.
-   - At the bottom, under **Check now**, click **Check now**. A progress bar runs for about a minute. When it ends you read "Check finished. The lists below are up to date."
+   - Click **Check now**. When it ends you read "Check finished. The lists below are up to date."
+   - The check has now found the edit and handed it to the AI, which judges each answer that cites the page. That takes a few more minutes, so **At risk** may still say "Nothing is at risk". Wait about 4 minutes and click **Check now** again; the card appears.
    - Go back to the Globex issue in Jira and reload the page.
-2. At the top of the StillTrue panel an amber box reads like: "Encryption Policy changed. 3 sent answers may no longer be true." It then lists "Sent to Globex (2 answers, review open) and Initech (review done)." The count can differ by one, because an AI judges each answer; any count above 0 means it worked.
-3. Under it you read how it was found, for example "Found by Check now, 2 minutes after the edit."
+2. At the top of the StillTrue panel an amber box reads like: "Encryption Policy changed. 5 sent answers may no longer be true." It then lists "Sent to Globex (4 answers, review open) and Initech (review done)." The counts can differ a little, because an AI judges each answer; any count above 0 means it worked.
+3. Under it you read how it was found, for example "Found by Check now, 4 minutes after the edit."
 4. Click **Open the task for Globex**. A Jira task opens. Its title starts with "StillTrue:". It is assigned to the deal owner (you) and holds, for each answer: the question, the answer as it was sent and its date, the verdict and the reason, the old and new policy text, and a suggested corrected answer.
 5. Go back and click **See the change**. You see the old and new text side by side, with the changed words marked.
 6. Open the **Changes** tab. Under **At risk** there is one card, "Encryption Policy changed on {date, time}.", with one line per affected sent answer: customer, question, the answer sent, the reason and the verdict label (**Needs review** or **No longer true**), and the task link. Initech has its own task, because that review is closed but the customer still holds the answer.
@@ -173,16 +175,12 @@ Time: about 1 minute of work and about 2 minutes of waiting. This step uses AI.
 7. Find the multi-factor authentication question ("Do you require multi-factor authentication on all servers and endpoints...?"). It shows **Policy only**: the policy says MFA is on all servers, but the one finished MFA ticket covers the firewall. Hover the source chips to see this.
 8. Click **Approve all supported**, then **Export CSV**. StillTrue now records what Contoso was sent, so the next change to a cited page flags Contoso too.
 
-TODO(Main): the outline names `seed/questionnaire.tsv`, but the file in the repo is `seed/questions.tsv` (columns: id, question, origin). Confirm that the paste box accepts it with the header row, or ship a one-column file.
-
 ## 10. Proof run
 
-Time: about 1 minute of work and several minutes of waiting. This step uses AI.
-
-TODO(Main): replace "several minutes" with the measured run time from the real proof run on site 1.
+Time: about 1 minute of work and several minutes of waiting (it drafts 40 questions at about 6 seconds each, then judges 24 changes). This step uses AI.
 
 1. Click **Apps**, **StillTrue**, then the **Proof run** tab.
-2. Click **Run the proof**. You get 2 runs per site per day. A run costs about 65 cents of AI use; the line next to the button shows the real cost of the last run. A third run on the same day shows "You've used today's 2 runs. Try again tomorrow." and makes no AI call.
+2. Click **Run the proof**. You get 2 runs per site per day. Our run on a test site cost 17 cents of AI use; the line next to the button shows the real cost of the last run. A third run on the same day shows "You've used today's 2 runs. Try again tomorrow." and makes no AI call.
 3. A progress bar shows the run. Wait until it ends. The proof run drafts 40 questions (10 have no answer in the sources) and replays 24 scripted changes on copies of the page text. It never edits your real pages.
 
 How to read the result, from top to bottom:
@@ -198,7 +196,7 @@ Time: about 2 minutes. Rovo is Atlassian's AI assistant. A developer site may no
 **In Rovo chat**
 
 1. Open Rovo chat (the Rovo button in the top bar of Jira or Confluence).
-2. Choose the agent **Can we say…?** from the list of agents. TODO(Main): confirm on a site where the agent is listed and how it is named.
+2. Choose the agent **Can we say…?** from the list of agents. If it is not listed, skip this step.
 3. Type: `Can we say we encrypt backups?`
 4. If you did step 5, the reply starts with "Careful:" and says how many matching sent answers may no longer be true, names the changed page, and lists the customers and what each was sent. It answers from StillTrue's record alone. If nothing matches, it says so and does not guess.
 5. You can also ask: `Which sent answers may no longer be true?` or `Is anything we told Globex no longer true?`
