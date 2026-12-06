@@ -127,8 +127,16 @@ Still open:
     Policy" in the panel text, SEC ticket chips still shown (the user can open them). Shot:
     `docs/screens/live/second-user-panel-fixed.png`. Live, owner: **pass**, real titles as links ("Policy: Encryption
     Policy › Data at rest", "Done work: SEC-3 …"). Shot: `docs/screens/live/owner-panel-after-fix.png`.
-    Still open: the alert card's and the Changes tab's `sourceTitle` (`src/resolvers/changes.ts:35`, `titleOf`) read
-    titles from the index as the app. No alert was on DEAL-1, so this was not seen live; it is not fixed.
+  - **Alert card and Changes tab titles fixed too (Dec 5, listed development 4.7.0).** `sourceTitle`
+    (`src/resolvers/changes.ts:36`, through `titleOf`) read page titles and ticket summaries from the index as the app.
+    `loadWorld` now runs `openableSources` with `callingUser` (the same bulk asUser page list and search/jql as the
+    chips); a hidden source reads "A page you can't open" or "A ticket you can't open", and a failed check hides every
+    title and logs to the console. The Diff view was already refused for a hidden source (`canViewSource`). Proof is by
+    tests only (no live capture, by request): four `changes` tests in `test/resolvers/resolvers.test.ts` pin the
+    visible, hidden page, hidden ticket and failed cases on both the Changes list and the panel alerts; the three hidden
+    and failed tests fail on the old code. Gate: 960 passed and 3 skipped in 62 test files, typecheck, lint and build
+    clean. Still open: a follow-up task's summary (`reopenImpact`, `createFollowups`) names the source as the app, by
+    design, since the task lives in the security project.
   - Confluence as the test user: the restricted page shows "You don't have access to this space"
     (`docs/screens/live/second-user-page-denied.png`). The test user cannot read the NWSEC space at all, even though
     `ALL_LICENSED_USERS` has space read and a temporary explicit read grant was added (Confluence's permission check
@@ -245,7 +253,7 @@ Done on 2026-12-04 (see the live section at the top): `forge lint`, `forge regis
 proof run (U6), and the Setup people picker.
 - Rovo user context: checked with a second user on one-atlas-jjei (2026-12-05, see "Second-user checks" above). The
   Rovo action's `asUser` checks work and fail closed. The panel's and grid's source chips now do too (fixed Dec 5,
-  development 4.6.0); the alert card and Changes `sourceTitle` (`src/resolvers/changes.ts:35`) still read titles as the app.
+  development 4.6.0), and so do the alert card and Changes tab titles (development 4.7.0).
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
