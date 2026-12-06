@@ -112,8 +112,23 @@ Still open:
     a user who gets 404 for those pages. Page body text was not shown. Cause, read in code: `chipsForAnswers`
     (`src/resolvers/view.ts:63`) builds labels from the stored index with no asUser page check; `getPanel`
     (`src/resolvers/panel.ts:111`) checks only the deal issue. Inferred, not seen live: the grid (same chips) and the
-    alert card's `sourceTitle` (`src/resolvers/changes.ts:35`) show restricted titles the same way. Not fixed yet. Shot:
+    alert card's `sourceTitle` (`src/resolvers/changes.ts:35`) show restricted titles the same way. Shot:
     `docs/screens/live/second-user-panel.png`.
+  - **Fixed (Dec 5, listed development 4.6.0, commits 3b59fa6 and 260c4a7).** Root cause: `chipsForAnswers`
+    (`src/resolvers/view.ts:63`) built every chip through `sectionChip` and `ticketChip` from the index the app wrote,
+    with no check of what the viewer can open. Now `chipsForAnswers(ids, viewer)` takes a `SourceViewer`; the panel and
+    the grid pass `callingUser`, which makes one bulk check per kind as the user: `visiblePages` (`src/resolvers/access.ts`,
+    `GET /wiki/api/v2/pages?id=…&status=current` asUser, 100 ids a read; it answers 200 and leaves out hidden pages) and
+    `visibleIssues` (search/jql `key in (…)`). A hidden source becomes a neutral chip, "Policy: a page you can't open"
+    or "Done work: a ticket you can't open", with no title and no link, rendered as plain text (`ChipLink` in
+    `static/ui/src/shared/ui.tsx`). If either check errors, every chip in that call is neutral and the error goes to the
+    console. Manifest unchanged. Gate: 956 passed and 3 skipped in 62 test files, typecheck, lint and build clean.
+    Live, test user: **pass**, 11 "Policy: a page you can't open" chips, 0 "Encryption Policy" or "Access Control
+    Policy" in the panel text, SEC ticket chips still shown (the user can open them). Shot:
+    `docs/screens/live/second-user-panel-fixed.png`. Live, owner: **pass**, real titles as links ("Policy: Encryption
+    Policy › Data at rest", "Done work: SEC-3 …"). Shot: `docs/screens/live/owner-panel-after-fix.png`.
+    Still open: the alert card's and the Changes tab's `sourceTitle` (`src/resolvers/changes.ts:35`, `titleOf`) read
+    titles from the index as the app. No alert was on DEAL-1, so this was not seen live; it is not fixed.
   - Confluence as the test user: the restricted page shows "You don't have access to this space"
     (`docs/screens/live/second-user-page-denied.png`). The test user cannot read the NWSEC space at all, even though
     `ALL_LICENSED_USERS` has space read and a temporary explicit read grant was added (Confluence's permission check
@@ -229,7 +244,8 @@ Remaining kit issues (reported, not edited):
 Done on 2026-12-04 (see the live section at the top): `forge lint`, `forge register` for both app ids, the measured
 proof run (U6), and the Setup people picker.
 - Rovo user context: checked with a second user on one-atlas-jjei (2026-12-05, see "Second-user checks" above). The
-  Rovo action's `asUser` checks work and fail closed. The panel's source chips do not: they show restricted page titles.
+  Rovo action's `asUser` checks work and fail closed. The panel's and grid's source chips now do too (fixed Dec 5,
+  development 4.6.0); the alert card and Changes `sourceTitle` (`src/resolvers/changes.ts:35`) still read titles as the app.
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
