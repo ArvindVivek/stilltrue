@@ -133,6 +133,12 @@ export function chipText(chip: Chip): string {
 
 export function ChipLink(props: { chip: Chip }): JSX.Element {
   const { chip } = props;
+  const pill = {
+    borderRadius: token('radius.small'), display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere',
+    padding: `${token('space.025')} ${token('space.075')}`, font: token('font.body.small'), background: token('color.background.neutral'),
+  } as const;
+  // No href: a source the viewer can't open. It keeps the pill shape in plain text, not the link color.
+  if (!chip.href) return <span className="st-chip" style={{ ...pill, color: token('color.text.subtle') }}>{chipText(chip)}</span>;
   return (
     <a
       href={chip.href}
@@ -144,10 +150,7 @@ export function ChipLink(props: { chip: Chip }): JSX.Element {
       }}
       className="st-chip"
       // A quiet pill: the shape says "link", so it needs no underline or border, and a row of three stays calm.
-      style={{
-        color: accent, textDecoration: 'none', borderRadius: token('radius.small'), display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere',
-        padding: `${token('space.025')} ${token('space.075')}`, font: token('font.body.small'), background: token('color.background.neutral'),
-      }}
+      style={{ ...pill, color: accent, textDecoration: 'none' }}
     >
       {chipText(chip)}
     </a>
