@@ -100,7 +100,26 @@ Still open:
     products, as Pass Muster did), which StillTrue rejected (no free listings, and it can't be removed). The
     `rovo:mcp` module and every MCP claim are gone from the manifest, README, judge guide, submission form and video
     script; the Rovo agent and its two actions stay.
-- Checks that need a second, non-admin user (per-user access in Rovo and the panel): no such user exists.
+- Second-user checks ran on one-atlas-jjei, 2026-12-05, development 4 (already installed in Jira and Confluence, sample
+  data already loaded; nothing installed, deployed or seeded). Test user "Arvind Dev" (non-admin; Jira User, JSM agent,
+  Confluence User). As the owner, the Encryption Policy page (3080559, cited by DEAL-1's sent answers) got a read
+  restriction to the owner only. Afterward the restriction was removed and the page read restrictions are empty again.
+  - Rovo, one prompt to the "Can we say…?" agent ("Can we say all backups are encrypted with AES-256?"): **pass**. It
+    listed 4 sent answers (Initech, Globex x3) and 1 source, SEC-3, a ticket the test user can open (REST 200). No
+    Encryption Policy title or section appeared. Shot: `docs/screens/live/second-user-rovo.png`.
+  - Panel on DEAL-1 as the test user: **fail (fails open on source titles)**. The ledger showed the chips "Policy:
+    Encryption Policy › Data at rest", "› Data in transit" and "› Backups" (plus Access Control Policy and others) to
+    a user who gets 404 for those pages. Page body text was not shown. Cause, read in code: `chipsForAnswers`
+    (`src/resolvers/view.ts:63`) builds labels from the stored index with no asUser page check; `getPanel`
+    (`src/resolvers/panel.ts:111`) checks only the deal issue. Inferred, not seen live: the grid (same chips) and the
+    alert card's `sourceTitle` (`src/resolvers/changes.ts:35`) show restricted titles the same way. Not fixed yet. Shot:
+    `docs/screens/live/second-user-panel.png`.
+  - Confluence as the test user: the restricted page shows "You don't have access to this space"
+    (`docs/screens/live/second-user-page-denied.png`). The test user cannot read the NWSEC space at all, even though
+    `ALL_LICENSED_USERS` has space read and a temporary explicit read grant was added (Confluence's permission check
+    still said "User does not have permission to the space"; the grant was removed). So the hidden Encryption Policy
+    in Rovo has two causes at once (no space access and the restriction), and "a page they can open shows" was proven
+    with a Jira ticket (SEC-3), not a Confluence page.
 - Page edits are found only by Check now and the hourly check. Forge SQL is per product install, so the Confluence
   page trigger saw an empty database; it was removed (2026-12-04). `app.compatibility` is not adopted (no free listings,
   cannot be removed). The Confluence install must stay: with it uninstalled, the Jira install's asApp
@@ -209,7 +228,8 @@ Remaining kit issues (reported, not edited):
 ## Waiting on a site or account
 Done on 2026-12-04 (see the live section at the top): `forge lint`, `forge register` for both app ids, the measured
 proof run (U6), and the Setup people picker.
-- Rovo user context: per-user checks use `asUser` and fail closed. Needs Rovo on the site and a second user.
+- Rovo user context: checked with a second user on one-atlas-jjei (2026-12-05, see "Second-user checks" above). The
+  Rovo action's `asUser` checks work and fail closed. The panel's source chips do not: they show restricted page titles.
 - Rovo links are relative because `platform.ts` has no site URL.
 - WP-18 acceptance (a fresh-site run of the guide) and its `<install link>` and `<repo link>` placeholders.
 - Every site acceptance check in build-plan 6.3, WP-20 screenshots, WP-21 polish against the live app, WP-22 video.
