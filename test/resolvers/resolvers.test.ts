@@ -662,6 +662,70 @@ describe('changes', () => {
     expect(risk[0]!.impacts[0]!.taskKey).toBe('DEAL-9');
   });
 
+  /** A second open change, on ticket SEC-118, newer than the page change e1. */
+  async function seedTicketChange(): Promise<void> {
+    await repo.insertChangeEvent({
+      id: 'e2', sourceKind: 'ticket', sourceRef: 'SEC-118', sourceVersion: 'In Progress', detectedBy: 'sweep',
+      changedSections: [{ anchor: 'status', heading: 'Status', kind: 'edited', oldText: 'Done', newText: 'In Progress' }],
+      sourceChangedAt: '2026-12-09T11:00:00.000Z', detectedAt: '2026-12-09T11:05:00.000Z', delayMs: 300000,
+    });
+    await repo.insertImpacts([{
+      id: 'i2', changeEventId: 'e2', sentAnswerId: 'sent1', verdict: 'needs_review', reason: 'The ticket was reopened.', ruleUpgraded: false,
+      suggestedAnswer: null, jiraTaskKey: null, reopenedBy: null, reopenedAt: null,
+    }]);
+  }
+  /** The change titles on the Changes tab (at risk) and on the panel's alert cards, newest first. */
+  async function changeTitles(): Promise<{ changes: string[]; alerts: string[] }> {
+    await call('saveSetup', SETUP);
+    const changes = (await call('listChanges', { list: 'at_risk' })) as { sourceTitle: string }[];
+    const panelData = (await call('getPanel', { issueKey: 'DEAL-1' })) as PanelData;
+    return { changes: changes.map((c) => c.sourceTitle), alerts: (panelData.alerts ?? []).map((a) => a.sourceTitle) };
+  }
+
+  it('titles: a source the viewer can open keeps its title, checked as the user', async () => {
+    await seedChange('needs_review', 'at_risk');
+    await seedTicketChange();
+    const titles = await changeTitles();
+    expect(titles.changes).toEqual(['SEC-118 Rotate backup keys', 'Encryption Policy']);
+    expect(titles.alerts).toEqual(['SEC-118 Rotate backup keys', 'Encryption Policy']);
+    // The Changes tab alone makes one page list read as the user (the panel's chips make their own).
+    const before = p.pageCalls.length;
+    await call('listChanges', { list: 'at_risk' });
+    expect(p.pageCalls.slice(before)).toEqual([{ path: '/wiki/api/v2/pages?id=p1&status=current&limit=100', opts: { asUser: true } }]);
+  });
+
+  it('titles: a page the viewer cannot open shows the neutral words, never its title', async () => {
+    await seedChange('needs_review', 'at_risk');
+    await seedTicketChange();
+    p.pages = new Set();
+    const titles = await changeTitles();
+    expect(titles.changes).toEqual(['SEC-118 Rotate backup keys', "A page you can't open"]);
+    expect(titles.alerts).toEqual(['SEC-118 Rotate backup keys', "A page you can't open"]);
+    expect(JSON.stringify(titles)).not.toMatch(/Encryption Policy/);
+  });
+
+  it('titles: a ticket the viewer cannot open shows the neutral words, never its key or summary', async () => {
+    await seedChange('needs_review', 'at_risk');
+    await seedTicketChange();
+    p.visible = new Set(['DEAL-1', 'DEAL-2']);
+    const titles = await changeTitles();
+    expect(titles.changes).toEqual(["A ticket you can't open", 'Encryption Policy']);
+    expect(titles.alerts).toEqual(["A ticket you can't open", 'Encryption Policy']);
+    expect(JSON.stringify(titles)).not.toMatch(/SEC-118|Rotate/);
+  });
+
+  it('titles: a failed access check hides every title (fail closed) and logs the error', async () => {
+    await seedChange('needs_review', 'at_risk');
+    await seedTicketChange();
+    p.pageListStatus = 500;
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const titles = await changeTitles();
+    expect(titles.changes).toEqual(["A ticket you can't open", "A page you can't open"]);
+    expect(titles.alerts).toEqual(["A ticket you can't open", "A page you can't open"]);
+    expect(err).toHaveBeenCalledWith(expect.stringContaining('every change title is hidden'), expect.any(Error));
+    err.mockRestore();
+  });
+
   it('marks a change resolved, which clears it from at risk', async () => {
     await seedChange('no_longer_true', 'at_risk');
     expect(await call('markResolved', { changeEventId: 'e1' })).toEqual({ ok: true });

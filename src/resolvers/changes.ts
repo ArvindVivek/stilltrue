@@ -11,7 +11,7 @@ import { getProofView, startProofRun as startProof } from '../proof/proofRun';
 import { createFollowups } from '../tasks/followup';
 import { getSweepStatus as readSweepStatus, SWEEP_JOB } from '../watch/sweep';
 import { RefusedError, viewIssue, visibleIssues, type IssueView } from './access';
-import { minuteStamp } from './view';
+import { callingUser, minuteStamp, type SourceViewer } from './view';
 
 /** The newest 50 change events are enough for the two lists; older ones are history. */
 const MAX_EVENTS = 50;
@@ -42,9 +42,29 @@ async function sourceTitle(e: ChangeEventRow, pages?: Map<string, string>): Prom
   return t ? `${t.issueKey} ${t.summary}`.trim() : e.sourceRef;
 }
 
-async function loadWorld(): Promise<World> {
+/** The title of a changed source the viewer can't open: no page title, ticket key or summary. Reads as "… changed". */
+export const hiddenSourceTitle = (kind: ChangeEventRow['sourceKind']): string =>
+  (kind === 'page' ? "A page you can't open" : "A ticket you can't open");
+
+/**
+ * Which changed sources the viewer can open, checked as them (the index and tickets are read as the app): one page
+ * list read and one Jira search, as for the source chips. If the check fails, every source counts as hidden.
+ */
+async function openableSources(events: ChangeEventRow[], viewer: SourceViewer): Promise<(e: ChangeEventRow) => boolean> {
+  const refs = (kind: ChangeEventRow['sourceKind']): string[] => [...new Set(events.filter((e) => e.sourceKind === kind).map((e) => e.sourceRef))];
+  try {
+    const [pages, issues] = await Promise.all([viewer.visiblePages(refs('page')), viewer.visibleIssueKeys(refs('ticket'))]);
+    return (e) => (e.sourceKind === 'page' ? pages.has(e.sourceRef) : issues.has(e.sourceRef.toUpperCase()));
+  } catch (err) {
+    console.error('StillTrue: source access check failed; every change title is hidden', err);
+    return () => false;
+  }
+}
+
+async function loadWorld(viewer: SourceViewer): Promise<World> {
   const events = (await repo.listChangeEvents()).filter((e) => e.detectedBy !== 'proof')
     .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt)).slice(0, MAX_EVENTS);
+  const canOpen = await openableSources(events, viewer);
   const allImpacts = new Map<string, ImpactRecord[]>();
   for (const e of events) allImpacts.set(e.id, await repo.listImpacts(e.id));
   const sentRows = await repo.getSentAnswers([...new Set([...allImpacts.values()].flat().map((i) => i.sentAnswerId))]);
@@ -75,7 +95,7 @@ async function loadWorld(): Promise<World> {
       }
       return byAnswer.get(s.answerId) ?? '';
     },
-    titleOf: (e) => sourceTitle(e, pages),
+    titleOf: async (e) => (canOpen(e) ? sourceTitle(e, pages) : hiddenSourceTitle(e.sourceKind)),
     async taskFor(eventId, reviewId, impactTask) {
       return impactTask ?? (await repo.getReviewTask(eventId, reviewId))?.jiraTaskKey ?? null;
     },
@@ -92,8 +112,9 @@ async function impactRow(i: ImpactRecord, eventId: string, w: World): Promise<Im
   };
 }
 
+// The resolver's second argument is the account id, so the viewer is fixed to the calling user, not a parameter.
 export async function listChanges(payload: ResolverMap['listChanges'][0]): Promise<ChangeCard[]> {
-  const w = await loadWorld();
+  const w = await loadWorld(callingUser);
   const cards: ChangeCard[] = [];
   for (const e of w.events) {
     const pick = (w.impacts.get(e.id) ?? []).filter((i) => (payload.list === 'at_risk' ? isOpen(i, w) : i.verdict === 'wording_only'));
@@ -108,7 +129,7 @@ export async function listChanges(payload: ResolverMap['listChanges'][0]): Promi
 
 /** The alert cards on one review's panel: open changes that touch this review's sent answers (hero copy, screen A). */
 export async function alertsForReview(reviewId: string): Promise<AlertCard[]> {
-  const w = await loadWorld();
+  const w = await loadWorld(callingUser);
   const alerts: AlertCard[] = [];
   for (const e of w.events) {
     const open = (w.impacts.get(e.id) ?? []).filter((i) => isOpen(i, w));
