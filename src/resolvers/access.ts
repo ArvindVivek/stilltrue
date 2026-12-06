@@ -77,6 +77,30 @@ export async function visibleIssues(keys: string[]): Promise<Map<string, IssueVi
   return out;
 }
 
+/** One v2 page list read holds up to 250 pages; 100 matches the indexer's version read. */
+const PAGES_PER_READ = 100;
+
+/**
+ * Of these Confluence page ids, the ones the calling user can open. A v2 page list read as the user leaves out the
+ * pages they can't see (200 with fewer results, proven on one-atlas-jjei), so a ledger costs one call per 100 pages.
+ * Any failure throws: the caller must not guess.
+ */
+export async function visiblePages(ids: string[]): Promise<Set<string>> {
+  const out = new Set<string>();
+  const valid = [...new Set(ids.filter((id) => id !== ''))];
+  for (let i = 0; i < valid.length; i += PAGES_PER_READ) {
+    const part = valid.slice(i, i + PAGES_PER_READ);
+    const res = await platform().confluence(`/wiki/api/v2/pages?id=${part.map(encodeURIComponent).join(',')}&status=current&limit=${PAGES_PER_READ}`, { asUser: true });
+    if (!res.ok) throw new Error(`Confluence page list failed (status ${res.status})`);
+    const results = rec(await res.json()).results;
+    for (const page of Array.isArray(results) ? results : []) {
+      const id = rec(page).id;
+      if (typeof id === 'string' || typeof id === 'number') out.add(String(id));
+    }
+  }
+  return out;
+}
+
 /** True when the calling user is a Jira administrator (Setup writes need this). */
 export async function isJiraAdmin(): Promise<boolean> {
   const res = await platform().jira('/rest/api/3/mypermissions?permissions=ADMINISTER', { asUser: true });

@@ -36,7 +36,7 @@ export interface SentRow { sentAnswerId: string; question: string; answer: strin
 export interface RecordRowInput { ordinal: number; question: string; answer: string; customer: string | null; sentOn: string | null; }
 export interface RecordProposal { ordinal: number; question: string; answer: string; customer: string; sentOn: string;
   suggestions: Chip[]; suggestedBy: 'model' | 'text_match'; error: string | null; } // error e.g. "Row 4 has no answer"
-export interface Chip { kind: CitationKind; label: string; href: string; }
+export interface Chip { kind: CitationKind; label: string; href: string; } // href '' = a source the viewer can't open (no link)
 export interface AlertCard { changeEventId: string; sourceTitle: string; detectedAt: string; detectedBy: DetectedBy; delayMs: number;
   affected: { customer: string; reviewIssueKey: string; reviewDone: boolean; count: number; taskKey: string | null }[]; }
 export interface GridRow { answerId: string; ordinal: number; question: string; draft: string; final: string; status: AnswerStatus;

@@ -5,6 +5,7 @@ import type { Chip, Section, Ticket } from '../contracts';
 import * as repo from '../db/repo';
 import { expertFor, type ExpertMapEntry } from '../draft/expert';
 import { platform } from '../platform';
+import { visibleIssues, visiblePages } from './access';
 
 // ---- Stored Setup (KVS `st:setup`, design 2.3) ----
 export interface StoredSetup {
@@ -57,16 +58,46 @@ export const ticketChip = (t: Pick<Ticket, 'issueKey' | 'summary'>): Chip => ({
 });
 
 /**
- * The chips of each answer, from the citations of its kept claims. The label and the kind come from the source type
- * in code. A source that is no longer indexed still gets a chip, from the key it was cited by.
+ * Who is looking at the chips: of the cited pages and tickets, the ones they can open. The index is read as the app,
+ * so without this a person would see the titles of pages and tickets the products hide from them.
  */
-export async function chipsForAnswers(answerIds: string[]): Promise<Map<string, Chip[]>> {
+export interface SourceViewer {
+  visiblePages(pageIds: string[]): Promise<Set<string>>;
+  /** Upper-case keys. */
+  visibleIssueKeys(issueKeys: string[]): Promise<Set<string>>;
+}
+
+/** The person calling the resolver, asked as the user (`asUser`): one page list read and one Jira search per call. */
+export const callingUser: SourceViewer = {
+  visiblePages,
+  visibleIssueKeys: async (keys) => new Set((await visibleIssues(keys)).keys()),
+};
+
+/** A source the viewer can't open: no title, no summary and no link, but the same kind, so status logic is unchanged. */
+export const hiddenChip = (kind: Chip['kind']): Chip => (kind === 'policy'
+  ? { kind, label: "Policy: a page you can't open", href: '' }
+  : { kind, label: "Done work: a ticket you can't open", href: '' });
+
+/**
+ * The chips of each answer, from the citations of its kept claims. The label and the kind come from the source type
+ * in code. A source that is no longer indexed still gets a chip, from the key it was cited by. A source the viewer
+ * can't open gets `hiddenChip`; if the check itself fails, every chip does (fail closed).
+ */
+export async function chipsForAnswers(answerIds: string[], viewer: SourceViewer): Promise<Map<string, Chip[]>> {
   const out = new Map<string, Chip[]>(answerIds.map((id) => [id, []]));
   if (answerIds.length === 0) return out;
   const claims = (await repo.listClaims(answerIds)).filter((c) => c.kept);
   const citations = await repo.listCitations(claims.map((c) => c.id));
   const sections = new Map((await repo.getSectionsByIds(citations.flatMap((c) => (c.sectionId ? [c.sectionId] : [])))).map((s) => [s.id, s]));
-  const tickets = new Map((await repo.getTickets(citations.flatMap((c) => (c.issueKey ? [c.issueKey] : [])))).map((t) => [t.issueKey, t]));
+  const issueKeys = citations.flatMap((c) => (c.issueKey ? [c.issueKey] : []));
+  const tickets = new Map((await repo.getTickets(issueKeys)).map((t) => [t.issueKey, t]));
+  let canOpen: { pages: Set<string>; issues: Set<string> } | null = null;
+  try {
+    const [pages, issues] = await Promise.all([viewer.visiblePages([...sections.values()].map((s) => s.pageId)), viewer.visibleIssueKeys(issueKeys)]);
+    canOpen = { pages, issues };
+  } catch (e) {
+    console.error('StillTrue: source access check failed; every source chip is hidden', e);
+  }
   const answerOfClaim = new Map(claims.map((c) => [c.id, c.answerId]));
   for (const c of citations) {
     const answerId = answerOfClaim.get(c.claimId);
@@ -75,10 +106,11 @@ export async function chipsForAnswers(answerIds: string[]): Promise<Map<string, 
     let chip: Chip | null = null;
     if (c.sectionId) {
       const s = sections.get(c.sectionId);
-      chip = s ? sectionChip(s) : { kind: 'policy', label: 'Policy: a section that is no longer indexed', href: '/wiki' };
+      if (!canOpen || (s && !canOpen.pages.has(s.pageId))) chip = hiddenChip('policy');
+      else chip = s ? sectionChip(s) : { kind: 'policy', label: 'Policy: a section that is no longer indexed', href: '/wiki' };
     } else if (c.issueKey) {
       const t = tickets.get(c.issueKey);
-      chip = ticketChip(t ?? { issueKey: c.issueKey, summary: '' });
+      chip = canOpen?.issues.has(c.issueKey.toUpperCase()) ? ticketChip(t ?? { issueKey: c.issueKey, summary: '' }) : hiddenChip('done_work');
     }
     if (chip && !list.some((x) => x.kind === chip.kind && x.href === chip.href)) list.push(chip);
   }

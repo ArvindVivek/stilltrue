@@ -13,7 +13,7 @@ import { SAMPLE_REVIEW_PREFIX } from '../seed/seeder';
 import { customerFromSummary, RefusedError, viewIssue } from './access';
 import { alertsForReview, resolvedKey } from './changes';
 import { limitReached } from './setup';
-import { chipsForAnswers, expertLookup, isSetupDone, loadSetup, stableId } from './view';
+import { callingUser, chipsForAnswers, expertLookup, isSetupDone, loadSetup, stableId } from './view';
 
 export const NO_QUESTIONS = 'No questions were found. Paste one question per line, or upload a CSV.';
 export const NOT_AVAILABLE = 'This review is not available to you.';
@@ -52,7 +52,7 @@ async function buildSent(reviewId: string): Promise<PanelData['sent']> {
   for (const s of all) byAnswer.set(s.answerId, [...(byAnswer.get(s.answerId) ?? []), s]); // listed oldest first
   const questions = new Map((await repo.listQuestions(reviewId)).map((q) => [q.id, q]));
   const answers = new Map((await repo.listAnswersForReview(reviewId)).map((a) => [a.id, a]));
-  const chips = await chipsForAnswers([...byAnswer.keys()]);
+  const chips = await chipsForAnswers([...byAnswer.keys()], callingUser);
   const latest = [...byAnswer.values()].map((rows) => rows[rows.length - 1]!);
   const impacts = await repo.listImpactsForSent(all.map((s) => s.id));
   const impactsOf = (id: string): ImpactRecord[] => impacts.filter((i) => i.sentAnswerId === id);

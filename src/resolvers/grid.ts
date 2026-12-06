@@ -8,7 +8,7 @@ import { exportReview as runExport } from '../export/export';
 import { platform } from '../platform';
 import { RefusedError, viewIssue, visibleIssues } from './access';
 import { NOT_AVAILABLE } from './panel';
-import { chipsForAnswers, expertLookup, loadSetup } from './view';
+import { callingUser, chipsForAnswers, expertLookup, loadSetup } from './view';
 
 async function viewableReview(reviewId: string): Promise<ReviewRow> {
   const review = await repo.getReview(reviewId);
@@ -22,7 +22,7 @@ export async function getGrid(payload: ResolverMap['getGrid'][0]): Promise<Resol
   // Screen G's recorded answers live in the same review but were sent with another tool: they belong to the
   // panel's Sent ledger, not the draft grid (and must not be approved or exported a second time).
   const answers = (await repo.listAnswersForReview(review.id)).filter((a) => a.origin === 'draft');
-  const chips = await chipsForAnswers(answers.map((a) => a.id));
+  const chips = await chipsForAnswers(answers.map((a) => a.id), callingUser);
   const claims = await repo.listClaims(answers.map((a) => a.id));
   const experts = expertLookup(await loadSetup());
 

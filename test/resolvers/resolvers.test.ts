@@ -23,7 +23,21 @@ vi.mock('../../src/proof/proofRun', () => ({ PROOF_JOB: 'st.proof', startProofRu
 
 /** Jira as the tests need it: which issues the user can see, whether they are an admin, and a few users. */
 class TestPlatform extends FakePlatform {
-  visible = new Set(['DEAL-1', 'DEAL-2']);
+  visible = new Set(['DEAL-1', 'DEAL-2', 'SEC-118']);
+  /** The Confluence pages the user can open (the v2 page list leaves out the rest). */
+  pages = new Set(['p1']);
+  pageListStatus = 200;
+  /** The page list reads, in order (answered here, so `calls` never sees them). */
+  readonly pageCalls: { path: string; opts: RequestOptions }[] = [];
+  override confluence(path: string, opts: RequestOptions = {}): Promise<HttpResponse> {
+    if (path.startsWith('/wiki/api/v2/pages?')) {
+      this.pageCalls.push({ path, opts });
+      if (this.pageListStatus !== 200) return Promise.resolve(jsonResponse({}, this.pageListStatus));
+      const ids = (new URL(`https://x${path}`).searchParams.get('id') ?? '').split(',');
+      return Promise.resolve(jsonResponse({ results: ids.filter((id) => this.pages.has(id)).map((id) => ({ id, title: 'Encryption Policy' })) }));
+    }
+    return super.confluence(path, opts);
+  }
   admin = true;
   issueStatus: Record<string, string> = { 'DEAL-1': 'In Progress', 'DEAL-2': 'Done' };
   /** The accounts Jira knows by name (the bulk user read). */
@@ -421,6 +435,48 @@ describe('getPanel states', () => {
     expect(row.chips.map((c) => c.label)).toEqual(['Policy: Encryption Policy › Backups', 'Done work: SEC-118 Rotate backup keys']);
     expect(row.chips[1]!.href).toBe('/browse/SEC-118');
     expect(d.alerts).toEqual([]);
+    // Both checks ran as the user, in bulk: one page list read and one Jira search.
+    expect(p.pageCalls).toEqual([{ path: '/wiki/api/v2/pages?id=p1&status=current&limit=100', opts: { asUser: true } }]);
+  });
+
+  // Found live on one-atlas-jjei (2026-12-05): a non-admin saw "Policy: Encryption Policy › Backups" for a page they
+  // get 404 for, because the chips came from the index read as the app.
+  it('sent: a cited page the viewer cannot open shows no title and no link', async () => {
+    await call('saveSetup', SETUP);
+    await seedReview({ sent: true });
+    p.pages.clear();
+    const row = (await panel()).sent!.rows[0]!;
+    expect(row.chips).toEqual([
+      { kind: 'policy', label: "Policy: a page you can't open", href: '' },
+      { kind: 'done_work', label: 'Done work: SEC-118 Rotate backup keys', href: '/browse/SEC-118' },
+    ]);
+    expect(JSON.stringify(row.chips)).not.toContain('Encryption');
+  });
+
+  it('sent: a cited ticket the viewer cannot open shows no summary and no link', async () => {
+    await call('saveSetup', SETUP);
+    await seedReview({ sent: true });
+    p.visible.delete('SEC-118');
+    const row = (await panel()).sent!.rows[0]!;
+    expect(row.chips).toEqual([
+      { kind: 'policy', label: 'Policy: Encryption Policy › Backups', href: expect.stringContaining('pageId=p1') },
+      { kind: 'done_work', label: "Done work: a ticket you can't open", href: '' },
+    ]);
+    expect(JSON.stringify(row.chips)).not.toMatch(/SEC-118|Rotate/);
+  });
+
+  it('sent: a failed access check hides every chip (fail closed) and logs the error', async () => {
+    await call('saveSetup', SETUP);
+    await seedReview({ sent: true });
+    p.pageListStatus = 500;
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const row = (await panel()).sent!.rows[0]!;
+    expect(row.chips).toEqual([
+      { kind: 'policy', label: "Policy: a page you can't open", href: '' },
+      { kind: 'done_work', label: "Done work: a ticket you can't open", href: '' },
+    ]);
+    expect(err).toHaveBeenCalledWith(expect.stringContaining('source access check failed'), expect.any(Error));
+    err.mockRestore();
   });
 
   it('at risk: the alert card and the reason on the row', async () => {
@@ -512,6 +568,16 @@ describe('grid', () => {
     expect(out.rows[0]!.chips).toHaveLength(2);
     expect(out.rows[1]!.askExpert).toBe('Sam Security');
     expect(out.rows[2]!.askExpert).toBe('Priya Lead');
+  });
+
+  it('hides the sources the viewer cannot open, keeping their kind', async () => {
+    p.pages.clear();
+    p.visible.delete('SEC-118');
+    const out = (await call('getGrid', { reviewId: 'r1' })) as { rows: { chips: { kind: string; label: string; href: string }[] }[] };
+    expect(out.rows[0]!.chips).toEqual([
+      { kind: 'policy', label: "Policy: a page you can't open", href: '' },
+      { kind: 'done_work', label: "Done work: a ticket you can't open", href: '' },
+    ]);
   });
 
   it('leaves answers recorded through screen G out of the grid and the review counts', async () => {
