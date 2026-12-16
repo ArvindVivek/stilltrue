@@ -22,7 +22,7 @@ StillTrue is our Codegeist 2026 entry (Apps for Business Teams, plus the Marketp
 - Shared kit in `src/kit/` handles the AI provider, caps, jobs, eval runner, seeder helpers and UI states.
 - AI: Anthropic Claude API directly through the kit (`LLM_PROVIDER=claude`). Haiku 5.5 handles drafting and checking; Sonnet 5.5 judges changes. There is a switch to Forge LLM (`forge-llm`) and to `off`.
 - Tests use Vitest and Testing Library. AI tests replay recorded responses from `test/fixtures/llm/`.
-- Requires Node 22 or later and the Forge CLI. The gate passes on this Mac's default Node (`/opt/homebrew/bin/node`, 23.6.1) and on nvm's Node 24.15 (`PATH="/Users/arvind/.nvm/versions/node/v24.15.0/bin:/usr/bin:/bin:/usr/sbin:/sbin" npm --prefix "<repo>" run gate`).
+- Requires Node 22 or later and the Forge CLI. The gate passes on Homebrew's Node (`/opt/homebrew/bin/node`): `npm --prefix "<repo>" run gate`.
 
 ## Commands
 | Command | What it does |

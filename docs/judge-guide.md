@@ -184,7 +184,7 @@ Time: about 1 minute of work and several minutes of waiting (it drafts 40 questi
 3. A progress bar shows the run. Wait until it ends. The proof run drafts 40 questions (10 have no answer in the sources) and replays 24 scripted changes on copies of the page text. It never edits your real pages.
 
 How to read the result, from top to bottom:
-- Four sentences with counts, such as "Real changes flagged: 17 of 18". Each says how many cases StillTrue got right.
+- Four sentences with counts, such as "Real changes flagged: 18 of 18". Each says how many cases StillTrue got right.
 - **Compared with simpler checks**: how two simple rules did on the same 24 changes. "Flag any edit" flags every real change but also every cosmetic edit. "Watch just the cited sentence" misses edits elsewhere on the page.
 - Lines for how long it took to flag a real change on this site, the draft time per question, and the cost of this run.
 - The receipt: one row per case with **Case**, **Expected**, **Got** and **Result**. Failures are shown, not hidden.

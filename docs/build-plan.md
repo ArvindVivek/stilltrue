@@ -50,7 +50,7 @@
 | Dec 13 | Fixes and polish | Polish pass (fable), fresh-site install 2, listing update with M2 screens |
 | Dec 14 | **M2** | Buffer. Rival re-scan. Tag `m2`. Code freeze except fixes |
 | Dec 15 to 19 | Video | Record, edit, captions, upload (owner touchpoint Dec 16 to 19) |
-| Dec 20 to 21 | Submit | Devpost form from `docs/submission-form.md`, final checks |
+| Dec 20 to 21 | Submit | Devpost form from `submission/SUBMISSION.md`, final checks |
 | Dec 22 noon PT | Deadline | Nothing new after Dec 21 |
 
 ### Marketplace release rules (hard rules; Main checks each one on its date)
@@ -444,7 +444,7 @@ U0 to U17 above. The blocking ones for Dec 5 are U0, U1, U2, U3, U4, U5, U6, U7,
 ## 13. Advisor review applied (2026-11-28)
 Verdict: ready with changes. All 11 required changes applied; none declined.
 1. **Record answers you already sent:** design screen G, 2.3 (`origin`, `sent_on`), 2.4 pipeline; contracts 3.2, resolvers 3.3, job 3.4; WP-23 (sonnet medium, Wave 3b, Dec 3 to 4), paid for by cutting automatic expert tasks (section 10; CSV upload is next if late); acceptance 6.3 items 7 and 11; judge guide 4b; video beat 0:52–1:01 ("It also covers answers you sent before, from any tool"), drafting beat trimmed to keep 4:15.
-2. **ReAttest and tagline:** research.md rival row and "Where a rival beats us" (Nov 28 facts, tagline risk); tagline "Know when answers you already sent to customers go stale." in submission-form, video title card, README line 1, design listing; risk row; WP-19 checks Dec 4, 11, 18.
+2. **ReAttest and tagline:** research.md rival row and "Where a rival beats us" (Nov 28 facts, tagline risk); tagline "Know when answers you already sent to customers go stale." in submission/SUBMISSION.md, video title card, README line 1, design listing; risk row; WP-19 checks Dec 4, 11, 18.
 3. **72-hour clause:** primary PDF read (UC Appendix DS, Article 4); research P6 and P7 VERIFIED; video 0:00 caption cites it.
 4. **What we do not have:** research.md section (a).
 5. **Relative seed dates:** design section 4 seeder, WP-11 (`sentDaysAgo`, test), and every "Nov 20" or "Dec 9" in UI copy, prompts, video and judge guide.

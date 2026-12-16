@@ -622,7 +622,7 @@ The Dec 5 submission is the M1 build (the change watch is declared in the manife
 ### Evidence for the bonus (what the submission shows)
 1. Listing URL (or "in review" plus app ID).
 2. Screenshot of the Marketplace review ticket (judges usually cannot open ecosystem.atlassian.net).
-3. The two-sentence text from section "Submission" in `docs/submission-form.md`.
+3. The Marketplace bonus write-up in `submission/SUBMISSION.md`.
 4. Both app IDs and the shared commit hash.
 
 ---
