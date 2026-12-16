@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- StillTrue: Devpost and YouTube images. One slide per URL hash. Render with render.mjs.
+     Every number comes from docs/submission-form.md; screens come from docs/screens/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StillTrue submission images</title>
+<style>
+@font-face{font-family:"Source Serif 4";font-weight:400;src:url(fonts/source-serif-4-400.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:600;src:url(fonts/source-serif-4-600.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:700;src:url(fonts/source-serif-4-700.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;src:url(fonts/ibm-plex-mono-500.woff2)}
+@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(fonts/ibm-plex-mono-600.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;src:url(fonts/ibm-plex-sans-400.woff2)}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;src:url(fonts/ibm-plex-sans-600.woff2)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff;overflow:hidden}
+#stage{position:relative;overflow:hidden}
+.abs{position:absolute}
+.shot{position:relative;overflow:hidden}
+.shot img{position:absolute;max-width:none;display:block}
+:root{--rust:#7C2D12;--ink:#2A1C14;--soft:#5E4A3D;--paper:#FAF4E8;--rule:#D9C8AE}
+#stage{background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans"}
+h1{font-family:"Source Serif 4";font-weight:700;letter-spacing:-.04em;line-height:.9;color:var(--rust);white-space:nowrap}
+h2{font-family:"Source Serif 4";font-weight:700;letter-spacing:-.025em;line-height:1.05;font-size:112px}
+.serif{font-family:"Source Serif 4";font-weight:600;letter-spacing:-.015em;line-height:1.16}
+.mono{font-family:"IBM Plex Mono";font-weight:600}
+.txt{font-size:40px;line-height:1.38;color:var(--soft)}
+.built{font-family:"IBM Plex Mono";font-weight:600;color:var(--paper);background:var(--rust);white-space:nowrap}
+.shot{background:#fff;border-radius:14px;box-shadow:0 0 0 2px #CDB894,0 36px 80px -30px rgba(70,35,10,.5)}
+.rules{background:repeating-linear-gradient(180deg,transparent 0 78px,#EADDC6 78px 80px);inset:0}
+.margin{background:#D9A58F;width:4px;top:0;bottom:0}
+.row{display:grid;grid-template-columns:110px 430px 1fr 560px;gap:40px;align-items:center;border-top:3px solid var(--rule);height:182px}
+.row .n{font-family:"Source Serif 4";font-weight:700;font-size:84px;color:var(--rust)}
+.row b{font-family:"Source Serif 4";font-weight:700;font-size:54px;line-height:1.1}
+.who{font-size:36px;font-weight:600;line-height:1.3;padding:18px 28px;border-radius:10px;background:#F0E4CE;color:var(--ink)}
+.who.ai{background:var(--rust);color:#fff}
+.li{display:flex;justify-content:space-between;align-items:baseline;gap:20px;font-size:40px;padding:20px 0;white-space:nowrap}
+.li i{flex:1;border-bottom:4px dotted #BFA98A;transform:translateY(-8px)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// Shows the rectangle (x,y,w,h) of a screenshot srcW pixels wide, drawn dw pixels wide.
+const crop = (src, srcW, x, y, w, h, dw, style = "") => {
+  const k = dw / w;
+  return `<div class="shot" style="width:${dw}px;height:${Math.round(h * k)}px;${style}"><img src="img/${src}" style="width:${srcW * k}px;left:${-x * k}px;top:${-y * k}px"></div>`;
+};
+const PANEL = "panel-sent-at-risk-light.png", CH = "app-changes-light.png";
+const paper = (m) => `<div class="abs rules"></div><div class="abs margin" style="left:${m}px"></div>`;
+const row = (n, t, d, who, ai) => `<div class="row"><div class="n">${n}</div><b>${t}</b><div class="txt">${d}</div><div class="who ${ai ? "ai" : ""}">${who}</div></div>`;
+const li = (t, v) => `<div class="li mono"><span>${t}</span><i></i><span>${v}</span></div>`;
+
+const S = {
+  "gallery-01": () => `${paper(90)}
+    <div class="abs" style="left:150px;top:170px">${crop(PANEL, 1120, 24, 92, 1072, 1136, 1190)}</div>
+    <div class="abs" style="left:1430px;top:190px;width:870px">
+      <h1 style="font-size:212px;margin-left:-8px">StillTrue</h1>
+      <p class="serif" style="font-size:82px;margin-top:70px">Know when answers you already sent to customers go stale.</p>
+      <p class="txt" style="font-size:46px;margin-top:56px">It remembers which customer was told what. When a policy page or a ticket changes, it shows you who to call.</p>
+    </div>
+    <div class="built abs" style="left:1430px;top:1250px;font-size:34px;line-height:1.4;padding:26px 36px">Built with Atlassian Forge,<br>Rovo and Claude</div>`,
+
+  "devpost-thumbnail": () => `${paper(90)}
+    <h1 class="abs" style="left:130px;top:120px;font-size:530px">StillTrue</h1>
+    <p class="serif abs" style="left:150px;top:740px;width:830px;font-size:104px">Know when answers you already sent go stale</p>
+    <div class="built abs" style="left:150px;bottom:120px;font-size:42px;line-height:1.35;padding:28px 40px">Built with Atlassian<br>Forge, Rovo and Claude</div>
+    <div class="abs" style="left:1040px;top:800px">${crop(PANEL, 1120, 36, 100, 1048, 486, 1240)}</div>`,
+
+  "youtube-thumbnail": () => `${paper(44)}
+    <h1 class="abs" style="left:64px;top:36px;font-size:284px">StillTrue</h1>
+    <p class="serif abs" style="left:74px;top:334px;width:480px;font-size:52px;line-height:1.1">Know when answers you already sent go stale</p>
+    <div class="built abs" style="left:74px;bottom:44px;font-size:24px;line-height:1.35;padding:14px 22px">Built with Atlassian<br>Forge, Rovo and Claude</div>
+    <div class="abs" style="left:580px;top:348px">${crop(PANEL, 1120, 36, 100, 1048, 500, 650, "border-radius:10px")}</div>`,
+
+  "gallery-02": () => `
+    <h2 class="abs" style="left:130px;top:110px;white-space:nowrap;font-size:104px">One policy edit. Every customer it touches.</h2>
+    <div class="abs" style="left:130px;top:300px">${crop(CH, 2560, 12, 412, 2536, 970, 2140)}</div>
+    <div class="abs" style="left:130px;top:1190px;width:2140px;display:grid;grid-template-columns:repeat(3,1fr);gap:70px">
+      <div style="border-top:8px solid var(--rust);padding-top:22px"><div class="serif" style="font-size:56px">Three plain verdicts</div><p class="txt" style="margin-top:12px">Wording only, Needs review, or No longer true. One follow-up task per customer.</p></div>
+      <div style="border-top:8px solid var(--rust);padding-top:22px"><div class="serif" style="font-size:56px">Drafts that cite sources</div><p class="txt" style="margin-top:12px">Answers come from your policies and finished work. No source means "No evidence".</p></div>
+      <div style="border-top:8px solid var(--rust);padding-top:22px"><div class="serif" style="font-size:56px">Ask Rovo "Can we say..."</div><p class="txt" style="margin-top:12px">The agent checks your recorded answers and sources before you reply.</p></div>
+    </div>`,
+
+  "gallery-03": () => `
+    <h2 class="abs" style="left:130px;top:90px">Claude reads. Code keeps the books.</h2>
+    <p class="txt abs" style="left:130px;top:226px;font-size:44px">Runs on Atlassian Forge, inside Jira and Confluence. Rust boxes are the two places AI is used.</p>
+    <div class="abs" style="left:130px;top:340px;width:2140px;border-bottom:3px solid var(--rule)">
+      ${row(1, "Read", "Confluence pages and finished Jira work go into an index", "Code. Kept in Forge SQL")}
+      ${row(2, "Draft", "Writes each answer from the sources it cites", "Claude Haiku 5.5 drafts. Code sets the status", true)}
+      ${row(3, "Record", "Saves which customer was sent which answer, and when", "Code. Kept in Forge SQL")}
+      ${row(4, "Watch", "A ticket trigger, an hourly sweep and a Check now button", "Code. All three run the same check")}
+      ${row(5, "Judge", "Is the sent answer still true after this change?", "Claude Sonnet 5.5 judges. Code can overrule it", true)}
+      ${row(6, "Tell", "Issue panel, Changes page, and one Jira task per customer", "Code. The Rovo agent reads the same records")}
+    </div>`,
+
+  "gallery-04": () => `${paper(90)}
+    <div class="abs" style="left:150px;top:150px;width:1010px">
+      <h2 style="font-size:136px">Every real change was caught.</h2>
+      <p class="serif" style="font-size:268px;line-height:1;color:var(--rust);margin-top:60px;white-space:nowrap;font-weight:700">18 of 18</p>
+      <p class="txt" style="font-size:48px;margin-top:40px">We edited pages and tickets behind answers that were already sent, then checked what StillTrue flagged.</p>
+      <p class="txt" style="font-size:48px;margin-top:36px">The test content is made up. The app shows these results, misses included.</p>
+    </div>
+    <div class="abs" style="left:1290px;top:110px;width:980px;height:1380px;background:#fff;box-shadow:0 0 0 2px #CDB894,0 36px 80px -30px rgba(70,35,10,.5);padding:64px 70px">
+      <div class="mono" style="font-size:58px;text-align:center">PROOF RUN</div>
+      <div class="mono" style="font-size:38px;text-align:center;color:var(--soft);margin-top:10px">Dec 4, 2026</div>
+      <div style="border-top:4px dashed #BFA98A;margin:36px 0 22px"></div>
+      ${li("Questions asked", "40")}${li("Changes made", "24")}
+      <div style="border-top:4px dashed #BFA98A;margin:22px 0"></div>
+      ${li("Real changes flagged", "18/18")}${li("Wording edits cleared", "6/6")}${li("Reopened tickets", "4/4")}${li("Said No evidence", "10/10")}${li("Claims well sourced", "84/98")}
+      <div style="border-top:4px dashed #BFA98A;margin:22px 0"></div>
+      <div class="li mono" style="font-size:54px"><span>PASSED</span><span>59 of 64</span></div>
+      ${li("Misses shown", "5")}${li("AI cost", "17 cents")}
+    </div>`,
+};
+
+window.SLIDES = Object.keys(S);
+window.SIZES = { "youtube-thumbnail": [1280, 720] };
+window.READY = false;
+(async () => {
+  const key = location.hash.slice(1) || SLIDES[0];
+  const [w, h] = SIZES[key] || [2400, 1600];
+  const stage = document.getElementById("stage");
+  stage.style.width = w + "px";
+  stage.style.height = h + "px";
+  stage.innerHTML = S[key]();
+  await Promise.all(['400 40px "Source Serif 4"','600 40px "Source Serif 4"','700 40px "Source Serif 4"','500 40px "IBM Plex Mono"','600 40px "IBM Plex Mono"','400 40px "IBM Plex Sans"','600 40px "IBM Plex Sans"'].map((f) => document.fonts.load(f)));
+  await Promise.all([...document.images].map((i) => i.decode()));
+  window.READY = true;
+})();
+</script>
+</body>
+</html>

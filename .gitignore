@@ -4,3 +4,6 @@ eval/results/*.tmp.json
 .env
 *.secrets.env
 .DS_Store
+
+# Demo film: uploaded to YouTube, kept out of git
+submission/*.mp4
