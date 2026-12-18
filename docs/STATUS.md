@@ -43,6 +43,9 @@ typecheck 0, lint 0, build OK; `adf.test.ts` "shrinks a huge description" now ha
 - Distribution (listed id): "Sharing with anyone", vendor Arvind Vivekanandan, blob/main privacy and terms URLs, personal data
   Yes, link for Jira and Confluence. Production has no `ANTHROPIC_API_KEY` variable yet, so an install from the link has no AI.
   `docs/distribution.md` still says the judge copy should be the shared one (a listed app cannot share by link).
+- Marketplace (checked 2026-12-17 in the partner portal, vendor "Codegeist 2026"): app 3674481608, status SUBMITTED, version 2.7.0
+  public, "pending approval by Atlassian". Review ticket https://ecosystem.atlassian.net/browse/ECOHELP-193769 (this is the link
+  the Devpost Marketplace bonus asks for). The listing will be https://marketplace.atlassian.com/apps/3674481608 once approved.
 
 3.12.0 (kit v0.2.9): Check now, clicked 19 s after the deploy, finished; the logs show the kit applying its two
 first-call migrations (`kit_v4_job_progress_done`, `kit_v4_job_progress_total`) before the sweep ran. A 10-question draft
