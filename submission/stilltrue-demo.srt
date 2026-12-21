@@ -1,0 +1,162 @@
+1
+00:00:03,633 --> 00:00:08,533
+A sales team sent Globex 11 answers
+to its security questionnaire.
+
+2
+00:00:08,533 --> 00:00:12,033
+Each answer is a statement about
+how the company works today.
+
+3
+00:00:12,667 --> 00:00:15,333
+The security team updates
+the encryption policy.
+
+4
+00:00:15,333 --> 00:00:20,133
+Backups are still encrypted,
+except legacy archives created before 2024.
+
+5
+00:00:20,733 --> 00:00:23,833
+StillTrue finds every sent answer that
+
+6
+00:00:23,833 --> 00:00:26,167
+relied on the policy, and every customer
+
+7
+00:00:26,167 --> 00:00:31,267
+who received one: Globex, and Initech,
+a review that closed months ago.
+
+8
+00:00:31,933 --> 00:00:36,133
+It opens one Jira task for each customer,
+with the answer as sent,
+
+9
+00:00:36,133 --> 00:00:39,733
+the old and new policy text,
+and a corrected answer to send.
+
+10
+00:00:43,033 --> 00:00:46,033
+StillTrue keeps a record of
+which customer was told what,
+
+11
+00:00:46,033 --> 00:00:50,433
+and flags any answer whose policy
+or finished Jira work has changed.
+
+12
+00:00:50,433 --> 00:00:53,867
+Answers sent before StillTrue
+count too: paste them from
+
+13
+00:00:53,867 --> 00:00:56,633
+any tool, confirm their sources,
+and they are watched.
+
+14
+00:00:57,300 --> 00:00:59,567
+It drafts the next questionnaire as well.
+
+15
+00:00:59,567 --> 00:01:02,867
+Every claim cites a policy
+page or a finished ticket,
+
+16
+00:01:02,867 --> 00:01:06,300
+and claims the source does
+not support are removed.
+
+17
+00:01:06,300 --> 00:01:07,900
+When nothing answers a question,
+
+18
+00:01:07,900 --> 00:01:10,367
+the draft says so and
+names the person to ask.
+
+19
+00:01:10,767 --> 00:01:14,633
+Here the policy says MFA
+covers every server,
+
+20
+00:01:14,633 --> 00:01:17,267
+but the finished work
+covers the firewall alone.
+
+21
+00:01:17,267 --> 00:01:20,767
+In 2022, an insurer asked the court to
+
+22
+00:01:20,767 --> 00:01:23,500
+void a cyber policy over this exact gap.
+
+23
+00:01:24,067 --> 00:01:27,100
+Judges can test all of
+this on their own site.
+
+24
+00:01:27,100 --> 00:01:31,200
+The proof run drafts 40 questions,
+10 of them with no answer,
+
+25
+00:01:31,200 --> 00:01:34,267
+and replays 24 policy and ticket changes.
+
+26
+00:01:34,267 --> 00:01:36,400
+It shows every case, failures included,
+
+27
+00:01:36,400 --> 00:01:39,333
+next to how simpler
+checks would have done.
+
+28
+00:01:40,000 --> 00:01:42,733
+StillTrue is built on Atlassian Forge.
+
+29
+00:01:42,733 --> 00:01:45,367
+It reads Confluence and
+Jira through Forge,
+
+30
+00:01:45,367 --> 00:01:47,500
+keeps its record in Forge SQL on the
+
+31
+00:01:47,500 --> 00:01:50,133
+customer's own site, and uses Claude to
+
+32
+00:01:50,133 --> 00:01:53,400
+draft answers and to judge each change.
+
+33
+00:01:53,400 --> 00:01:56,567
+A change is never cleared
+by the model alone:
+
+34
+00:01:56,567 --> 00:01:59,967
+anything it is unsure
+about goes to a person.
+
+35
+00:01:59,967 --> 00:02:04,567
+When a policy changes, StillTrue shows
+who to tell, and what to tell them.

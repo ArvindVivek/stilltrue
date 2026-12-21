@@ -47,14 +47,15 @@ const crop = (src, srcW, x, y, w, h, dw, style = "") => {
   const k = dw / w;
   return `<div class="shot" style="width:${dw}px;height:${Math.round(h * k)}px;${style}"><img src="img/${src}" style="width:${srcW * k}px;left:${-x * k}px;top:${-y * k}px"></div>`;
 };
-const PANEL = "panel-sent-at-risk-light.png", CH = "app-changes-light.png";
+// LIVE: the issue panel in the real demo take (Dec 20, 2026), so the image shows the count the film shows.
+const LIVE = "panel-live-4.png", CH = "app-changes-light.png";
 const paper = (m) => `<div class="abs rules"></div><div class="abs margin" style="left:${m}px"></div>`;
 const row = (n, t, d, who, ai) => `<div class="row"><div class="n">${n}</div><b>${t}</b><div class="txt">${d}</div><div class="who ${ai ? "ai" : ""}">${who}</div></div>`;
 const li = (t, v) => `<div class="li mono"><span>${t}</span><i></i><span>${v}</span></div>`;
 
 const S = {
   "gallery-01": () => `${paper(90)}
-    <div class="abs" style="left:150px;top:170px">${crop(PANEL, 1120, 24, 92, 1072, 1136, 1190)}</div>
+    <div class="abs" style="left:150px;top:560px">${crop(LIVE, 1720, 30, 90, 1660, 506, 1190, "border-radius:14px")}</div>
     <div class="abs" style="left:1430px;top:190px;width:870px">
       <h1 style="font-size:212px;margin-left:-8px">StillTrue</h1>
       <p class="serif" style="font-size:82px;margin-top:70px">Know when answers you already sent to customers go stale.</p>
@@ -66,13 +67,13 @@ const S = {
     <h1 class="abs" style="left:130px;top:120px;font-size:530px">StillTrue</h1>
     <p class="serif abs" style="left:150px;top:740px;width:830px;font-size:104px">Know when answers you already sent go stale</p>
     <div class="built abs" style="left:150px;bottom:120px;font-size:42px;line-height:1.35;padding:28px 40px">Built with Atlassian<br>Forge, Rovo and Claude</div>
-    <div class="abs" style="left:1040px;top:800px">${crop(PANEL, 1120, 36, 100, 1048, 486, 1240)}</div>`,
+    <div class="abs" style="left:1040px;top:800px">${crop(LIVE, 1720, 40, 160, 1640, 434, 1240, "border-radius:14px")}</div>`,
 
   "youtube-thumbnail": () => `${paper(44)}
     <h1 class="abs" style="left:64px;top:36px;font-size:284px">StillTrue</h1>
     <p class="serif abs" style="left:74px;top:334px;width:480px;font-size:52px;line-height:1.1">Know when answers you already sent go stale</p>
     <div class="built abs" style="left:74px;bottom:44px;font-size:24px;line-height:1.35;padding:14px 22px">Built with Atlassian<br>Forge, Rovo and Claude</div>
-    <div class="abs" style="left:580px;top:348px">${crop(PANEL, 1120, 36, 100, 1048, 500, 650, "border-radius:10px")}</div>`,
+    <div class="abs" style="left:580px;top:348px">${crop(LIVE, 1720, 40, 160, 1640, 434, 650, "border-radius:10px")}</div>`,
 
   "gallery-02": () => `
     <h2 class="abs" style="left:130px;top:110px;white-space:nowrap;font-size:104px">One policy edit. Every customer it touches.</h2>
